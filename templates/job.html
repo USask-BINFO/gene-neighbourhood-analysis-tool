@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'inclusions/head.html' %}
+
+<body>
+    <!-- Header elements -->
+    {% include 'inclusions/header.html' %}
+    <!-- Main content -->
+    {% include 'inclusions/error_container.html' %}
+
+    <div class="container">
+        <div class="container-header">
+            <h2>Job Retrieval</h2>
+        </div>
+        <div class="container-body">
+            <p style="padding-top: 5px;">
+                Enter the job identification number provided upon job submission to view the generated output.
+            </p>
+            <form action="{{ url_for('job') }}" method="get">
+                <input type="text" name="job-id" placeholder="Enter Job ID" class="job-input">
+                <input type="submit" value="Submit" class="job-button"></input>
+            </form>
+        </div>
+        <div class="container-footer">
+
+        </div>
+    </div>
+</body>

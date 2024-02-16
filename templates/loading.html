@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+<html>
+    {% include 'inclusions/head.html' %}
+
+    <body>
+        {% include 'inclusions/header.html' %}
+
+        {% if errors %}
+        <div class="container">
+            <div class="container-header">
+                <h2>Error</h2>
+            </div>
+            <div class="alternate-colours">
+                {% for error in errors %}
+                        <div class="container-body">
+                            <p class="textp">{{ error.message }}</p>
+                            <p class="textp">{{ error.header }}</p>
+                            <p class="textp">{{ error.line }}</p>
+                        </div>
+                {% endfor %}
+            </div>
+            <div class="container-footer"></div>
+        </div>
+        {% endif %}
+
+        <div class="container">
+            <div class="container-header">
+                <h2>Job received!</h2>
+            </div>
+            <div class="container-body">
+                <h2>Job ID: {{ jobID }}</h2>
+                <p>Your job is now loading, save this job id to retrieve the output when it is generated. You may also use this id to access the job as it runs. Check back regularly as results are generated.</p>
+                <p style="color: red;">Notice: Your job output will be removed after 7 days. Be sure to download your results!</p>
+            </div>
+            <div class="container-footer">
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'inclusions/head.html' %}
+
+<body>
+    <!-- Header elements -->
+    {% include 'inclusions/header.html' %}
+
+    <!-- Error elements -->
+    {% include 'inclusions/error_container.html' %}
+
+    <!-- Input elements -->
+    <div class="container">
+        <div class="container-header">
+            <div class="tab-container">
+                <div class="tab selected left">
+                    <h2>Input</h2>
+                </div>
+                <div class="tab unselected right">
+                    <h2>Options</h2>
+                </div>
+            </div>
+        </div>
+        <form action="{{ url_for('out') }}" method="post" enctype="multipart/form-data">
+            <div class="container-body">
+
+                <!-- Input tab contents -->
+                <div id="input-container" style="display:block; padding: 10px;">
+                    <div style="display: flex; align-items: center;">
+                        <p style="margin-right: 10px;">Input Type:</p>
+                        <ul class="choice-list" style="list-style: none; padding: 0; margin: 0; display: flex; align-items: center;">
+                            <li style="margin-right: 10px;">
+                                <input type="radio" name="option" id="queryoption" value="query" checked>
+                                <label for="query">Query</label>
+                            </li>
+                            <li>
+                                <input type="radio" name="option" id="psiblastoption" value="psiblast">
+                                <label for="psiblast">PSI-BLAST Output</label>
+                            </li>
+                        </ul>
+                    </div>
+                    <textarea id="input" name="input" rows="20" placeholder="Enter FASTA query protein sequence(s) here..."></textarea>
+                    
+                    <!-- File upload -->
+                    <p>Or choose a file to upload: </p> 
+                    <div class="file-input-container">
+                        <div class="file-input-container">
+                            <input type="file" name="input-file" id="input-file" class="input-file">
+                            <label for="input-file">
+                                <svg id="upload-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16">
+                                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                    <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                                </svg>
+                            <strong>Choose a File...</strong>
+                            </label>
+                        </div>
+                        <svg id="file-trash" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z"/>
+                        </svg>
+                    </div>
+
+                </div>
+
+                <!-- Options tab contents -->
+                <div id="options-container" style="display:none;">
+                    <p>Database
+                        <select>
+                            <option value="staphylococcus-aureus">S. aureus</option>
+                        </select>
+                    </p>
+                    <p>Label File <input type="file" name="label-file"></p>
+                    <p>E-value: <input type="number" name="evalue" value="0.01"></p>
+                    <p>Number of Iterations: <input type="number" name="numiter" value="4"></p>
+                    <p>Length Threshold: <input type="number" name="length" value="0.20"></p>
+                    <p>Number of Flanking Genes: <input type="number" name="numflanking" value="20"></p>
+                    <p>PID Threshold: <input type="number" name="pid" value="0.30"></p>
+                    <p>Generate Taxonomic Data <input type="checkbox" name="taxflag" checked></p>
+                </div>
+            </div>
+
+            <!-- Footer elements, including submit button -->
+            <div class="container-footer">
+                <div class="button-container">
+                    <button id="submit" type="submit" class="submit-button enabled-button"><strong>Submit</strong></button>
+                </div>
+                <p id="submit-warning" style="display:none; color:red;">Cannot submit with both input text and input file</p>
+            </div>
+        </form>
+    </div>
+</body>
+
+<script>
+    // Add event listeners to tabs to switch tabs
+    var inputTab = document.querySelector('.tab.left');
+    var optionsTab = document.querySelector('.tab.right');
+    var inputContainer = document.getElementById('input-container');
+    var optionsContainer = document.getElementById('options-container');
+
+    inputTab.addEventListener('click', function() {
+        inputContainer.style.display = 'block';
+        optionsContainer.style.display = 'none';
+        inputTab.classList.add('selected');
+        inputTab.classList.remove('unselected');
+        optionsTab.classList.add('unselected');
+        optionsTab.classList.remove('selected');
+    });
+
+    optionsTab.addEventListener('click', function() {
+        inputContainer.style.display = 'none';
+        optionsContainer.style.display = 'block';
+        inputTab.classList.add('unselected');
+        inputTab.classList.remove('selected');
+        optionsTab.classList.add('selected');
+        optionsTab.classList.remove('unselected');
+    });
+
+    // Add event listener to input type radio buttons to switch textarea placeholder
+    var queryOption = document.getElementById('queryoption');
+    var psiblastOption = document.getElementById('psiblastoption');
+    var input = document.getElementById('input');
+
+    queryOption.addEventListener('click', function() {
+        input.placeholder = 'Enter FASTA query protein sequence(s) here...';
+    });
+
+    psiblastOption.addEventListener('click', function() {
+        input.placeholder = 'Enter PSI-BLAST output here...';
+    });
+
+    // Add event listener to see if a file is uploaded, if so, disable submit button
+    // var inputFile = document.getElementById('input-file');
+
+    // inputFile.addEventListener('change', function() {
+    //     if (inputFile.value) {
+    //         input.disabled = true;
+    //         input.style.backgroundColor = "#F0F0F0";
+    //     } else {
+    //         input.disabled = false;
+    //         input.style.backgroundColor = "#FFFFFF"
+    //     }
+    // });
+
+    // TODO: separate upload button functions and submit disable functions
+    // TODO make submit disable function and add listeners to change on textarea and upload
+    // TODO fix hover effect on submit button
+    // TODO make sure trashClick removes the uploaded file, not just text
+
+    // Add event listener to file trash icon to clear file input and display/hide trash icon
+    const fileTrash = document.getElementById('file-trash');
+    const fileInput = document.getElementById('input-file');
+    const textArea = document.getElementById('input');
+    const submitButton = document.getElementById('submit');
+    const submitWarning = document.getElementById('submit-warning');
+
+    var labelVal = fileInput.innerHTML;
+
+    // Also modifies label to show selected file
+    fileInput.addEventListener('change', function(e) {
+        uploadFile(e, fileInput, fileTrash);
+        toggleSubmit(textArea, fileInput, submitButton, submitWarning);
+    });
+
+    fileTrash.addEventListener('click', function() {
+        trashClick(fileInput, fileTrash);
+        toggleSubmit(textArea, fileInput, submitButton, submitWarning);
+    });
+
+    textArea.addEventListener('change', function() {
+        toggleSubmit(textArea, fileInput, submitButton, submitWarning);
+    })
+
+</script>
+
+</html>

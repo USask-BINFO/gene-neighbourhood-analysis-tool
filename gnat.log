@@ -1,0 +1,18 @@
+Warning message
+Error message
+Critical message
+Warning message
+Error message
+Critical message
+2023-07-27 14:42:11,698 - __main__ - WARNING - Warning message
+2023-07-27 14:42:11,699 - __main__ - ERROR - Error message
+2023-07-27 14:42:11,699 - __main__ - CRITICAL - Critical message
+2023-07-27 14:42:18,900 - utils.main - WARNING - Warning message
+2023-07-27 14:42:18,901 - utils.main - ERROR - Error message
+2023-07-27 14:42:18,901 - utils.main - CRITICAL - Critical message
+2023-07-27 14:42:58,224 - utils.main - WARNING - Warning message
+2023-07-27 14:42:58,224 - utils.main - ERROR - Error message
+2023-07-27 14:42:58,224 - utils.main - CRITICAL - Critical message
+2023-07-27 14:45:14,430 - utils.main - WARNING - Warning message
+2023-07-27 14:45:14,430 - utils.main - ERROR - Error message
+2023-07-27 14:45:14,430 - utils.main - CRITICAL - Critical message

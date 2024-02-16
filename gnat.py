@@ -1,0 +1,292 @@
+# Main file for GNAT web server
+import logging
+from logging import StreamHandler
+from flask.logging import default_handler
+from flask import Flask, render_template, request, send_file
+from utils.parsing import *
+from utils.misc_functions import *
+import os
+import datetime
+import subprocess
+from celery import Celery
+import tempfile
+import shutil
+
+# Configuration things
+app = Flask(__name__, template_folder='templates')
+
+# -------------------------------------------------------------------------------
+# Logging setup and config
+# -------------------------------------------------------------------------------
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] {%(filename)s:%(lineno)d} --- %(message)s')
+
+app.logger.info('GNAT starting up...')
+
+# -------------------------------------------------------------------------------
+# Constants
+# -------------------------------------------------------------------------------
+output_directory = '/u1/output/'
+script_directory = '/home/njt694/gnat/utils/scripts/'
+
+# -------------------------------------------------------------------------------
+# Celery setup and asynchronous tasks
+# -------------------------------------------------------------------------------
+# Run celery with the following command:
+# celery -A gnat.celery worker --loglevel=info --concurrency=5
+celery = Celery(
+    __name__,
+    broker="redis://127.0.0.1:6379/0",
+    backend="redis://127.0.0.1:6379/0"
+)
+
+@celery.task
+def run_pipe(input_file, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
+    try:
+        if datatype == 'query':
+            subprocess.run([
+                os.path.join(script_directory, 'main.sh'), 
+                '-q', input_file, 
+                '-s', script_directory, 
+                '-d', '/u1/databases/staphylococcus_aureus_db',
+                '-ot', jobID, 
+                '-ol', out_job_dir, 
+                '-tf' if taxflag == 'on' else '',
+                '-e', evalue,
+                '-i', num_iterations,
+                '-l', length_threshold,
+                '-n', num_flanking_genes,
+                '-pid', pid_threshold,
+                '-lf', label_file
+                ])
+        elif datatype == 'psiblast':
+            subprocess.run([
+                os.path.join(script_directory, 'main.sh'), 
+                '-p', input_file, 
+                '-s', script_directory, 
+                '-d', '/u1/databases/staphylococcus_aureus_db',
+                '-ot', jobID, 
+                '-ol', out_job_dir, 
+                '-tf' if taxflag == 'on' else '',
+                '-e', evalue,
+                '-i', num_iterations,
+                '-l', length_threshold,
+                '-n', num_flanking_genes,
+                '-pid', pid_threshold,
+                '-lf', label_file
+                ])
+        else:
+            return render_template('index.html', title="GNAT Home", error=f'Invalid input type: "{datatype}". This error should never occur, please submit a bug report.')
+    except subprocess.CalledProcessError as e:
+        return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
+
+
+# -------------------------------------------------------------------------------
+# Directories that display pages that users can access
+# -------------------------------------------------------------------------------
+@app.route('/')
+def default():
+    return render_template('index.html', title='GNAT Home')    
+
+@app.route('/about')
+def about():
+    return render_template('about.html', title="About")
+
+@app.route('/help')
+def help():
+    return render_template('help.html', title="Help")
+
+@app.route('/out', methods=['GET', 'POST'])
+def out():
+    if request.method == 'GET':
+        return render_template('index.html', title="GNAT Home")
+    elif request.method == 'POST':
+        # Check if the input is text or a file (or both)
+        input_text = request.form.get('input')
+        input_file = request.files.get('input-file')
+        input_type = request.form.get('option')
+        if input_text:
+            if input_file:
+                return render_template('index.html', title="GNAT Home",error='Both input text and input file provided.')
+            else:
+                if input_type == "query":
+                    parsed_input = verify_fasta(input_text.splitlines())
+                elif input_type == "psiblast":
+                    parsed_input = verify_psi_output(input_text.splitlines())
+                else:
+                    return render_template('index.html', title="GNAT Home", error='Invalid input type. This error should never occur, please submit a bug report.')
+                
+        else:
+            if input_file:
+                parsed_input = parse_file(input_file, input_type)
+
+            else:
+                return render_template('index.html', title="GNAT Home", error='No input provided.')
+        
+        # Generate a job ID (consisting of MMDD + three random alphanumeric characters) that hasn't already been taken
+        jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+        while os.path.exists(os.path.join(output_directory, jobID)):
+            jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+
+        # Create a directory for the job
+        out_job_dir = os.path.join(output_directory, jobID)
+        os.mkdir(out_job_dir)
+
+        # Use parsed_input and input_type to generate a file and error messages, if any
+        if parsed_input['valid']:
+            filename = generate_file(parsed_input['valid'], input_type, out_job_dir)
+
+        if parsed_input['invalid']:
+            errors = []
+            for error in parsed_input['invalid']:
+                if input_type == 'fasta':
+                    errors.append({"message": error['error'], "line": error['header'] + '\n' + error['line']})
+                else:
+                    errors.append({"message": error['error'], "line": error['line']})
+        else:
+            errors = []
+
+        # Get and parse the label file if provided, if not, create a blank one and pass it to the pipe
+        label_file = request.files.get('label-file')
+        if label_file:
+            parsed_label = parse_file(label_file, 'label')
+            if parsed_label['valid']:
+                label_filename = generate_file(parsed_label['valid'], 'label', out_job_dir)
+            else:
+                # Generate blank file
+                label_filename = os.path.basename(out_job_dir) + '.label'
+                with open(os.path.join(out_job_dir, label_filename), "w") as f:
+                    f.write("")
+            
+            if parsed_label['invalid']:
+                if not errors:
+                    errors = []
+                for error in parsed_label['invalid']:
+                    errors.append({"message": error['error'], "line": error['line']})
+
+        else:
+            # Generate blank file
+            label_filename = os.path.basename(out_job_dir) + '.label'
+            with open(os.path.join(out_job_dir, label_filename), "w") as f:
+                f.write("")
+
+        # Run pipeline with celery
+        run_pipe.delay(
+            filename, 
+            jobID, 
+            output_directory, 
+            input_type,
+            request.form.get('evalue'),
+            request.form.get('numiter'),
+            request.form.get('length'),
+            request.form.get('numflanking'),
+            request.form.get('pid'),
+            request.form.get('taxflag'),
+            os.path.join(out_job_dir, label_filename)
+            )
+
+        # Return a loading page with the job ID
+        return render_template('loading.html', title="Loading...", jobID=jobID, errors=errors)
+
+    else:
+        return f"ERROR: Invalid request method: '{request.method}'."
+
+@app.route('/job')
+def job():
+    if request.args.get('job-id') is not None:
+        # Get the job ID to retrieve
+        jobID = request.args.get('job-id')
+
+        # Get a list of the completed jobs and TODO running jobs
+        jobs = os.listdir(output_directory)
+        running_jobs = []
+
+        if jobID in jobs:
+            return render_template('output.html', title="Output", tree=make_tree(os.path.join(output_directory, jobID)))
+        elif jobID in running_jobs:
+            # TODO modify message if job is in queue or running
+            return f"Job ID {jobID} is still running."
+        elif jobID == '':
+            return render_template('job.html', error='No job ID provided.', title="Error")
+        else:
+            return render_template('job.html', error=f'Job ID "{jobID}" not found.', title="Error")
+    else:
+        return render_template('job.html', title="Job Retrieval")
+
+@app.route('/nolen')
+def hello_world():
+    return '<h1>Nolen says \'Hello, world!\'</h1>'
+
+@app.route('/test')
+def test():
+    app.logger.debug('Debugging')
+    return 'Test'
+    #return render_template('test.html')
+
+# -------------------------------------------------------------------------------
+# Paths that don't display pages
+# -------------------------------------------------------------------------------
+@app.route('/read_file')
+def read_file():
+    file_path = request.args.get('path')
+    if file_path:
+        path = os.path.abspath(os.path.join(os.path.join(output_directory, file_path)))
+        if os.path.commonprefix([path, output_directory]) != output_directory:
+            return 'ERROR: Invalid path.'
+        else:
+            with open(path, 'r') as f:
+                contents = f.read()
+
+        # If file isn't an html file, wrap each line of the file in a <p> element
+        if not (file_path.endswith('.html') or file_path.endswith('.svg')):
+            contents = '<style>.textp { margin: 0; padding: 0; white-space: pre-wrap; word-wrap: break-word; }</style><p class="textp">' + contents.replace('\n', '</p><p class=textp>') + '</p>'
+
+        return contents
+
+    else:
+        return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
+
+@app.route('/download_file')
+def download_file():
+    print('downloading file')
+    file_path = request.args.get('path')
+    if file_path:
+        path = os.path.abspath(os.path.join(os.path.join(output_directory, file_path)))
+        if os.path.commonprefix([path, output_directory]) != output_directory:
+            return 'ERROR: Invalid path.'
+        else:
+            with open(path, 'r') as f:
+                contents = f.read()
+
+        return contents
+
+    else:
+        return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
+
+@app.route('/download_directory')
+def download_directory():
+    print("request received")
+    job_id = request.args.get('jobID')
+    if job_id:
+        dir_path = os.path.join(output_directory, job_id)
+        dir_path = os.path.abspath(dir_path)
+        if os.path.commonprefix([dir_path, output_directory]) != output_directory:
+            return 'ERROR: Invalid path.'
+        else:
+            temp_dir = tempfile.mkdtemp()
+
+            # Create a compressed archive of the directory
+            archive_path = os.path.join(temp_dir, 'archive.zip')
+            shutil.make_archive(archive_path[:-4], 'zip', dir_path)
+
+            return send_file(archive_path, as_attachment=True)
+    else:
+        return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
+
+    
+
+# -------------------------------------------------------------------------------
+# Run the app
+# -------------------------------------------------------------------------------
+if __name__ == "__main__":
+    app.run()
