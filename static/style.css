@@ -447,6 +447,7 @@ header nav a:hover {
             .directory-line {
                 display: flex;
                 align-items: center;
+                white-space: nowrap; /* Prevent text from wrapping */
             }
             
             .directory-line p {
