@@ -213,6 +213,10 @@ def job():
     else:
         return render_template('job.html', title="Job Retrieval")
 
+@app.route('/old-demo')
+def old():
+    return render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_bacterialAca7')))
+
 @app.route('/nolen')
 def hello_world():
     return '<h1>Nolen says \'Hello, world!\'</h1>'

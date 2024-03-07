@@ -9,10 +9,26 @@ def make_tree(path):
         pass #ignore errors
     else:
         for name in lst:
-            if not name.startswith('.'): # Ignore hidden files
+            if not name.startswith('.'): #and not name.endswith('.gb'): # Ignore hidden files and .gb files
                 fn = os.path.join(path, name)
                 if os.path.isdir(fn):
                     tree['children'].append(make_tree(fn))
+                else:
+                    tree['children'].append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
+    tree['children'] = sorted(tree['children'], key=lambda k: k['name']) # Sort alphabetically
+    return tree
+
+def make_tree_deprecated(path):
+    tree = dict(name=os.path.basename(path), children=[], is_directory=True)
+    try: lst = os.listdir(path)
+    except OSError:
+        pass # ignore errors
+    else:
+        for name in lst:
+            if not name.startswith('.'): # Ignore hidden files
+                fn = os.path.join(path, name)
+                if os.path.isdir(fn):
+                    tree['children'].append(make_tree_deprecated(fn))
                 else:
                     tree['children'].append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
     tree['children'] = sorted(tree['children'], key=lambda k: k['name']) # Sort alphabetically
