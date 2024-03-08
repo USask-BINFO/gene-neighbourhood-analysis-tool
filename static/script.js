@@ -61,6 +61,12 @@ function loadFile(filePath) {
         if (recentlyViewedFiles.length > 10) {
             recentlyViewedFiles.pop();
         }
+    } else {
+        recentlyViewedFiles = recentlyViewedFiles.filter(file => file !== filePath);
+        recentlyViewedFiles.unshift(filePath);
+        if (recentlyViewedFiles.length > 10) {
+            recentlyViewedFiles.pop();
+        }
     }
 
     updateRecency();
