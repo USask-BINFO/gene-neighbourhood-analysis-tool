@@ -15,12 +15,12 @@ def make_tree(path):
                 fn = os.path.join(path, name)
                 if os.path.isdir(fn):
                     directories.append(make_tree(fn))
-                    # tree['children'].append(make_tree(fn))
+
                 else:
                     files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
-                    # tree['children'].append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
-        tree['children'] = sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories first
-    #tree['children'] = sorted(tree['children'], key=lambda k: k['name']) # Sort alphabetically
+
+        tree['children'] = sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories above files (both alphabetically)
+
     return tree
 
 def make_tree_deprecated(path):
