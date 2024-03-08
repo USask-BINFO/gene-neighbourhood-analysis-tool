@@ -32,7 +32,7 @@ script_directory = '/home/njt694/gnat/utils/scripts/'
 # -------------------------------------------------------------------------------
 # Celery setup and asynchronous tasks
 # -------------------------------------------------------------------------------
-# Run celery with the following command:
+# Run celery with the following command: (MAKE SURE YOU'RE IN GNATENV WHEN YOU START IT)
 # celery -A gnat.celery worker --loglevel=info --concurrency=5
 celery = Celery(
     __name__,
