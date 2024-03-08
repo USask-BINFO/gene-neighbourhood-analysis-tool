@@ -67,17 +67,20 @@ function loadFile(filePath) {
 }
 
 function updateRecency() {
+    // Set all files to black (default)
     var fileItems = document.querySelectorAll('.file-line');
 
     fileItems.forEach(function(item) {
         item.style.color = 'black';
     })
 
+    // Set files in recency list to purple like a visited hyperlink
     for (var i = 0; i < recentlyViewedFiles.length; i++) {
         var fileName = recentlyViewedFiles[i].split('/')[recentlyViewedFiles[i].split('/').length - 1]
         var fileItem = document.querySelector('.file-line[file-id="' + fileName + '"]');
         if (fileItem) {
-            fileItem.style.color = 'green';
+            if (i == 0) { fileItem.style.color = 'green'; }        // Set current file (first file in recency list) to green to differentiate it from the other files
+            else { fileItem.style.color = 'purple'; }
         }
     }
 }
