@@ -8,14 +8,19 @@ def make_tree(path):
     except OSError:
         pass #ignore errors
     else:
+        directories = []
+        files = []
         for name in lst:
             if not name.startswith('.'): #and not name.endswith('.gb'): # Ignore hidden files and .gb files
                 fn = os.path.join(path, name)
                 if os.path.isdir(fn):
-                    tree['children'].append(make_tree(fn))
+                    directories.append(make_tree(fn))
+                    # tree['children'].append(make_tree(fn))
                 else:
-                    tree['children'].append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
-    tree['children'] = sorted(tree['children'], key=lambda k: k['name']) # Sort alphabetically
+                    files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
+                    # tree['children'].append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
+        tree['children'] = sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories first
+    #tree['children'] = sorted(tree['children'], key=lambda k: k['name']) # Sort alphabetically
     return tree
 
 def make_tree_deprecated(path):
