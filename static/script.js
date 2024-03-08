@@ -113,6 +113,7 @@ function updateRecency() {
 function favouriteFile(){
     const favouriteButton = document.getElementById('favourite-button')
     const filePath = document.getElementById('loaded-path').innerHTML;
+    const favouritesContainer = document.getElementById('favourites-container');
 
     if (favourites.includes(filePath)) {
         // Remove from favourites and empty the star
@@ -141,6 +142,12 @@ function favouriteFile(){
         
         favouriteListDiv.appendChild(copiedSpan);
     })
+
+    if (favourites.length > 0) {
+        favouritesContainer.style.display = 'block';
+    } else {
+        favouritesContainer.style.display = 'none';
+    }
 
     updateRecency(); // Consistent colouring
 
