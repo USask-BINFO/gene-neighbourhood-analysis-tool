@@ -279,6 +279,8 @@ do
         # Generate phylo data and clinker plots for each cluster in all_non_redundants
           "${script_dir}"generate_phylogeny_data.py "$cluster_dir" -n $(basename "$cluster_dir") -dt $(echo "$gbff" | rev | cut -f2 -d '/' | rev | cut -f1 -d '_') -o "$cluster_dir" -tf "$tax_flag"
           "${script_dir}"run_clinker_main.sh "$cluster_dir"/*.gb -p "$cluster_dir"/"$(basename "$cluster_dir")".html -lf "$label_file_location"
+          mkdir "$cluster_dir"/genbank_files
+          mv "$cluster_dir"/*.gb "$cluster_dir"/genbank_files
         done
   fi
 
@@ -302,6 +304,8 @@ do
           # Generate phylo data and clinker plots for each cluster
           "${script_dir}"generate_phylogeny_data.py "$cluster_dir" -n $(basename "$cluster_dir") -dt $(echo "$gbff" | rev | cut -f2 -d '/' | rev | cut -f1 -d '_') -o "$cluster_dir" -tf "$tax_flag"
           "${script_dir}"run_clinker_main.sh "$cluster_dir"/*.gb -p "$cluster_dir"/"$(basename "$cluster_dir")".html -lf "$label_file_location"
+          mkdir "$cluster_dir"/genbank_files
+          mv "$cluster_dir"/*.gb "$cluster_dir"/genbank_files
         done
       fi
     done
