@@ -19,7 +19,7 @@
                     <ul class="directory-list" style="display: none;">{{ loop(item.children) }}</ul>
                 {%- endif %}
             {% else %}
-                <span onclick='loadFile("{{ item.path }}")' class="directory-line" style="margin-left: 8px">
+                <span onclick='loadFile("{{ item.path }}")' class="file-line" style="margin-left: 8px;" file-id="{{ item.name }}">
                     <p>
                         {% set extension = item.name.split('.')|last %}
                         {% if extension == 'html' %} <!-- DNA Icon -->

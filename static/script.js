@@ -16,6 +16,8 @@ function toggleDirectory(directory) {
     }
 }
 
+var recentlyViewedFiles = []
+
 function loadFile(filePath) {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath), true);
@@ -52,7 +54,34 @@ function loadFile(filePath) {
 
     // Add file path to hidden <p> element
     document.getElementById('loaded-path').innerHTML = filePath;
+
+    // Update the recency list
+    if (!recentlyViewedFiles.includes(filePath)) {
+        recentlyViewedFiles.unshift(filePath);
+        if (recentlyViewedFiles.length > 10) {
+            recentlyViewedFiles.pop();
+        }
+    }
+
+    updateRecency();
 }
+
+function updateRecency() {
+    var fileItems = document.querySelectorAll('.file-line');
+
+    fileItems.forEach(function(item) {
+        item.style.color = 'black';
+    })
+
+    for (var i = 0; i < recentlyViewedFiles.length; i++) {
+        var fileName = recentlyViewedFiles[i].split('/')[recentlyViewedFiles[i].split('/').length - 1]
+        var fileItem = document.querySelector('.file-line[file-id="' + fileName + '"]');
+        if (fileItem) {
+            fileItem.style.color = 'green';
+        }
+    }
+}
+
 
 function closeFile() {
     // Hide the header

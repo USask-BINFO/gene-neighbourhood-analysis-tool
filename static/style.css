@@ -460,6 +460,22 @@ header nav a:hover {
                 margin-right: 2px;   /* Add some spacing between SVG and <p> */
             }
             
+            .file-line {
+                display: flex;
+                align-items: center;
+                white-space: nowrap; /* Prevent text from wrapping */
+            }
+            
+            .file-line p {
+                white-space: nowrap; /* Prevent text from wrapping */
+                margin: 0;           /* Remove default margin from <p> */
+            }
+            
+            .file-line svg {
+                flex-shrink: 0;      /* Prevent the SVG from shrinking */
+                margin-right: 2px;   /* Add some spacing between SVG and <p> */
+            }
+
             .directory-list ul {
                 padding-left: 8px;  /* Indent nested lists */
             }
