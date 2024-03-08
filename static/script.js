@@ -83,10 +83,12 @@ function updateRecency() {
     // Set files in recency list to purple like a visited hyperlink
     for (var i = 0; i < recentlyViewedFiles.length; i++) {
         var fileName = recentlyViewedFiles[i].split('/')[recentlyViewedFiles[i].split('/').length - 1]
-        var fileItem = document.querySelector('.file-line[file-id="' + fileName + '"]');
+        var fileItem = document.querySelectorAll('.file-line[file-id="' + fileName + '"]');
         if (fileItem) {
-            if (i == 0) { fileItem.style.color = 'green'; }        // Set current file (first file in recency list) to green to differentiate it from the other files
-            else { fileItem.style.color = 'purple'; }
+            fileItem.forEach(file => {
+                if (i == 0) { file.style.color = 'green'; }        // Set current file (first file in recency list) to green to differentiate it from the other files
+                else { file.style.color = 'purple'; }
+            })
         }
     }
 }
@@ -121,11 +123,11 @@ function favouriteFile(){
         // Get span for file
         const fileSpan = document.querySelector(`.file-line[file-id="${filePath.split('/')[filePath.split('/').length - 1]}"]`);
         const copiedSpan = fileSpan.cloneNode(true);
-
-        // const favouriteItem = document.createElement('div');
-        // favouriteItem.innerText = filePath.split('/').pop();
+        
         favouriteListDiv.appendChild(copiedSpan);
     })
+
+    updateRecency(); // Consistent colouring
 
 }
 
