@@ -8,6 +8,7 @@ def make_tree(path):
     except OSError:
         pass #ignore errors
     else:
+        html_files = []
         directories = []
         files = []
         for name in lst:
@@ -15,11 +16,13 @@ def make_tree(path):
                 fn = os.path.join(path, name)
                 if os.path.isdir(fn):
                     directories.append(make_tree(fn))
-
                 else:
-                    files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
+                    if name.endswith('.html'):
+                        html_files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
+                    else:
+                        files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
 
-        tree['children'] = sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories above files (both alphabetically)
+        tree['children'] = sorted(html_files, key=lambda k: k['name']) + sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories above files (both alphabetically)
 
     return tree
 
