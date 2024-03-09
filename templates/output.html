@@ -130,5 +130,17 @@
 
     const dirDownloadButton = document.getElementById("dhb");
     dirDownloadButton.addEventListener('click', downloadDirectory);
+
+    // Auto-expand the first few subdirectories
+    document.addEventListener('DOMContentLoaded', function () {
+        // Get the directory lines
+        const directorySpans = document.querySelectorAll('.directory-line')
+
+        // Simulate a click on the first four directories to expand to the first cluster
+        for (let i = 0; i < 4; i++) {
+            const span = directorySpans[i]
+            span.click();
+        }
+    })
 </script>
 </html>
