@@ -271,7 +271,7 @@ do
   mkdir "$dir"/all_non_redundants
   cp "$dir"/*.gb "$dir"/all_non_redundants
   # Run clustering on NR directory
-  "${script_dir}"find_clusters.py "$dir"/all_non_redundants "$(basename "$dir" | cut -f1 -d ".")_non_redundant"
+  "${script_dir}"find_clusters.py "$dir"/all_non_redundants "$(basename "$dir" | cut -f1 -d ".")_non_redundant" --max_genes $((2*$num_flanking_genes+1))
   # Run plotting on NR clusters
   if [[ $(ls "$dir"/all_non_redundants | wc -l) -gt 0 ]]; then
       for cluster_dir in "$dir"/all_non_redundants/*_cluster_*
@@ -297,7 +297,7 @@ do
       # Generate phylo data for both size filtered directories
       "${script_dir}"generate_phylogeny_data.py "$s" -n $(basename "$s") -dt $(echo "$gbff" | rev | cut -f2 -d '/' | rev | cut -f1 -d '_') -o "$s" -tf "$tax_flag"
       # Generate kmer clusters (second argument is for first part of cluster dir name)
-      "${script_dir}"find_clusters.py "$s" "$(basename "$s")"
+      "${script_dir}"find_clusters.py "$s" "$(basename "$s")" --max_genes $((2*$num_flanking_genes+1))
       if [[ $(ls "$s" | wc -l) -gt 0 ]]; then
       for cluster_dir in "$s"/*_cluster_*
         do

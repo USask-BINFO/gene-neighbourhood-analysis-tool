@@ -10,6 +10,7 @@ from sklearn.cluster import KMeans
 from sklearn.exceptions import ConvergenceWarning
 import argparse
 from shutil import move
+import math
 
 import kmer as kmer
 import warnings
@@ -64,7 +65,7 @@ class Cluster:
             k = 2
 
         try:
-            estimator = KMeans(n_clusters=k, algorithm="full")
+            estimator = KMeans(n_clusters=k, algorithm="lloyd", n_init=10) # Used to be algorithm="full" and no n_init, but prev n_init default was 10 so keeping like this
             labels = estimator.fit_predict(matrix)
         except ConvergenceWarning:
             indices = [i for i in range(len(matrix))]
@@ -328,6 +329,7 @@ def main():
                                                                            "(default 20)")
     parser.add_argument("--min_thresh", type=int, default=10, help="Lowest number of GNs per cluster (default 10).")
     parser.add_argument("--max_thresh", type=int, default=30, help="Highest number of GNs per cluster (default 30).")
+    parser.add_argument("--max_genes", type=int, default=41, help="Maximum number of genes that can be in a GN (default 41). This doesn't affect the generation of GNs, it just tells the program how genes to expect in each.")
 
     args = parser.parse_args()
 
@@ -374,8 +376,74 @@ def main():
             names = cluster
         cluster_dir = path.join(outdir, dir_header+"_cluster_"+str(counter))
         mkdir(cluster_dir)
+
+        # While doing the move loop, also generate the score for the cluster, and the 'average' GN for each cluster
+        # Score is the sum of the score for each GN divided by the number of GNs. The score for each GN is:
+            # (number of genes in GN)/(largest number of genes =41 by default)
+            # + (number of genes in same orientation block as Acr)/(number of genes in GN)
+            # + max(0, (number of orientation blocks)/(number of genes in GN) - 4)
+        score = 0 # init cluster score
+
         for gn in names:
+            # Slice name of match off of gb filename
+            query_match_name = gn.split("_")[-2]
+            gn_score = 0 # init GN score
+            with open(path.join(args.gn_dir, gn), "r") as gn_file:
+                for record in SeqIO.parse(gn_file, "genbank"):
+                    orientation_blocks = []
+                    current_block = []
+                    num_genes = 0
+                    query_block_flag = False
+                    num_query_block = 0
+                    num_orientation_blocks = 0
+                    for feature in record.features:
+                        if feature.type == "CDS":
+                            #print(feature.qualifiers)
+                            if "protein_id" in feature.qualifiers and query_match_name == feature.qualifiers['protein_id']:
+                                query_block_flag = True
+                            
+                            num_genes += 1
+                            if len(current_block) == 0:
+                                current_block.append(feature)
+
+                                num_orientation_blocks += 1
+                            else:
+                                if feature.strand == current_block[-1].strand:
+                                    current_block.append(feature)
+                                else: # If the orientation changes, start a new block
+                                    orientation_blocks.append(current_block)
+                                    current_block = [feature]
+                                    num_orientation_blocks += 1
+
+                                    # If the last block is the query block, get its length
+                                    if query_block_flag:
+                                        num_query_block = len(orientation_blocks[-1])
+                                        query_block_flag = False
+
+                        
+            gn_score = 5 * (num_genes/args.max_genes) # Favour closer to max num genes in each GN (high weight)
+            gn_score += 2 * (num_query_block/num_genes) # Favour more genes in the same naive synteny block as query match (moderate weight)
+            gn_score += 1 * max(0, (num_genes/num_orientation_blocks) - 4)/max((num_genes-4),1) # Favour synteny blocks larger than 4 genes on avg (low weight)
+            gn_score = gn_score / 7 # Ensure values are [0,1] by dividing by sum of weights
+            score += gn_score
+
+            # Move GN
             move(path.join(args.gn_dir, gn), path.join(cluster_dir, gn))
+        
+        score = score/len(names) # Normalize GN scores by dividing by number of GNs
+        score *= 2     # Weighting the GN portion of the score
+        
+        # Calculate another term to reward GN clusters having closest to args.cluster_size (default 20) GNs, falling off to 0
+        half_dist = (args.cluster_size - args.min_thresh)/2
+        gaussian_score = math.exp(-((len(names) - args.cluster_size)**2))/(half_dist**2)
+
+        score += gaussian_score
+        score /= 3 # Normalize [0,1]
+
+
+        # Output score
+        with open(path.join(cluster_dir, "score.txt"), "w") as score_file:
+            score_file.write(str(score))
 
 
 main()
