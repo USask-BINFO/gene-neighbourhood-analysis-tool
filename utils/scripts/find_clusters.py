@@ -360,30 +360,17 @@ def main():
         c = Cluster(args.gn_dir, k=args.k)
         clusters = c.sized_clusters(min_thresh=args.min_thresh, max_thresh=args.max_thresh, desired_size=args.cluster_size)
 
-    # Make cluster directories and move GNs into their respective cluster directories
-    #print("Current dir: %s" % getcwd())
-    dir_header = args.out_name
-    if args.out_dir:
-        outdir = args.out_dir
-    else:
-        outdir = args.gn_dir
-    counter = 0
+    # Calculate a score and the 'average' GN for each cluster to determine the ordering of the cluster directories
+    cluster_scores = []
+
     for cluster in clusters:
-        counter += 1
+        score = 0 # init cluster score
+
         if c is not None:
             names = c.index_list_to_genbank(cluster)
         else:
             names = cluster
-        cluster_dir = path.join(outdir, dir_header+"_cluster_"+str(counter))
-        mkdir(cluster_dir)
-
-        # While doing the move loop, also generate the score for the cluster, and the 'average' GN for each cluster
-        # Score is the sum of the score for each GN divided by the number of GNs. The score for each GN is:
-            # (number of genes in GN)/(largest number of genes =41 by default)
-            # + (number of genes in same orientation block as Acr)/(number of genes in GN)
-            # + max(0, (number of orientation blocks)/(number of genes in GN) - 4)
-        score = 0 # init cluster score
-
+        
         for gn in names:
             # Slice name of match off of gb filename
             query_match_name = gn.split("_")[-2]
@@ -427,9 +414,6 @@ def main():
             gn_score = gn_score / 7 # Ensure values are [0,1] by dividing by sum of weights
             score += gn_score
 
-            # Move GN
-            move(path.join(args.gn_dir, gn), path.join(cluster_dir, gn))
-        
         score = score/len(names) # Normalize GN scores by dividing by number of GNs
         score *= 2     # Weighting the GN portion of the score
         
@@ -440,7 +424,34 @@ def main():
         score += gaussian_score
         score /= 3 # Normalize [0,1]
 
+        cluster_scores.append((cluster, score))
 
+    # Sort the clusters based on scores
+    cluster_scores = sorted(cluster_scores, key=lambda x: x[1], reverse=True)
+
+    # Make cluster directories and move GNs into their respective cluster directories
+    #print("Current dir: %s" % getcwd())
+    dir_header = args.out_name
+    if args.out_dir:
+        outdir = args.out_dir
+    else:
+        outdir = args.gn_dir
+    counter = 0
+
+    for cluster, score in cluster_scores:
+        print(cluster, score)
+        counter += 1
+        if c is not None:
+            names = c.index_list_to_genbank(cluster)
+        else:
+            names = cluster
+        cluster_dir = path.join(outdir, dir_header+"_cluster_"+str(counter))
+        mkdir(cluster_dir)
+
+        for gn in names:
+            # Move GN
+            move(path.join(args.gn_dir, gn), path.join(cluster_dir, gn))
+        
         # Output score
         with open(path.join(cluster_dir, "score.txt"), "w") as score_file:
             score_file.write(str(score))
