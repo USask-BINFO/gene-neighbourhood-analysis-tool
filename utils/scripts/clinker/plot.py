@@ -102,6 +102,17 @@ def save_html(data, output):
         html = html.replace(cm_string, f"<script>{cm}</script>")
 
     with (directory / "clinker.js").open() as fp:
+        # for cluster in data["clusters"]:
+        #     for locus in cluster["loci"]:
+        #         for gene in locus["genes"]:
+        #             gene["sequence"] = ""
+        #             gene["translation"] = ""
+        # Now there's only one copy of the sequence/translation data for each gene
+        for link in data["links"]:
+            link["query"]["sequence"] = ""
+            link["query"]["translation"] = ""
+            link["target"]["sequence"] = ""
+            link["target"]["translation"] = ""
         cl = f"const data={json.dumps(data)};" + fp.read()
         html = html.replace(cl_string, f"<script>{cl}</script>")
 
