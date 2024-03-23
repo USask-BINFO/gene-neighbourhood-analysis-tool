@@ -363,8 +363,15 @@ def main():
     # Calculate a score and the 'average' GN for each cluster to determine the ordering of the cluster directories
     cluster_scores = []
 
+    # Initialize dict to store the 'average' GN and addtl data for each cluster
+    # Key is cluster stored in cluster_scores, value is:
+        # {'avg_orientations': [2, -4, 6, -3, 5, -7], 'avg_num_genes': int, 'num_GNs': int}
+        # Where the numbers in avg_orientations mean the number of genes and the sign is the orientation
+    average_representations = {}
+
     for cluster in clusters:
         score = 0 # init cluster score
+        all_orientations = []
 
         if c is not None:
             names = c.index_list_to_genbank(cluster)
@@ -372,47 +379,79 @@ def main():
             names = cluster
         
         for gn in names:
+            # This is used to help calculate the 'average' orientations
+            orientations = {'before': [], 'match': [], 'after': []}
+            current_block = []
+            query_block_flag = -1 # < 0 before match block, 0 at match block, > 0 after match block
+            
+            # Numbers for scoring
+            num_genes = 0
+            num_query_block = 0
+            num_orientation_blocks = 0
+
             # Slice name of match off of gb filename
             query_match_name = gn.split("_")[-2]
             gn_score = 0 # init GN score
             with open(path.join(args.gn_dir, gn), "r") as gn_file:
                 for record in SeqIO.parse(gn_file, "genbank"):
-                    orientation_blocks = []
-                    current_block = []
-                    num_genes = 0
-                    query_block_flag = False
-                    num_query_block = 0
-                    num_orientation_blocks = 0
+
+                    # Extract the orientation blocks (and update scoring numbers)
                     for feature in record.features:
                         if feature.type == "CDS":
-                            #print(feature.qualifiers)
-                            if "protein_id" in feature.qualifiers and query_match_name == feature.qualifiers['protein_id']:
-                                query_block_flag = True
-                            
                             num_genes += 1
+
+                            # Handle first gene
                             if len(current_block) == 0:
                                 current_block.append(feature)
-
-                                num_orientation_blocks += 1
+                            
+                            # Handle genes in same block
+                            elif feature.strand == current_block[-1].strand:
+                                current_block.append(feature)
+                            
+                            # Handle block flip (current strand != prev strand)
                             else:
-                                if feature.strand == current_block[-1].strand:
-                                    current_block.append(feature)
-                                else: # If the orientation changes, start a new block
-                                    orientation_blocks.append(current_block)
-                                    current_block = [feature]
-                                    num_orientation_blocks += 1
+                                # Figure out if the new block contains the query match
+                                for feat in current_block:
+                                    if "protein_id" in feat.qualifiers and query_match_name == feat.qualifiers['protein_id']:
+                                        query_block_flag = 0
+                                    
+                                if query_block_flag < 0:
+                                    orientations['before'].append(current_block)
 
-                                    # If the last block is the query block, get its length
-                                    if query_block_flag:
-                                        num_query_block = len(orientation_blocks[-1])
-                                        query_block_flag = False
+                                elif query_block_flag == 0:
+                                    orientations['match'].append(current_block)
+                                    query_block_flag += 1
 
+                                else:
+                                    orientations['after'].append(current_block)
+
+                                # Wipe current_block
+                                current_block = [feature]
+
+                    # Ensure last block also gets added
+                    for feat in current_block:
+                        if "protein_id" in feat.qualifiers and query_match_name == feat.qualifiers['protein_id']:
+                            query_block_flag = 0
+                        
+                    if query_block_flag < 0:
+                        orientations['before'].append(current_block)
+
+                    elif query_block_flag == 0:
+                        orientations['match'].append(current_block)
+                        query_block_flag += 1
+
+                    else:
+                        orientations['after'].append(current_block)
+
+                    num_orientation_blocks = len(orientations['before']) + len(orientations['match']) + len(orientations['after'])
                         
             gn_score = 5 * (num_genes/args.max_genes) # Favour closer to max num genes in each GN (high weight)
             gn_score += 2 * (num_query_block/num_genes) # Favour more genes in the same naive synteny block as query match (moderate weight)
             gn_score += 1 * max(0, (num_genes/num_orientation_blocks) - 4)/max((num_genes-4),1) # Favour synteny blocks larger than 4 genes on avg (low weight)
             gn_score = gn_score / 7 # Ensure values are [0,1] by dividing by sum of weights
             score += gn_score
+
+            all_orientations.append(orientations)
 
         score = score/len(names) # Normalize GN scores by dividing by number of GNs
         score *= 2     # Weighting the GN portion of the score
