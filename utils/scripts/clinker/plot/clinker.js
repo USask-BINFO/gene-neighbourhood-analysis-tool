@@ -688,7 +688,15 @@ for (g of groupTargets) {
   })
 }
 
-
+// Code to strip out the sequence and translation data from 'data' which should save a lot of space
+// data.clusters.forEach(cluster => {
+//   cluster.loci.forEach(locus => {
+//     locus.genes.forEach(gene => {
+//       gene.sequence = "";
+//       gene.translation = "";
+//     });
+//   });
+// });
 
 // End
 //-----------------------------------------------------------------------------------------------------------------------
