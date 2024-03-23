@@ -439,7 +439,6 @@ def main():
     counter = 0
 
     for cluster, score in cluster_scores:
-        print(cluster, score)
         counter += 1
         if c is not None:
             names = c.index_list_to_genbank(cluster)
@@ -453,7 +452,7 @@ def main():
             move(path.join(args.gn_dir, gn), path.join(cluster_dir, gn))
         
         # Output score
-        with open(path.join(cluster_dir, "score.txt"), "w") as score_file:
+        with open(path.join(cluster_dir, ".score.txt"), "w") as score_file:
             score_file.write(str(score))
 
 
