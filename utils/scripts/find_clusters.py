@@ -394,7 +394,6 @@ def main():
             gn_score = 0 # init GN score
             with open(path.join(args.gn_dir, gn), "r") as gn_file:
                 for record in SeqIO.parse(gn_file, "genbank"):
-
                     # Extract the orientation blocks (and update scoring numbers)
                     for feature in record.features:
                         if feature.type == "CDS":
@@ -412,7 +411,7 @@ def main():
                             else:
                                 # Figure out if the new block contains the query match
                                 for feat in current_block:
-                                    if "protein_id" in feat.qualifiers and query_match_name == feat.qualifiers['protein_id']:
+                                    if "protein_id" in feat.qualifiers and query_match_name in feat.qualifiers['protein_id']:
                                         query_block_flag = 0
                                     
                                 if query_block_flag < 0:
@@ -430,7 +429,7 @@ def main():
 
                     # Ensure last block also gets added
                     for feat in current_block:
-                        if "protein_id" in feat.qualifiers and query_match_name == feat.qualifiers['protein_id']:
+                        if "protein_id" in feat.qualifiers and query_match_name in feat.qualifiers['protein_id']:
                             query_block_flag = 0
                         
                     if query_block_flag < 0:
@@ -444,15 +443,17 @@ def main():
                         orientations['after'].append(current_block)
 
                     num_orientation_blocks = len(orientations['before']) + len(orientations['match']) + len(orientations['after'])
-                        
+
             gn_score = 5 * (num_genes/args.max_genes) # Favour closer to max num genes in each GN (high weight)
             gn_score += 2 * (num_query_block/num_genes) # Favour more genes in the same naive synteny block as query match (moderate weight)
             gn_score += 1 * max(0, (num_genes/num_orientation_blocks) - 4)/max((num_genes-4),1) # Favour synteny blocks larger than 4 genes on avg (low weight)
-            gn_score = gn_score / 7 # Ensure values are [0,1] by dividing by sum of weights
+            gn_score = gn_score / 8 # Ensure values are [0,1] by dividing by sum of weights
             score += gn_score
 
-            all_orientations.append(orientations)
+            orientations["name"] = gn
 
+            all_orientations.append(orientations)
+        
         score = score/len(names) # Normalize GN scores by dividing by number of GNs
         score *= 2     # Weighting the GN portion of the score
         
@@ -464,6 +465,35 @@ def main():
         score /= 3 # Normalize [0,1]
 
         cluster_scores.append((cluster, score))
+
+    for i in range(len(all_orientations)):
+        # Change the representation of the orientation blocks
+        before = all_orientations[i]["before"]
+        match = all_orientations[i]["match"]
+        after = all_orientations[i]["after"]
+        
+        match = [len(match[0])]
+
+        multiplier = -1
+        new_before = []
+        for j in range(len(before)-1,-1,-1):
+            new_before.insert(0, len(before[j]) * multiplier)
+            multiplier *= -1
+        before = new_before
+
+        multiplier = -1
+        new_after = []
+        for j in range(len(after)):
+            new_after.append(len(after[j]) * multiplier)
+            multiplier *= -1
+        after = new_after
+
+        all_orientations[i]["before"] = before
+        all_orientations[i]["match"] = match
+        all_orientations[i]["after"] = after
+    
+        print(all_orientations[i])
+
 
     # Sort the clusters based on scores
     cluster_scores = sorted(cluster_scores, key=lambda x: x[1], reverse=True)
