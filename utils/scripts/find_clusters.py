@@ -419,6 +419,7 @@ def main():
 
                                 elif query_block_flag == 0:
                                     orientations['match'].append(current_block)
+                                    orientations['match_strand'] = current_block[0].strand
                                     query_block_flag += 1
 
                                 else:
@@ -437,6 +438,7 @@ def main():
 
                     elif query_block_flag == 0:
                         orientations['match'].append(current_block)
+                        orientations['match_strand'] = current_block[0].strand
                         query_block_flag += 1
 
                     else:
@@ -488,11 +490,15 @@ def main():
             multiplier *= -1
         after = new_after
 
+        if all_orientations[i]["match_strand"] == -1:
+            # If match is on the negative strand, flip the before and after blocks
+            before, after = after[::-1], before[::-1]
+
         all_orientations[i]["before"] = before
         all_orientations[i]["match"] = match
         all_orientations[i]["after"] = after
     
-        print(all_orientations[i])
+        # print(all_orientations[i])
 
 
     # Sort the clusters based on scores
