@@ -365,8 +365,8 @@ def main():
 
     # Initialize dict to store the 'average' GN and addtl data for each cluster
     # Key is cluster stored in cluster_scores, value is:
-        # {'avg_orientations': [2, -4, 6, -3, 5, -7], 'avg_num_genes': int, 'num_GNs': int}
-        # Where the numbers in avg_orientations mean the number of genes and the sign is the orientation
+        # {'avg_orientations': [1, 1, 1, -1, -1, 1, 0, 1, 1, -1, -1, 1, -1], 'num_GNs': int}
+        # Where the sign is the orientation of the gene (0 is the match, always forward strand +)
     average_representations = {}
 
     for cluster in clusters:
@@ -502,15 +502,79 @@ def main():
             all_orientations[i]["before"] = before
             all_orientations[i]["match"] = match
             all_orientations[i]["after"] = after
+            all_orientations[i]["full"] = before + match + after
         
-        # FIX THIS: CLUSTER IS A LIST, CANT BE USED AS KEY
-        # ALSO, NEED TO DOUBLE CHECK THAT REVERSED MATCH STRAND IS CORRECT IN GN REPRESENTATION
-        average_representations[str(cluster)] = {'avg_orientations': all_orientations, 'avg_num_genes': None, 'num_GNs': len(names)}
+        # Use the representations in all_orientations to calculate the 'average' GN for the cluster
+        # Align the representations on the match gene
+        frequency_position_list = [{} for _ in range(args.max_genes)]
+        for i in range(len(all_orientations)):
+            # Pad the representations with None to ensure they are all the same length, 
+            # ensure at least (max_genes - 1)/2 on each side of match
+            before = all_orientations[i]["before"].copy()
+            match = all_orientations[i]["match"].copy()
+            after = all_orientations[i]["after"].copy()
+
+            pivot_flag = False
+            for j in range(len(match)):
+                orientation = match[j]
+                if orientation == 0:
+                    pivot_flag = True
+                    continue
+
+                if not pivot_flag:
+                    before.append(orientation)
+                else:
+                    after = [orientation] + after
+            
+            while len(before) < (args.max_genes - 1)/2:
+                before = [None] + before
+            
+            while len(after) < (args.max_genes - 1)/2:
+                after = after + [None]
+            
+            full = before + [0] + after
+
+            all_orientations[i]["padded"] = full
+
+            for j in range(len(full)):
+                orientation = full[j]
+                if orientation is not None:
+                    if j not in frequency_position_list:
+                        frequency_position_list[j] = {}
+                    if orientation not in frequency_position_list[j]:
+                        frequency_position_list[j][orientation] = 1
+                    else:
+                        frequency_position_list[j][orientation] += 1
+                else:
+                    if "None" not in frequency_position_list[j]:
+                        frequency_position_list[j]["None"] = 1
+                    else:
+                        frequency_position_list[j]["None"] += 1
+        
+        # Get the most common orientations from frequency_position_list
+        max_orientations = []
+        for freqs in frequency_position_list:
+            max_orientation = None
+            max_freq = 0
+            for orientation in freqs.keys():
+                if freqs[orientation] > max_freq:
+                    max_orientation = orientation
+                    max_freq = freqs[orientation]
+                elif freqs[orientation] == max_freq:
+                    # Placeholder to handle edge case where there's a tie
+                    pass
+            max_orientations.append(max_orientation)
+
+        # # Testing        
+        # for i in range(len(all_orientations)):
+        #     print(all_orientations[i]["padded"])
+        # print(max_orientations)
+        # exit()
+
+        average_representations[str(cluster)] = {'avg_orientations': max_orientations, 'num_GNs': len(names), 'score': score}
     
-    for cluster in average_representations.keys():
-        for i in range(len(average_representations[cluster]['avg_orientations'])):
-            if average_representations[cluster]['avg_orientations'][i]["match_strand"] == -1:
-                print(average_representations[cluster]['avg_orientations'][i])
+
+    print(average_representations)
 
 
     # Sort the clusters based on scores
