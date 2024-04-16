@@ -410,9 +410,11 @@ def main():
                             # Handle block flip (current strand != prev strand)
                             else:
                                 # Figure out if the new block contains the query match
-                                for feat in current_block:
+                                for f in range(len(current_block)):
+                                    feat = current_block[f]
                                     if "protein_id" in feat.qualifiers and query_match_name in feat.qualifiers['protein_id']:
                                         query_block_flag = 0
+                                        orientations['match_idx'] = f
                                     
                                 if query_block_flag < 0:
                                     orientations['before'].append(current_block)
@@ -429,9 +431,11 @@ def main():
                                 current_block = [feature]
 
                     # Ensure last block also gets added
-                    for feat in current_block:
+                    for f in range(len(current_block)):
+                        feat = current_block[f]
                         if "protein_id" in feat.qualifiers and query_match_name in feat.qualifiers['protein_id']:
                             query_block_flag = 0
+                            orientations['match_idx'] = f
                         
                     if query_block_flag < 0:
                         orientations['before'].append(current_block)
@@ -468,37 +472,45 @@ def main():
 
         cluster_scores.append((cluster, score))
 
-    for i in range(len(all_orientations)):
-        # Change the representation of the orientation blocks
-        before = all_orientations[i]["before"]
-        match = all_orientations[i]["match"]
-        after = all_orientations[i]["after"]
+        for i in range(len(all_orientations)):
+            # Change the representation of the orientation blocks
+            before = all_orientations[i]["before"]
+            match = all_orientations[i]["match"]
+            after = all_orientations[i]["after"]
+            
+            match = [1 for _ in range(len(match[0]))]
+            match[all_orientations[i]["match_idx"]] = 0
+
+            multiplier = -1
+            new_before = []
+            for j in range(len(before)-1,-1,-1):
+                new_before = [1 * multiplier for _ in range(len(before[j]))] + new_before
+                multiplier *= -1
+            before = new_before
+
+            multiplier = -1
+            new_after = []
+            for j in range(len(after)):
+                new_after += [1 * multiplier for _ in range(len(after[j]))]
+                multiplier *= -1
+            after = new_after
+
+            if all_orientations[i]["match_strand"] == -1:
+                # If match is on the negative strand, flip the orientations
+                before, after, match = after[::-1], before[::-1], match[::-1]
+
+            all_orientations[i]["before"] = before
+            all_orientations[i]["match"] = match
+            all_orientations[i]["after"] = after
         
-        match = [len(match[0])]
-
-        multiplier = -1
-        new_before = []
-        for j in range(len(before)-1,-1,-1):
-            new_before.insert(0, len(before[j]) * multiplier)
-            multiplier *= -1
-        before = new_before
-
-        multiplier = -1
-        new_after = []
-        for j in range(len(after)):
-            new_after.append(len(after[j]) * multiplier)
-            multiplier *= -1
-        after = new_after
-
-        if all_orientations[i]["match_strand"] == -1:
-            # If match is on the negative strand, flip the before and after blocks
-            before, after = after[::-1], before[::-1]
-
-        all_orientations[i]["before"] = before
-        all_orientations[i]["match"] = match
-        all_orientations[i]["after"] = after
+        # FIX THIS: CLUSTER IS A LIST, CANT BE USED AS KEY
+        # ALSO, NEED TO DOUBLE CHECK THAT REVERSED MATCH STRAND IS CORRECT IN GN REPRESENTATION
+        average_representations[str(cluster)] = {'avg_orientations': all_orientations, 'avg_num_genes': None, 'num_GNs': len(names)}
     
-        # print(all_orientations[i])
+    for cluster in average_representations.keys():
+        for i in range(len(average_representations[cluster]['avg_orientations'])):
+            if average_representations[cluster]['avg_orientations'][i]["match_strand"] == -1:
+                print(average_representations[cluster]['avg_orientations'][i])
 
 
     # Sort the clusters based on scores
