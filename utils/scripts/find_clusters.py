@@ -15,6 +15,8 @@ import math
 import kmer as kmer
 import warnings
 
+import generate_svg
+
 warnings.simplefilter("error", ConvergenceWarning)
 
 
@@ -571,10 +573,7 @@ def main():
         # print(max_orientations)
         # exit()
 
-        average_representations[str(cluster)] = {'avg_orientations': max_orientations, 'num_GNs': len(names), 'score': score}
-    
-
-    print(average_representations)
+        average_representations[str(score)] = {'avg_orientations': max_orientations, 'num_GNs': len(names), 'cluster': cluster}
 
 
     # Sort the clusters based on scores
@@ -605,6 +604,10 @@ def main():
         # Output score
         with open(path.join(cluster_dir, ".score.txt"), "w") as score_file:
             score_file.write(str(score))
+
+        # Output average GN
+        average_gn = average_representations[str(score)]['avg_orientations']
+        generate_svg.create_svg_from_orientation(average_gn, path.join(cluster_dir, ".representation.svg"))
 
 
 main()

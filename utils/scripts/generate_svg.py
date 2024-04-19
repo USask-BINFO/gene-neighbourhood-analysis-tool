@@ -91,7 +91,7 @@ def convert_orientations_ones(orientation):
 
     return orientation_summary
 
-def create_svg_from_orientation(orientation, filename='cluster_orientations.svg'):
+def create_svg_from_orientation(orientation, filename):
     # Convert orientation from [1, 1, -1, 1, 0, 1, 1, -1, -1, -1, 1] to [[2, -1],[4],[-3, 1]]
     before, match, after = convert_orientations_ones(orientation)
 
@@ -101,9 +101,9 @@ def create_svg_from_orientation(orientation, filename='cluster_orientations.svg'
     stroke = 5
     arrow_width = 10
     arrow_height = stroke * 1.5
-    forward_arrow_colour = '#4CAF50'
-    reverse_arrow_colour = '#FF0000'
-    match_arrow_colour = '#FFFFFF'
+    forward_arrow_colour = 'green'
+    reverse_arrow_colour = 'red'
+    match_arrow_colour = 'gold'
     y = image_height / 2
 
     # Begin the drawing
@@ -134,15 +134,3 @@ def create_svg_from_orientation(orientation, filename='cluster_orientations.svg'
 
     dwg.save()
 
-
-# Usage: Call the function with your cluster dictionary
-cluster_dict = {
-    '[1, 5, 23, 28, 85, 90, 114, 115, 168, 183, 184, 185, 192]': {
-        'avg_orientations': ['None', 'None', 'None', 'None', 'None', 'None', 'None', -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1, -1],
-        'num_GNs': 13,
-        'score': 0.2732240534393413
-    },
-    # Add more clusters here...
-}
-
-create_svg_from_orientation(cluster_dict['[1, 5, 23, 28, 85, 90, 114, 115, 168, 183, 184, 185, 192]']['avg_orientations'])
