@@ -211,6 +211,39 @@ function closeModal() {
     modal.style.display = 'none';
 }
 
+function showPreview(event, filePath) {
+    var previewBox = document.getElementById('previewBox');
+    previewBox.style.display = 'block';
+    previewBox.innerHTML = ''; // Clear previous content
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath + "/../representation.svg"), true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            var fileContent = xhr.responseText;
+
+            // Create an <svg> element to load the SVG content
+            var svgImage = document.createElement('svg');
+            svgImage.innerHTML = fileContent;
+
+            // Position the preview box near the mouse cursor
+            var offsetX = 10; // Adjust X offset from cursor
+            var offsetY = 20; // Adjust Y offset from cursor
+            previewBox.style.left = (event.pageX + offsetX) + 'px';
+            previewBox.style.top = (event.pageY + offsetY) + 'px';
+
+            // Append the <svg> element to the preview box
+            previewBox.appendChild(svgImage);
+        }
+    };
+    xhr.send();
+}
+
+function hidePreview() {
+    var previewBox = document.getElementById('previewBox');
+    previewBox.style.display = 'none';
+}
+
 // ---------------------------------------------------------------------------------------
 // General functions
 // ---------------------------------------------------------------------------------------
