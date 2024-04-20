@@ -129,6 +129,7 @@ function favouriteFile(){
     }
 
     updateFavourites();
+    saveFavourites(document.getElementById('jobID').innerHTML);
 
     updateRecency(); // Consistent colouring
 
@@ -154,8 +155,6 @@ function updateFavourites() {
     } else {
         favouritesContainer.style.display = 'none';
     }
-
-    saveFavourites(document.getElementById('jobID').innerHTML);
 }
 
 function saveFavourites(jobpath) {

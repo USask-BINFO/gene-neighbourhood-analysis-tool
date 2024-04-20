@@ -316,8 +316,8 @@ def save_favourites():
             with open(favourite_file_path, 'r') as f:
                 current_favourites = json.load(f)
 
-            # Add the new favourites
-            current_favourites = sorted(list(set(current_favourites + favourites)))
+            # Replace the current favourites with the new ones
+            current_favourites = sorted(list(set(favourites)))
             
             with open(favourite_file_path, 'w') as f:
                 json.dump(current_favourites, f)
