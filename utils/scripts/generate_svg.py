@@ -95,9 +95,11 @@ def create_svg_from_orientation(orientation, filename):
     # Convert orientation from [1, 1, -1, 1, 0, 1, 1, -1, -1, -1, 1] to [[2, -1],[4],[-3, 1]]
     before, match, after = convert_orientations_ones(orientation)
 
+    total_length = sum(10*abs(val) for val in before) + sum(10*abs(val) for val in match) + sum(10*abs(val) for val in after)
+
     # Define SVG drawing parameters
-    image_width = 500
-    image_height = 100
+    image_width = total_length + 10
+    image_height = 50
     stroke = 5
     arrow_width = 10
     arrow_height = stroke * 1.5
