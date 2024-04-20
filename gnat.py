@@ -11,6 +11,7 @@ import subprocess
 from celery import Celery
 import tempfile
 import shutil
+import json
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
@@ -287,7 +288,58 @@ def download_directory():
     else:
         return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
 
+def ensure_favourites_exists(jobpath):
+    # Creates hidden favourites file if it doesn't exist
+    path = os.path.abspath(os.path.join(output_directory, jobpath))
+    if os.path.commonprefix([path, output_directory]) != output_directory:
+        return 'ERROR: Invalid path.'
+    else:
+        # Create the file if it doesn't exist
+        favourite_file_path = os.path.join(path, '.favourites.json')
+        if not os.path.exists(favourite_file_path):
+            with open(favourite_file_path, 'w') as f:
+                json.dump([], f)
+    return favourite_file_path
+
+
+@app.route('/save_favourites', methods=['POST'])
+def save_favourites():
+    favourites = request.json
+    jobpath = request.args.get('jobpath')
+
+    if jobpath:
+        favourite_file_path = ensure_favourites_exists(jobpath)
+        if favourite_file_path == "ERROR: Invalid path.":
+            return favourite_file_path
+        else:
+            # Load the current favourites
+            with open(favourite_file_path, 'r') as f:
+                current_favourites = json.load(f)
+
+            # Add the new favourites
+            current_favourites = sorted(list(set(current_favourites + favourites)))
+            
+            with open(favourite_file_path, 'w') as f:
+                json.dump(current_favourites, f)
+
+            return 'Favourites saved.', 200
+        
+    else:
+        return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
     
+@app.route('/get_favourites')
+def get_favourites():
+    jobpath = request.args.get('jobpath')
+    if jobpath:
+        favourite_file_path = ensure_favourites_exists(jobpath)
+        if favourite_file_path == "ERROR: Invalid path.":
+            return favourite_file_path
+        else:
+            with open(favourite_file_path, 'r') as f:
+                favourites = json.load(f)
+            return json.dumps(favourites)
+    else:
+        return '<!DOCTYPE html><html lang="en"><head><title>404 Not Found</title></head><body><h1>Not Found</h1><p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p></body></html>'
 
 # -------------------------------------------------------------------------------
 # Run the app

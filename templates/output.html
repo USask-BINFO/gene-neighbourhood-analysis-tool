@@ -131,7 +131,7 @@
     const dirDownloadButton = document.getElementById("dhb");
     dirDownloadButton.addEventListener('click', downloadDirectory);
 
-    // Auto-expand the first few subdirectories
+    // Auto-expand the first few subdirectories and load favourites
     document.addEventListener('DOMContentLoaded', function () {
         // Get the directory lines
         const directorySpans = document.querySelectorAll('.directory-line')
@@ -141,6 +141,9 @@
             const span = directorySpans[i]
             span.click();
         }
+
+        // Load the favourites
+        fetchFavourites(document.getElementById("jobID").textContent);
     })
 </script>
 </html>
