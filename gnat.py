@@ -216,7 +216,7 @@ def job():
 
 @app.route('/old-demo')
 def old():
-    return render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_bacterialAca7')))
+    return render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505')))
 
 @app.route('/nolen')
 def hello_world():
