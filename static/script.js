@@ -217,7 +217,7 @@ function showPreview(event, filePath) {
     previewBox.innerHTML = ''; // Clear previous content
 
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath + "/../representation.svg"), true);
+    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath + "/../.representation.svg"), true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
             var fileContent = xhr.responseText;
