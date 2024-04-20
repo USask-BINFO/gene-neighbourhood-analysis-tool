@@ -170,12 +170,14 @@ function fetchFavourites(jobpath) {
     const url = '/get_favourites?jobpath=' + encodeURIComponent(jobpath);
 
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', url);
+    xhr.open('GET', url, true);
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
-            favourites = JSON.parse(xhr.responseText);
-            updateFavourites();
+                favourites = JSON.parse(xhr.responseText);
+                updateFavourites();
+            } else {
+                console.log('Error fetching favourites' + xhr.status);
         }
     }
 
