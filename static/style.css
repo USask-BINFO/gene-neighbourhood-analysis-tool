@@ -512,15 +512,23 @@ header nav a:hover {
 
         .output-area .file-container .file-header {
             background-color: #D0D0CE;
-            justify-content: space-between;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            /* justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
+            flex-wrap: wrap; */
         }
 
             .output-area .file-container .file-header h2 {
                 margin: 0;
                 margin-left: 10px;
                 word-break: break-all;
+            }
+
+            .output-area .file-container .file-header .file-header-buttons {
+                display: flex;
+                flex-wrap: wrap;
             }
 
             .output-area .file-container .file-header button {
