@@ -12,6 +12,7 @@ from celery import Celery
 import tempfile
 import shutil
 import json
+import random as rand
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
@@ -215,8 +216,12 @@ def job():
         return render_template('job.html', title="Job Retrieval")
 
 @app.route('/old-demo')
-def old():
+def old_demo():
     return render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505')))
+
+@app.route('/new-demo')
+def new_demo():
+    return render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
 
 @app.route('/nolen')
 def hello_world():
@@ -227,6 +232,22 @@ def test():
     app.logger.debug('Debugging')
     return 'Test'
     #return render_template('test.html')
+
+@app.route('/user-evaluation')
+def user_evaluation():
+    rand_number = rand.random()
+    if rand_number < 0.5:
+        return render_template(
+            'user_eval.html', 
+            title="User Evaluation", 
+            old_first=False
+            )
+    else:
+        return render_template(
+            'user_eval.html', 
+            title="User Evaluation", 
+            old_first=True
+            )    
 
 # -------------------------------------------------------------------------------
 # Paths that don't display pages

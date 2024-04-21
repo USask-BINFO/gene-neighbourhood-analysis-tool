@@ -1,0 +1,47 @@
+<!-- NASA TLX -->
+<div class="nasa-tlx">
+    <h2>NASA Task Load Index (NASA-TLX)</h2>
+    <p>For each of the following scales, please indicate the appropriate number that best describes your experience of the task you just completed.</p>
+        <div class="form-group">
+            <label for="mental-demand"><b>Mental Demand:</b> How mentally demaning was the task?</label>
+            <br>
+            <p>Not demanding  <input type="range" id="mental-demand" name="mental-demand" min="0" max="21" value="11">  Very demanding</p>
+            <br>
+        </div>
+        <div class="form-group">
+            <label for="physical-demand"><b>Physical Demand: </b>How physically demanding was the task?</label>
+            <br>
+            <p>Not demanding  <input type="range" id="physical-demand" name="physical-demand" min="0" max="21" value="11">  Very demanding</p>
+        </div>
+        <div class="form-group">
+            <label for="temporal-demand"><b>Temporal Demand: </b>How hurried or rushed was the pace of the task?</label>
+            <br>
+            <p>Not demanding  <input type="range" id="temporal-demand" name="temporal-demand" min="0" max="21" value="11">  Very demanding</p>
+            <br>
+        </div>
+        <div class="form-group">
+            <label for="performance"><b>Performance: </b>How successful were you in accomplishing what you were asked to do?</label>
+            <br>
+            <p>Not successful  <input type="range" id="performance" name="performance" min="0" max="21" value="11">  Very successful</p>
+            <br>
+        </div>
+        <div class="form-group">
+            <label for="effort"><b>Effort: </b>How hard did you have to work to accomplish your level of performance?</label>
+            <br>
+            <p>Not hard  <input type="range" id="effort" name="effort" min="0" max="21" value="11">  Very hard</p>
+            <br>
+        </div>
+        <div class="form-group">
+            <label for="frustration"><b>Frustration: </b>How insecure, discourage, irritated, stressed, and annoyed were you?</label>
+            <br>
+            <p>Not frustrated  <input type="range" id="frustration" name="frustration" min="0" max="21" value="11">  Very frustrated</p>
+            <br>
+        </div>
+        <div class="form-group">
+            <label for="comments"><b>Comments: </b>Any additional comments?</label>
+            <br>
+            <textarea id="comments" name="comments" rows="4" cols="50"></textarea>
+            <br>
+        </div>
+        <button onclick="submitTLX()">Submit</button>
+</div>
