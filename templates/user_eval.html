@@ -6,12 +6,23 @@
         body {
             padding: 5px;
         }
-        .container {
-            border: 1px solid #ccc;
-            padding: 5px;
-            margin: 0 auto;
-            width: 90%;
+        .gnat-container {
+            border-top: 1px solid #ccc;
+            margin-top: 10px;
+            /* padding: 5px; */
+            /* margin: 0 auto; */
+            width: 100%;
             height: 750px;
+        }
+
+        #click-counter {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: transparent;
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
         }
 
         /* Modal */
@@ -43,63 +54,14 @@
     <!-- Intro Modal -->
     <div id="intro-modal" class="modal">
         <div class="modal-content">
-            <h2>Welcome to the User Evaluation</h2>
-            <p>
-                Thank you for participating in this user evaluation, this should take about 30 minutes to complete. The goal of this project was to facilitate the visual search 
-                through clusters of genomic neighbourhoods (GNs) to find interesting GNs (e.g., those containing novel anti-CRISPR genes) and to make the tool less cumbersome to use. 
-            </p> 
-            <p>
-                You will be asked to evaluate two different versions of the Gene Neighbourhood Analysis Tool (GNAT) in a random order. 
-                Each of the versions will have 10 trials in which you will be given a genomic neighbourhood (GN) to find, for example:
-            </p>
-                <img src="{{ url_for('static', filename='images/exampleGN.png') }}" alt="Genomic Neighbourhood Example" style="width: 80%;">
-            <p>
-                You will have to search through the files in the directory browser to find the GN of interest. When you think you have found the GN, you will enter the cluster number that
-                you found it in, for example, if the GN was found in the file `0420_7vD_AcrIIA15_homologous_out_size_cluster_1.html` you would enter `1` in the submission field.
-                If you were correct, you will move on to the next trial, otherwise you will be asked to try again. If you are unable to find the GN, you can skip the trial by
-                pushing the skip button. After you have finsihed the 10 trials, you will be prompted to fill out a short survey, then the next version of GNAT will be presented to you.
-            </p>
-            <p>
-                The evaluation will record time taken, number of clicks, number of errors (misidentified GNs), and whether the GN was successfully found for each trial.
-                Once you have finished the evaluation for each version, you will be asked to fill out a survey to provide feedback on your experience with each of the tool versions.
-            </p>
-            <p>
-                <b>Important:</b> Please be patient, some of the html visualization files are very large and will take some time to load. Don't push the back button or refresh the page
-                as that may disrupt the evaluation process. Be assured that the system recognized your click on the file and is working to open the file. 
-                If you have any questions or encounter any problems, please ask the researcher. Note that none of the links on the header bar are functional in this version (Home, Jobs, 
-                About, Help). <b>The evaluation is anonymous.</b>
-            </p>
-            <p>
-                Please click start below to begin.
-            </p>
+            {% include 'inclusions/intro_modal.html' %}
             <button onclick="startEvaluation()">Start</button>
         </div>
     </div>
 
     <div id="help-modal" class="modal">
         <div class="modal-content">
-            <h2>Welcome to the User Evaluation</h2>
-            <p>
-                You will be asked to evaluate two different versions of the Gene Neighbourhood Analysis Tool (GNAT) in a random order. 
-                Each of the versions will have 10 trials in which you will be given a genomic neighbourhood (GN) to find, for example:
-            </p>
-                <img src="{{ url_for('static', filename='images/exampleGN.png') }}" alt="Genomic Neighbourhood Example" style="width: 80%;">
-            <p>
-                You will have to search through the files in the directory browser to find the GN of interest. When you think you have found the GN, you will enter the cluster number that
-                you found it in, for example, if the GN was found in the file `0420_7vD_AcrIIA15_homologous_out_size_cluster_1.html` you would enter `1` in the submission field.
-                If you were correct, you will move on to the next trial, otherwise you will be asked to try again. If you are unable to find the GN, you can skip the trial by
-                pushing the skip button. After you have finsihed the 10 trials, you will be prompted to fill out a short survey, then the next version of GNAT will be presented to you.
-            </p>
-            <p>
-                The evaluation will record time taken, number of clicks, number of errors (misidentified GNs), and whether the GN was successfully found for each trial.
-                Once you have finished the evaluation for each version, you will be asked to fill out a survey to provide feedback on your experience with each of the tool versions.
-            </p>
-            <p>
-                <b>Important:</b> Please be patient, some of the html visualization files are very large and will take some time to load. Don't push the back button or refresh the page
-                as that may disrupt the evaluation process. Be assured that the system recognized your click on the file and is working to open the file. 
-                If you have any questions or encounter any problems, please ask the researcher. Note that none of the links on the header bar are functional in this version (Home, Jobs, 
-                About, Help). <b>The evaluation is anonymous.</b>
-            </p>
+            {% include 'inclusions/intro_modal.html' %}
             <button onclick="hideModal('help-modal')">Close</button>
         </div>
     </div>
@@ -111,13 +73,13 @@
     </div>
 
 
-    <h1>User Evaluation: Version {% if old_first %} A {% else %} B {% endif %}</h1>
+    <h1>User Evaluation</h1>
     <div class="GN-of-interest">
         <h2>Genomic Neighbourhood of Interest</h2>
         <img src="{{ url_for('static', filename='images/exampleGN.png') }}" alt="Genomic Neighbourhood Example" style="width: 80%;">
     </div>
     <div class="guess">
-        <label for="guess">Enter the accession number of the gene in the genomic neighbourhood:</label>
+        <label for="guess">Enter the cluster number of the genomic neighbourhood:</label>
         <input type="text" id="guess" name="guess">
         <button onclick="submitGuess()">Submit</button>
     </div>
@@ -125,24 +87,28 @@
         <button onclick="showModal('help-modal')">Help</button>
         <button onclick="skip()">Skip</button>
     </div>
-    <div class="container">
-        {% if old_first %}
-            <iframe src="{{ url_for('old_demo') }}" frameborder="0" width="100%" height="100%"></iframe>
-        {% else %}
-            <iframe src="{{ url_for('new_demo') }}" frameborder="0" width="100%" height="100%"></iframe>
-        {% endif %}
+    <div class="gnat-container">
+        <div id="click-counter"></div>
+        <div id="gnat-container">
+            {% if old_first %}
+                {{ a | safe }}
+            {% else %}
+                {{ b | safe }}
+            {% endif %}
+        </div>
     </div>
 
 
 
     <script>
+        let fileName = Date.now();
         let numErrors;
         let numClicks;
         let trial = 0;
         let timeTaken;
         let versionData = {};
         let trialData;
-        const num_trials = 10;
+        const num_trials = 5;
         let version = "{{ 'A' if old_first else 'B' }}";
         let trialStart;
         let allData = {};
@@ -180,31 +146,25 @@
 
         function nextTrial() {
             if (trial > 0) {
+                timeTaken = Date.now() - trialStart;
+                trialData = {
+                    "time": timeTaken,
+                    "clicks": numClicks,
+                    "errors": numErrors,
+                    "skipped": trialSkipped
+                }
                 versionData[trial] = trialData;
             }
+            console.log(trial, trialData)
             numErrors = 0;
             numClicks = 0;
-            trialData = [];
+            trialData = {};
             trial++;
             trialSkipped = false;
             trialStart = Date.now();
-            console.log(trial, num_trials, numErrors, numClicks, trialData, trialSkipped, trialStart)
             if (trial > num_trials) {
                 showModal("nasa-tlx");
             }
-        }
-
-        function resetTrialVariables() {
-            numErrors = 0;
-            numClicks = 0;
-            trialSkipped = false;
-            trialStart = Date.now();
-        }
-
-        function resetVersionVariables() {
-            versionData = {};
-            trial = 1;
-            resetTrialVariables();
         }
 
         function submitTLX() {
@@ -268,6 +228,19 @@
             resetTrialVariables();
             nextTrial();
         }
+        // document.getElementById("click-counter").addEventListener("click", function() {
+        //         numClicks++;
+        //         console.log(numClicks);
+        //     });
+
+        document.addEventListener("click", function(event) {
+            const click_target = document.getElementById("gnat-container");
+            console.log("CLICK DETECTED", event.target)
+            if (click_target.contains(event.target)) {
+                numClicks++;
+                console.log(numClicks);
+            }
+        })
 
         document.addEventListener("DOMContentLoaded", function() {
             showModal("intro-modal");

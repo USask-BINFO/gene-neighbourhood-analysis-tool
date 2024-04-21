@@ -217,7 +217,7 @@ def job():
 
 @app.route('/old-demo')
 def old_demo():
-    return render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505')))
+    return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505')))
 
 @app.route('/new-demo')
 def new_demo():
@@ -240,13 +240,17 @@ def user_evaluation():
         return render_template(
             'user_eval.html', 
             title="User Evaluation", 
-            old_first=False
+            old_first=False,
+            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505'))),
+            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
             )
     else:
         return render_template(
             'user_eval.html', 
             title="User Evaluation", 
-            old_first=True
+            old_first=True,
+            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505'))),
+            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
             )    
 
 # -------------------------------------------------------------------------------
