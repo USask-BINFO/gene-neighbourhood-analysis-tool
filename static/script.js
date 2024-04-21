@@ -20,14 +20,36 @@ let recentlyViewedFiles = [];
 let favourites = [];
 
 function loadFile(filePath) {
+    const fileContainerDiv = document.getElementById('file-content');
+    let iframe = fileContainerDiv.querySelector('iframe');
+
+    // Display loading icon
+    if (iframe === null) {
+        // Create iframe
+        iframe = document.createElement('iframe');
+        fileContainerDiv.appendChild(iframe);
+    } else {
+        // Remove and recreate iframe
+        iframe.parentNode.removeChild(iframe);
+        iframe = document.createElement('iframe');
+        fileContainerDiv.appendChild(iframe);
+    }
+
+    var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+    iframeDocument.open();
+    iframeDocument.write('<img src="static/images/loading.gif" alt="Loading...">');
+    iframeDocument.close();
+
+    document.getElementById('file-header').style.display = 'flex';
+    document.getElementById('file-header').querySelector('h2').innerHTML = "Loading " + filePath.split('/').pop();
+
+    // Load the file content    
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath), true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
             var fileContent = xhr.responseText;
             // Load the content into the iframe
-            var iframe = document.getElementById('file-content').querySelector('iframe');
-            fileContainerDiv = document.getElementById('file-content');
             if (iframe === null) {
                 // Create iframe
                 iframe = document.createElement('iframe');
@@ -44,7 +66,6 @@ function loadFile(filePath) {
             document.getElementById('file-header').querySelector('h2').innerHTML = filePath.split('/').pop();
 
             // Load the content into the iframe
-            var iframe = document.getElementById('file-content').querySelector('iframe');
             var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
             iframeDocument.open();
             iframeDocument.write(fileContent);
