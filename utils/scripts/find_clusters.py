@@ -327,10 +327,10 @@ def main():
     parser.add_argument("-o", "--out_dir", help="Name of directory to send clusters to. Defaults to gn_dir.")
     parser.add_argument("-k", type=int, help="Size of kmers (default=3). Increasing this will drastically increase "
                                              "runtime.", default=3)
-    parser.add_argument("-s", "--cluster_size", type=int, default=20, help="Desired number of GNs per cluster. "
-                                                                           "(default 20)")
-    parser.add_argument("--min_thresh", type=int, default=10, help="Lowest number of GNs per cluster (default 10).")
-    parser.add_argument("--max_thresh", type=int, default=30, help="Highest number of GNs per cluster (default 30).")
+    parser.add_argument("-s", "--cluster_size", type=int, default=10, help="Desired number of GNs per cluster. "
+                                                                           "(default 10)")
+    parser.add_argument("--min_thresh", type=int, default=5, help="Lowest number of GNs per cluster (default 5).")
+    parser.add_argument("--max_thresh", type=int, default=15, help="Highest number of GNs per cluster (default 15).")
     parser.add_argument("--max_genes", type=int, default=41, help="Maximum number of genes that can be in a GN (default 41). This doesn't affect the generation of GNs, it just tells the program how genes to expect in each.")
 
     args = parser.parse_args()
