@@ -239,11 +239,11 @@ def user_evaluation():
     a_trials = [file for file in os.listdir(os.path.join('static', 'images', 'old_version_trials')) if file.endswith('.png')]
     b_trials = [file for file in os.listdir(os.path.join('static', 'images', 'new_version_trials')) if file.endswith('.png')]
 
-    a_trials = [os.path.join('static', 'images', 'old_version_trials', file) for file in a_trials]
-    b_trials = [os.path.join('static', 'images', 'new_version_trials', file) for file in b_trials]
+    a_trials = [(os.path.join('static', 'images', 'old_version_trials', file), int(file.split('_')[0][7:])) for file in a_trials]
+    b_trials = [(os.path.join('static', 'images', 'new_version_trials', file), int(file.split('_')[0][7:])) for file in b_trials]
 
-    a_trials = rand.shuffle(a_trials)
-    b_trials = rand.shuffle(b_trials)
+    rand.shuffle(a_trials)
+    rand.shuffle(b_trials)
 
     if rand_number < 0.5:
         return render_template(
