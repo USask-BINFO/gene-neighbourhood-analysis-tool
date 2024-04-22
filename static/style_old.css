@@ -81,7 +81,7 @@ header nav a:hover {
 }
 
 .header-block {
-    height: var(--header-height);
+    height: var(--header-height, 100px);
 }
 
 /* Basic container formatting */
@@ -403,7 +403,7 @@ header nav a:hover {
 
 .output-area {
     display: flex;
-    height: calc(100vh - var(--header-height));
+    height: calc(100vh - var(--header-height, 100px));
     width: 100vw;
 }
             
@@ -517,7 +517,7 @@ header nav a:hover {
         .output-area .file-container iframe {
             border: none;
             width: 100%;
-            height: calc(100vh - var(--header-height));
+            height: calc(100vh - var(--header-height, 100px));
         }
 
 /* Help Formatting */
