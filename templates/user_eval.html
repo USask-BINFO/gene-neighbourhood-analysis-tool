@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>{{ title }}</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         body {
             padding: 5px;
@@ -62,7 +63,7 @@
     <div id="help-modal" class="modal">
         <div class="modal-content">
             {% include 'inclusions/intro_modal.html' %}
-            <button onclick="hideModal('help-modal')">Close</button>
+            <button onclick="hideModalId('help-modal')">Close</button>
         </div>
     </div>
 
@@ -84,24 +85,21 @@
         <button onclick="submitGuess()">Submit</button>
     </div>
     <div class="buttons">
-        <button onclick="showModal('help-modal')">Help</button>
+        <button onclick="showModalId('help-modal')">Help</button>
         <button onclick="skip()">Skip</button>
     </div>
     <div class="gnat-container">
         <div id="click-counter"></div>
-        <div id="gnat-container" class="gnat-container">
-            {% if old_first %}
-                {{ a | safe }}
-            {% else %}
-                {{ b | safe }}
-            {% endif %}
+        <div id="gnat-container" class="gnat-container" style="display: block;">
+
+        </div>
         </div>
     </div>
 
 
 
     <script>
-        let fileName = Date.now();
+        let fileName = Date.now() + ".json";
         let numErrors;
         let numClicks;
         let trial = 0;
@@ -114,9 +112,10 @@
         let allData = {};
         let trialSkipped;
         let both = false;
+        let gnatContainer = document.getElementById("gnat-container");
 
         function startEvaluation(switch_version=false) {
-            hideModal("intro-modal");
+            hideModalId("intro-modal");
             if (switch_version) {
                 allData[version] = versionData;
                 if (version == "A") {
@@ -128,14 +127,91 @@
                 versionData = {};
                 both = true;
             }
+            gnatContainer.innerHTML = '';
+            loadVersion(version);
             nextTrial();
         }
 
-        function showModal(id) {
+        function loadVersion(version) {
+            $.ajax({
+                url: '/get_content/'+version,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    $('#gnat-container').html(response.content);
+                    const dirDiv = document.getElementById("directory-container");
+                    const splitter = document.getElementById("splitter");
+                    const fileDiv = document.getElementById("file-content");
+                    const overlay = document.getElementById("overlay");
+
+                    let startX;
+                    let startWidth;
+
+                    // Add event listener to splitter for resizing
+                    splitter.addEventListener('mousedown', startResize);
+
+                    // Functions for resizing
+                    function startResize(e) {
+                        startX = e.clientX;
+                        startWidth = parseFloat(getComputedStyle(dirDiv).width);
+
+                        window.addEventListener('mousemove', resizeDiv);
+                        window.addEventListener('mouseup', stopResize);
+
+                        overlay.style.display = "block";
+                    }
+
+                    function resizeDiv(e) {
+                        const diffX = e.clientX - startX;
+                        const newWidth = startWidth + diffX;
+
+                        dirDiv.style.width = newWidth + 'px';
+                        fileDiv.style.width = `calc(100% - ${newWidth}px)`;
+                    }
+
+                    function stopResize() {
+                        window.removeEventListener('mousemove', resizeDiv);
+                        window.removeEventListener('mouseup', stopResize);
+
+                        overlay.style.display = "none";
+                    }
+
+                    // Add event listeners to buttons
+                    const downloadButton = document.getElementById("download-button");
+                    const closeButton = document.getElementById("close-button");
+
+                    downloadButton.addEventListener('click', downloadFile);
+                    closeButton.addEventListener('click', closeFile);
+
+                    const dirDownloadButton = document.getElementById("dhb");
+                    dirDownloadButton.addEventListener('click', downloadDirectory);
+                    if (version == "B") {
+                        // Auto-expand the first few subdirectories and load favourites
+                        // Get the directory lines
+                        const directorySpans = document.querySelectorAll('.directory-line')
+
+                        // Simulate a click on the first four directories to expand to the first cluster
+                        for (let i = 0; i < 4; i++) {
+                            const span = directorySpans[i]
+                            span.click();
+                        }
+
+                        // Load the favourites
+                        fetchFavourites(document.getElementById("jobID").textContent);
+                    }
+                
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function showModalId(id) {
             document.getElementById(id).style.display = "block";
         }
 
-        function hideModal(id) {
+        function hideModalId(id) {
             document.getElementById(id).style.display = "none";
         }
 
@@ -161,9 +237,12 @@
             trialData = {};
             trial++;
             trialSkipped = false;
+            // Display the new GN of interest and set the new answer
+            
+
             trialStart = Date.now();
             if (trial > num_trials) {
-                showModal("nasa-tlx");
+                showModalId("nasa-tlx");
             }
         }
 
@@ -195,7 +274,7 @@
             document.getElementById("frustration").value = 11;
             document.getElementById("comments").value = "";
 
-            hideModal("nasa-tlx");
+            hideModalId("nasa-tlx");
 
             if (!both) {
                 startEvaluation(true);
@@ -243,7 +322,7 @@
         })
 
         document.addEventListener("DOMContentLoaded", function() {
-            showModal("intro-modal");
+            showModalId("intro-modal");
 
         })
     </script>
