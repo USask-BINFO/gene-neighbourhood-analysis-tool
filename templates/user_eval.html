@@ -323,12 +323,26 @@
 
             hideModalId("final-survey");
 
-            // Save the data
-            const a = document.createElement('a');
-            const file = new Blob([JSON.stringify(allData)], {type: 'text/plain'});
-            a.href = URL.createObjectURL(file);
-            a.download = fileName;
-            a.click();
+            // Save the data with flask route /save_evaluation
+            allData = {"data": allData, "fileName": fileName}
+
+            $.ajax({
+                url: '/save_evaluation',
+                type: 'POST',
+                data: JSON.stringify(allData),
+                contentType: 'application/json',
+                success: function(response) {
+                    console.log(response);
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+            // const a = document.createElement('a');
+            // const file = new Blob([JSON.stringify(allData)], {type: 'text/plain'});
+            // a.href = URL.createObjectURL(file);
+            // a.download = fileName;
+            // a.click();
 
             // Redirect to home page
             window.location.href = "/";

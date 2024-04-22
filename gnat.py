@@ -272,6 +272,29 @@ def get_content(version):
         content = f"Invalid version: {version}"
     return json.dumps({"content": content})
 
+@app.route('/save_evaluation', methods=['POST'])
+def save_evaluation():
+    data = request.json
+
+    existing_data = {}
+
+    try:
+        with open('evaluations.json', 'r') as f:
+            existing_data = json.load(f)
+    except FileNotFoundError:
+        pass
+
+    for key in data.keys():
+        if key in existing_data:
+            existing_data[key].append(data[key])
+        else:
+            existing_data[key] = [data[key]]
+
+    with open('evaluations.json', 'w') as f:
+        json.dump(existing_data, f)
+        
+    return 'Evaluation saved.'
+
 # -------------------------------------------------------------------------------
 # Paths that don't display pages
 # -------------------------------------------------------------------------------
