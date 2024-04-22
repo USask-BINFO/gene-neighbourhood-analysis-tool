@@ -73,17 +73,24 @@
         </div>
     </div>
 
+    <div id="final-survey" class="modal">
+        <div class="modal-content">
+            {% include 'inclusions/final_survey.html' %}
+        </div>
+    </div>
+
 
     <h1>User Evaluation</h1>
     <div class="GN-of-interest">
         <h2>Genomic Neighbourhood of Interest</h2>
-        <img src="{{ url_for('static', filename='images/exampleGN.png') }}" alt="Genomic Neighbourhood Example" style="width: 80%;">
+        <img id="target-gn" src="" alt="Genomic Neighbourhood of Interest" style="width: 80%;">
     </div>
     <div class="guess">
         <label for="guess">Enter the cluster number of the genomic neighbourhood:</label>
         <input type="text" id="guess" name="guess">
         <button onclick="submitGuess()">Submit</button>
     </div>
+    <p id="feedback"></p>
     <div class="buttons">
         <button onclick="showModalId('help-modal')">Help</button>
         <button onclick="skip()">Skip</button>
@@ -99,20 +106,26 @@
 
 
     <script>
-        let fileName = Date.now() + ".json";
-        let numErrors;
-        let numClicks;
-        let trial = 0;
-        let timeTaken;
-        let versionData = {};
-        let trialData;
-        const num_trials = 5;
-        let version = "{{ 'A' if old_first else 'B' }}";
-        let trialStart;
-        let allData = {};
-        let trialSkipped;
-        let both = false;
+        let fileName = Date.now() + ".json"; // Name of the file to save the data to
+        let numErrors; // Number of errors for the trial
+        let numClicks; // Number of clicks for the trial
+        let trial = 0; // Current trial number
+        let timeTaken; // Time taken for trial
+        let versionData = {};   // Data for each version
+        let trialData; // Data for each trial
+        const num_trials = 5; // Total num trials per version (5 so doesn't take too long)
+        let version = "{{ 'A' if old_first else 'B' }}"; // A = old, B = new
+        let trialStart; // Start time for trial
+        let allData = {}; // This is what will be written to the file
+        let trialSkipped; // Whether or not user skipped the trial
+        let both = false; // Whether or not both versions have been shown
         let gnatContainer = document.getElementById("gnat-container");
+
+        // Trial display variables
+        const aTrials = JSON.parse('{{ a_trials | tojson }}');
+        const bTrials = JSON.parse('{{ b_trials | tojson }}');
+        let targetGN = document.getElementById("target-gn");
+        let answer;
 
         function startEvaluation(switch_version=false) {
             hideModalId("intro-modal");
@@ -133,6 +146,7 @@
         }
 
         function loadVersion(version) {
+            document.getElementById('feedback').innerHTML = "";
             $.ajax({
                 url: '/get_content/'+version,
                 type: 'GET',
@@ -237,12 +251,20 @@
             trialData = {};
             trial++;
             trialSkipped = false;
-            // Display the new GN of interest and set the new answer
-            
-
             trialStart = Date.now();
             if (trial > num_trials) {
                 showModalId("nasa-tlx");
+            } else {
+                // Display the new GN of interest and set the new answer
+                if (version == "A") {
+                    console.log(aTrials, trial-1)
+                    targetGN.src = aTrials[trial-1][0];
+                    answer = aTrials[trial-1][1];
+                } else {
+                    console.log(bTrials, trial-1)
+                    targetGN.src = bTrials[trial-1][0];
+                    answer = bTrials[trial-1][1];
+                }
             }
         }
 
@@ -281,31 +303,51 @@
             } else {
                 allData[version] = versionData;
                 // Show final survey
-                console.log("Showing final survey")
-
-                // Save the data
-                console.log("Saving data");
+                showModalId("final-survey");
             }
             console.log(allData);
+        }
+
+        function submitFinalForm() {
+            const preference = document.querySelector('input[name="preference"]:checked').value;
+            const preferenceComments = document.getElementById("preferenceComments").value;
+            const finalComments = document.getElementById("finalComments").value;
+
+            allData["final"] = {
+                "preference": preference,
+                "preferenceComments": preferenceComments,
+                "finalComments": finalComments
+            }
+
+            console.log(allData);
+
+            hideModalId("final-survey");
+
+            // Save the data
+            const a = document.createElement('a');
+            const file = new Blob([JSON.stringify(allData)], {type: 'text/plain'});
+            a.href = URL.createObjectURL(file);
+            a.download = fileName;
+            a.click();
+
+            // Redirect to home page
+            window.location.href = "/";
         }
 
         function submitGuess() {
             const guess = document.getElementById("guess").value;
 
             // Check if the guess is correct
+            if (guess == answer) {
+                document.getElementById("feedback").innerHTML = "Correct! Next trial...";
+                nextTrial();
+            } else {
+                document.getElementById("feedback").innerHTML = "Incorrect! Try again.";
+                console.log("Incorrect! Try again.");
+                numErrors++;
+            }
 
 
-            const trialEnd = Date.getTime();
-            const trialTime = trialEnd - trialStart;
-            trialData.push({
-                "time": trialTime,
-                "clicks": numClicks,
-                "errors": numErrors,
-                "skipped": trialSkipped,
-                "guess": guess
-            });
-            resetTrialVariables();
-            nextTrial();
         }
         // document.getElementById("click-counter").addEventListener("click", function() {
         //         numClicks++;
