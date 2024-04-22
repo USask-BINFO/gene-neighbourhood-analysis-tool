@@ -217,11 +217,11 @@ def job():
 
 @app.route('/old-demo')
 def old_demo():
-    return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505')))
+    return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
 
 @app.route('/new-demo')
 def new_demo():
-    return render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
+    return render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5')))
 
 @app.route('/nolen')
 def hello_world():
@@ -236,21 +236,34 @@ def test():
 @app.route('/user-evaluation')
 def user_evaluation():
     rand_number = rand.random()
+    a_trials = [file for file in os.listdir(os.path.join('static', 'images', 'old_version_trials')) if file.endswith('.png')]
+    b_trials = [file for file in os.listdir(os.path.join('static', 'images', 'new_version_trials')) if file.endswith('.png')]
+
+    a_trials = [os.path.join('static', 'images', 'old_version_trials', file) for file in a_trials]
+    b_trials = [os.path.join('static', 'images', 'new_version_trials', file) for file in b_trials]
+
+    a_trials = rand.shuffle(a_trials)
+    b_trials = rand.shuffle(b_trials)
+
     if rand_number < 0.5:
         return render_template(
             'user_eval.html', 
             title="User Evaluation", 
             old_first=False,
-            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505'))),
-            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
+            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651'))),
+            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5'))),
+            a_trials=a_trials,
+            b_trials=b_trials
             )
     else:
         return render_template(
             'user_eval.html', 
             title="User Evaluation", 
             old_first=True,
-            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'test_old_demo/acrvis_out_111351505'))),
-            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0420_7vD')))
+            a=render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651'))),
+            b=render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5'))),
+            a_trials=a_trials,
+            b_trials=b_trials
             )    
 
 # -------------------------------------------------------------------------------
