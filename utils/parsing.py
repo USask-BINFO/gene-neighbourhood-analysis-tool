@@ -72,7 +72,7 @@ def verify_psi_output(lines):
         line = line.rstrip().split()
         # Valid format should be [qacc, sacc, pid, qlen, slen, evalue]
         if len(line) != 6:
-            result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 6."})
+            result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has wrong number of items: {len(line)}. Expected 6."})
         else:
             invalid_flag = False
             for i in range(len(line)):
@@ -133,7 +133,7 @@ def verify_label(lines):
     
     return result
 
-def parse_file(file, format):
+def parse_file(file, format, text=False):
     """
     Verifies the provided file matches the specified format, and returns the validated file. E.g.,
     extra step to make sure the file doesn't contain anything malicious.
@@ -145,27 +145,51 @@ def parse_file(file, format):
     :param format: One of [query, psiblast, label]
     :return: A dict with the validated file or an error message if the file was invalid.
     """
-    if format == 'query':
-        # Verify file contents are in protein fasta format
-        if not allowed_file_extension(file.filename, ['fasta']):
-            return {'error': 'Invalid file extension. Please upload a .fasta file.'}
-        lines = file.read().decode('utf-8').splitlines()
-        return verify_fasta(lines)
-    
-    elif format == 'psiblast':
-        if not allowed_file_extension(file.filename, ['out']):
-            return {'error': 'Invalid file extension. Please upload a .out file.'}
-        lines = file.read().decode('utf-8').splitlines()
-        return verify_psi_output(lines)
+    if not text:
+        if format == 'query':
+            # Verify file contents are in protein fasta format
+            if not allowed_file_extension(file.filename, ['fasta']):
+                return {'error': 'Invalid file extension. Please upload a .fasta file.'}
+            lines = file.read().decode('utf-8').splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_fasta(lines)
+        
+        elif format == 'psiblast':
+            if not allowed_file_extension(file.filename, ['out']):
+                return {'error': 'Invalid file extension. Please upload a .out file.'}
+            lines = file.read().decode('utf-8').splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_psi_output(lines)
 
-    elif format == 'label':
-        if not allowed_file_extension(file.filename, ['label']):
-            return {'error': 'Invalid file extension. Please upload a .label file.'}
-        lines = file.read().decode('utf-8').splitlines()
-        return verify_label(lines)
-    
+        elif format == 'label':
+            if not allowed_file_extension(file.filename, ['label']):
+                return {'error': 'Invalid file extension. Please upload a .label file.'}
+            lines = file.read().decode('utf-8').splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_label(lines)
+        
+        else:
+            return {'error': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
+        
     else:
-        return {'error': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
+        # If the input is from a textarea
+        if format == 'query':
+            lines = file.splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_fasta(lines)
+        
+        elif format == 'psiblast':
+            lines = file.splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_psi_output(lines)
+        
+        elif format == 'label':
+            lines = file.splitlines()
+            lines = [line for line in lines if line.strip() != '']
+            return verify_label(lines)
+        
+        else:
+            return {'error': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
 
 def generate_file(valid, format, job_dir):
     """

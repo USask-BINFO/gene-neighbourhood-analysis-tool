@@ -112,9 +112,9 @@ def out():
                 return render_template('index.html', title="GNAT Home",error='Both input text and input file provided.')
             else:
                 if input_type == "query":
-                    parsed_input = verify_fasta(input_text.splitlines())
+                    parsed_input = parse_file(input_text, "query", True)
                 elif input_type == "psiblast":
-                    parsed_input = verify_psi_output(input_text.splitlines())
+                    parsed_input = parse_file(input_text, "psiblast", True)
                 else:
                     return render_template('index.html', title="GNAT Home", error='Invalid input type. This error should never occur, please submit a bug report.')
                 
@@ -135,10 +135,12 @@ def out():
         os.mkdir(out_job_dir)
 
         # Use parsed_input and input_type to generate a file and error messages, if any
-        if parsed_input['valid']:
+        if 'valid' in parsed_input.keys() and parsed_input['valid']:
             filename = generate_file(parsed_input['valid'], input_type, out_job_dir)
+        else:
+            return render_template('index.html', title="GNAT Home", error='No valid input provided.')
 
-        if parsed_input['invalid']:
+        if 'invalid' in parsed_input.keys() and parsed_input['invalid']:
             errors = []
             for error in parsed_input['invalid']:
                 if input_type == 'fasta':
