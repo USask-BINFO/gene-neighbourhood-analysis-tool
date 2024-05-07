@@ -235,67 +235,67 @@ def test():
     return 'Test'
     #return render_template('test.html')
 
-@app.route('/user-evaluation')
-def user_evaluation():
-    rand_number = rand.random()
-    a_trials = [file for file in os.listdir(os.path.join('static', 'images', 'old_version_trials')) if file.endswith('.png')]
-    b_trials = [file for file in os.listdir(os.path.join('static', 'images', 'new_version_trials')) if file.endswith('.png')]
+# @app.route('/user-evaluation')
+# def user_evaluation():
+#     rand_number = rand.random()
+#     a_trials = [file for file in os.listdir(os.path.join('static', 'images', 'old_version_trials')) if file.endswith('.png')]
+#     b_trials = [file for file in os.listdir(os.path.join('static', 'images', 'new_version_trials')) if file.endswith('.png')]
 
-    a_trials = [(os.path.join('static', 'images', 'old_version_trials', file), int(file.split('_')[0][7:])) for file in a_trials]
-    b_trials = [(os.path.join('static', 'images', 'new_version_trials', file), int(file.split('_')[0][7:])) for file in b_trials]
+#     a_trials = [(os.path.join('static', 'images', 'old_version_trials', file), int(file.split('_')[0][7:])) for file in a_trials]
+#     b_trials = [(os.path.join('static', 'images', 'new_version_trials', file), int(file.split('_')[0][7:])) for file in b_trials]
 
-    rand.shuffle(a_trials)
-    rand.shuffle(b_trials)
+#     rand.shuffle(a_trials)
+#     rand.shuffle(b_trials)
 
-    if rand_number < 0.5:
-        return render_template(
-            'user_eval.html', 
-            title="User Evaluation", 
-            old_first=False,
-            a_trials=a_trials,
-            b_trials=b_trials
-            )
-    else:
-        return render_template(
-            'user_eval.html', 
-            title="User Evaluation", 
-            old_first=True,
-            a_trials=a_trials,
-            b_trials=b_trials
-            ) 
+#     if rand_number < 0.5:
+#         return render_template(
+#             'user_eval.html', 
+#             title="User Evaluation", 
+#             old_first=False,
+#             a_trials=a_trials,
+#             b_trials=b_trials
+#             )
+#     else:
+#         return render_template(
+#             'user_eval.html', 
+#             title="User Evaluation", 
+#             old_first=True,
+#             a_trials=a_trials,
+#             b_trials=b_trials
+#             ) 
     
-@app.route('/get_content/<version>')
-def get_content(version):
-    if version == "A":
-        content = render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
-    elif version == "B":
-        content = render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5')))
-    else:
-        content = f"Invalid version: {version}"
-    return json.dumps({"content": content})
+# @app.route('/get_content/<version>')
+# def get_content(version):
+#     if version == "A":
+#         content = render_template('output_old.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
+#     elif version == "B":
+#         content = render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5')))
+#     else:
+#         content = f"Invalid version: {version}"
+#     return json.dumps({"content": content})
 
-@app.route('/save_evaluation', methods=['POST'])
-def save_evaluation():
-    data = request.json
+# @app.route('/save_evaluation', methods=['POST'])
+# def save_evaluation():
+#     data = request.json
 
-    existing_data = {}
+#     existing_data = {}
 
-    try:
-        with open('evaluations.json', 'r') as f:
-            existing_data = json.load(f)
-    except FileNotFoundError:
-        pass
+#     try:
+#         with open('evaluations.json', 'r') as f:
+#             existing_data = json.load(f)
+#     except FileNotFoundError:
+#         pass
 
-    for key in data.keys():
-        if key in existing_data:
-            existing_data[key].append(data[key])
-        else:
-            existing_data[key] = [data[key]]
+#     for key in data.keys():
+#         if key in existing_data:
+#             existing_data[key].append(data[key])
+#         else:
+#             existing_data[key] = [data[key]]
 
-    with open('evaluations.json', 'w') as f:
-        json.dump(existing_data, f)
+#     with open('evaluations.json', 'w') as f:
+#         json.dump(existing_data, f)
         
-    return 'Evaluation saved.'
+#     return 'Evaluation saved.'
 
 # -------------------------------------------------------------------------------
 # Paths that don't display pages
