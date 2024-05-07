@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'inclusions/head_old.html' %}
+
+<body>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <p style="word-wrap: break-word; overflow: hidden; white-space: normal;">Downloading output... This may take some time, please wait until the download completes before submitting other requests or navigating away from this page.</p>
+            <button onclick=closeModal()>OK</button>
+        </div>
+    </div>
+
+    <div id="overlay" style="display: none;"></div>
+    <div class="output-area">
+        <div class="directory-container" id="directory-container">
+            <div class="directory-header">
+                <h1 id="jobID">{{ tree.name }}</h1>
+                <button class="directory-header-button" id="dhb">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                    </svg>
+                </button>
+            </div>
+            {% include 'inclusions/directory_old.html' %}
+        </div>
+        <div class="splitter" id="splitter"></div>
+        <div class="file-container" id="file-content">
+            <div class="file-header" id="file-header" style="display: none;">
+                <h2 id="file-title">File Title (TODO)</h2>
+                <div class="file-header-buttons">
+                    <button class="file-header-button" id="download-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                    </button>
+                    <button class="file-header-button" id="close-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-square" viewBox="0 0 16 16">
+                            <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!--iframe id="file-iframe" src="" style="width: 100%; height: 1000px;"></iframe-->
+        </div>
+    </div>
+    <p id="loaded-path" style="display: none;"></p>
+
+    {% if errors %}
+    <div class="container">
+        <div class="container-header">
+            <h2>Error</h2>
+        </div>
+        <div class="alternate-colours">
+            {% for error in errors %}
+                    <div class="container-body">
+                        <p class="textp">{{ error.message }}</p>
+                        <p class="textp">{{ error.header }}</p>
+                        <p class="textp">{{ error.line }}</p>
+                    </div>
+            {% endfor %}
+        </div>
+        <div class="container-footer"></div>
+    </div>
+    {% endif %}
+</body>
+
+<script>
+    const dirDiv = document.getElementById("directory-container");
+    const splitter = document.getElementById("splitter");
+    const fileDiv = document.getElementById("file-content");
+    const overlay = document.getElementById("overlay");
+
+    let startX;
+    let startWidth;
+
+    // Add event listener to splitter for resizing
+    splitter.addEventListener('mousedown', startResize);
+
+    // Functions for resizing
+    function startResize(e) {
+        startX = e.clientX;
+        startWidth = parseFloat(getComputedStyle(dirDiv).width);
+
+        window.addEventListener('mousemove', resizeDiv);
+        window.addEventListener('mouseup', stopResize);
+
+        overlay.style.display = "block";
+    }
+
+    function resizeDiv(e) {
+        const diffX = e.clientX - startX;
+        const newWidth = startWidth + diffX;
+
+        dirDiv.style.width = newWidth + 'px';
+        fileDiv.style.width = `calc(100% - ${newWidth}px)`;
+    }
+
+    function stopResize() {
+        window.removeEventListener('mousemove', resizeDiv);
+        window.removeEventListener('mouseup', stopResize);
+
+        overlay.style.display = "none";
+    }
+
+    // Add event listeners to buttons
+    const downloadButton = document.getElementById("download-button");
+    const closeButton = document.getElementById("close-button");
+
+    downloadButton.addEventListener('click', downloadFile);
+    closeButton.addEventListener('click', closeFile);
+
+    const dirDownloadButton = document.getElementById("dhb");
+    dirDownloadButton.addEventListener('click', downloadDirectory);
+</script>
+</html>

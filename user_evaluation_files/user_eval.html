@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            padding: 5px;
+        }
+        .gnat-container {
+            border-top: 1px solid #ccc;
+            margin-top: 10px;
+            /* padding: 5px; */
+            /* margin: 0 auto; */
+            width: 100%;
+            height: 750px;
+        }
+
+        #click-counter {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: transparent;
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+        }
+    </style>
+</head>
+
+
+
+<body>
+    <!-- Intro Modal -->
+    <div id="intro-modal" class="modal">
+        <div class="modal-content">
+            {% include 'inclusions/intro_modal.html' %}
+            <button onclick="startEvaluation()">Start</button>
+        </div>
+    </div>
+
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            {% include 'inclusions/intro_modal.html' %}
+            <button onclick="hideModalId('help-modal')">Close</button>
+        </div>
+    </div>
+
+    <div id="nasa-tlx" class="modal">
+        <div class="modal-content">
+            {% include 'inclusions/nasa_tlx.html' %}
+        </div>
+    </div>
+
+    <div id="final-survey" class="modal">
+        <div class="modal-content">
+            {% include 'inclusions/final_survey.html' %}
+        </div>
+    </div>
+
+
+    <h1>User Evaluation</h1>
+    <div class="GN-of-interest">
+        <h2>Genomic Neighbourhood of Interest (this is what you're looking for in the html files)</h2>
+        <img id="target-gn" src="" alt="Genomic Neighbourhood of Interest" style="width: 80%;">
+        <p>Remember, you're looking through html files in homologous_out_size_cluster_##</p>
+    </div>
+    <div class="guess">
+        <label for="guess">Enter the cluster number of the genomic neighbourhood:</label>
+        <input type="text" id="guess" name="guess">
+        <button onclick="submitGuess()">Submit</button>
+    </div>
+    <p id="feedback"></p>
+    <div class="buttons">
+        <button onclick="showModalId('help-modal')">Help</button>
+        <button onclick="skip()">Skip</button>
+    </div>
+    <div class="gnat-container">
+        <div id="click-counter"></div>
+        <div id="gnat-container" class="gnat-container" style="display: block;">
+
+        </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        let fileName = Date.now() + ".json"; // Name of the file to save the data to
+        let numErrors; // Number of errors for the trial
+        let numClicks; // Number of clicks for the trial
+        let trial = 0; // Current trial number
+        let timeTaken; // Time taken for trial
+        let versionData = {};   // Data for each version
+        let trialData; // Data for each trial
+        const num_trials = 5; // Total num trials per version (5 so doesn't take too long)
+        let version = "{{ 'A' if old_first else 'B' }}"; // A = old, B = new
+        let trialStart; // Start time for trial
+        let allData = {}; // This is what will be written to the file
+        let trialSkipped; // Whether or not user skipped the trial
+        let both = false; // Whether or not both versions have been shown
+        let gnatContainer = document.getElementById("gnat-container");
+
+        // Trial display variables
+        const aTrials = JSON.parse('{{ a_trials | tojson }}');
+        const bTrials = JSON.parse('{{ b_trials | tojson }}');
+        let targetGN = document.getElementById("target-gn");
+        let answer;
+
+        function startEvaluation(switch_version=false) {
+            hideModalId("intro-modal");
+            if (switch_version) {
+                allData[version] = versionData;
+                if (version == "A") {
+                    version = "B";
+                } else {
+                    version = "A";
+                }
+                trial = 0;
+                versionData = {};
+                both = true;
+            }
+            gnatContainer.innerHTML = '';
+            loadVersion(version);
+            nextTrial();
+        }
+
+        function loadVersion(version) {
+            document.getElementById('feedback').innerHTML = "";
+            $.ajax({
+                url: '/get_content/'+version,
+                type: 'GET',
+                dataType: 'json',
+                success: function(response) {
+                    $('#gnat-container').html(response.content);
+                    const dirDiv = document.getElementById("directory-container");
+                    const splitter = document.getElementById("splitter");
+                    const fileDiv = document.getElementById("file-content");
+                    const overlay = document.getElementById("overlay");
+
+                    let startX;
+                    let startWidth;
+
+                    // Add event listener to splitter for resizing
+                    splitter.addEventListener('mousedown', startResize);
+
+                    // Functions for resizing
+                    function startResize(e) {
+                        startX = e.clientX;
+                        startWidth = parseFloat(getComputedStyle(dirDiv).width);
+
+                        window.addEventListener('mousemove', resizeDiv);
+                        window.addEventListener('mouseup', stopResize);
+
+                        overlay.style.display = "block";
+                    }
+
+                    function resizeDiv(e) {
+                        const diffX = e.clientX - startX;
+                        const newWidth = startWidth + diffX;
+
+                        dirDiv.style.width = newWidth + 'px';
+                        fileDiv.style.width = `calc(100% - ${newWidth}px)`;
+                    }
+
+                    function stopResize() {
+                        window.removeEventListener('mousemove', resizeDiv);
+                        window.removeEventListener('mouseup', stopResize);
+
+                        overlay.style.display = "none";
+                    }
+
+                    // Add event listeners to buttons
+                    const downloadButton = document.getElementById("download-button");
+                    const closeButton = document.getElementById("close-button");
+
+                    downloadButton.addEventListener('click', downloadFile);
+                    closeButton.addEventListener('click', closeFile);
+
+                    const dirDownloadButton = document.getElementById("dhb");
+                    dirDownloadButton.addEventListener('click', downloadDirectory);
+                    if (version == "B") {
+                        // Auto-expand the first few subdirectories and load favourites
+                        // Get the directory lines
+                        const directorySpans = document.querySelectorAll('.directory-line')
+
+                        // Simulate a click on the first four directories to expand to the first cluster
+                        for (let i = 0; i < 4; i++) {
+                            const span = directorySpans[i]
+                            span.click();
+                        }
+
+                        // Load the favourites
+                        fetchFavourites(document.getElementById("jobID").textContent);
+                    }
+                
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function showModalId(id) {
+            document.getElementById(id).style.display = "block";
+        }
+
+        function hideModalId(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function skip() {
+            trialSkipped = true;
+            nextTrial();
+        }
+
+        function nextTrial() {
+            if (trial > 0) {
+                timeTaken = Date.now() - trialStart;
+                trialData = {
+                    "time": timeTaken,
+                    "clicks": numClicks,
+                    "errors": numErrors,
+                    "skipped": trialSkipped
+                }
+                versionData[trial] = trialData;
+            }
+            console.log(trial, trialData)
+            numErrors = 0;
+            numClicks = 0;
+            trialData = {};
+            trial++;
+            trialSkipped = false;
+            trialStart = Date.now();
+            if (trial > num_trials) {
+                showModalId("nasa-tlx");
+            } else {
+                // Display the new GN of interest and set the new answer
+                if (version == "A") {
+                    console.log(aTrials, trial-1)
+                    targetGN.src = aTrials[trial-1][0];
+                    answer = aTrials[trial-1][1];
+                } else {
+                    console.log(bTrials, trial-1)
+                    targetGN.src = bTrials[trial-1][0];
+                    answer = bTrials[trial-1][1];
+                }
+            }
+        }
+
+        function submitTLX() {
+            const mentalDemand = document.getElementById("mental-demand").value;
+            const physicalDemand = document.getElementById("physical-demand").value;
+            const temporalDemand = document.getElementById("temporal-demand").value;
+            const performance = document.getElementById("performance").value;
+            const effort = document.getElementById("effort").value;
+            const frustration = document.getElementById("frustration").value;
+            const comments = document.getElementById("comments").value;
+            
+            versionData["TLX"] = {
+                "mentalDemand": mentalDemand,
+                "physicalDemand": physicalDemand,
+                "temporalDemand": temporalDemand,
+                "performance": performance,
+                "effort": effort,
+                "frustration": frustration,
+                "comments": comments
+            }
+
+            // Wipe the data in the TLX
+            document.getElementById("mental-demand").value = 11;
+            document.getElementById("physical-demand").value = 11;
+            document.getElementById("temporal-demand").value = 11;
+            document.getElementById("performance").value = 11;
+            document.getElementById("effort").value = 11;
+            document.getElementById("frustration").value = 11;
+            document.getElementById("comments").value = "";
+
+            hideModalId("nasa-tlx");
+
+            if (!both) {
+                startEvaluation(true);
+            } else {
+                allData[version] = versionData;
+                // Show final survey
+                showModalId("final-survey");
+            }
+            console.log(allData);
+        }
+
+        function submitFinalForm() {
+            const preference = document.querySelector('input[name="preference"]:checked').value;
+            const preferenceComments = document.getElementById("preferenceComments").value;
+            const finalComments = document.getElementById("finalComments").value;
+
+            allData["final"] = {
+                "preference": preference,
+                "preferenceComments": preferenceComments,
+                "finalComments": finalComments
+            }
+
+            console.log(allData);
+
+            hideModalId("final-survey");
+
+            // Save the data with flask route /save_evaluation
+            allData = {"data": allData, "fileName": fileName}
+
+            $.ajax({
+                url: '/save_evaluation',
+                type: 'POST',
+                data: JSON.stringify(allData),
+                contentType: 'application/json',
+                success: function(response) {
+                    console.log(response);
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+            // const a = document.createElement('a');
+            // const file = new Blob([JSON.stringify(allData)], {type: 'text/plain'});
+            // a.href = URL.createObjectURL(file);
+            // a.download = fileName;
+            // a.click();
+
+            // Redirect to home page
+            window.location.href = "/";
+        }
+
+        function submitGuess() {
+            const guess = document.getElementById("guess").value;
+
+            // Check if the guess is correct
+            if (guess == answer) {
+                document.getElementById("feedback").innerHTML = "Correct! Next trial...";
+                nextTrial();
+            } else {
+                document.getElementById("feedback").innerHTML = "Incorrect! Try again.";
+                console.log("Incorrect! Try again.");
+                numErrors++;
+            }
+
+
+        }
+        // document.getElementById("click-counter").addEventListener("click", function() {
+        //         numClicks++;
+        //         console.log(numClicks);
+        //     });
+
+        document.addEventListener("click", function(event) {
+            const click_target = document.getElementById("gnat-container");
+            console.log("CLICK DETECTED", event.target)
+            if (click_target.contains(event.target)) {
+                numClicks++;
+                console.log(numClicks);
+            }
+        })
+
+        document.addEventListener("DOMContentLoaded", function() {
+            showModalId("intro-modal");
+
+        })
+    </script>
+</body>
+</html>
