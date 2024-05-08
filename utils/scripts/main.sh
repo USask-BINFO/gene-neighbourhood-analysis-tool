@@ -190,7 +190,12 @@ fi
 outdir=$(cd "$out_location"/"$out_tag" || exit; pwd; cd "$curr_dir" || exit)
 echo "Job directory found!"
 
+# Create the loading info file
+loading_file_path="$outdir"/.loading_info.txt
+touch "$loading_file_path"
+
 echo "Starting..."
+echo "Starting..." > "$loading_file_path"
 
 # Run scripts
 cd "$outdir" || exit 1
@@ -199,6 +204,7 @@ if [ ! -z ${query_file+x} ]; then
   echo "Query file: $(basename $query_file)"
   # If -q was specified, run Psi-BLASTs
   echo "Running Psi-BLASTs"
+  echo "Running Psi-BLASTs" >> "$loading_file_path"
   "${script_dir}"run_psiblasts.sh "$database" "$query_file" "$evalue" "$num_iter"
 
   queryfilename=$(basename "$query_file")
@@ -221,9 +227,11 @@ fi
 
 label_file_name=$(basename "$label_file_location")
 echo "Using $label_file_name as match gene labelling file."
+echo "Using $label_file_name as match gene labelling file." >> "$loading_file_path"
 
 # Get relevant info from psiblast output (GBFF_NAME MATCH_ACCESSION QUERY_ACCESSION E_VALUE PID QUERY_LEN MATCH_LEN MATCH_LEN/QUERY_LEN)
 # Also updates the label file with new match data
+echo "Parsing PSI-BLAST output..." >> "$loading_file_path"
 "${script_dir}"parse_psiblast_out.py "$psiblast_out_file"
 
 # For each .parsed file in the current directory, run modify_label_file.py to update the label file with new match data
@@ -244,6 +252,7 @@ do
     mv "$file" "${filename%.parsed}"/
     
     # Generate genomic neighbourhoods for each file containing matches
+    echo "Creating GNs for $file" >> "$loading_file_path"
     "${script_dir}"build_gn.py "${filename%.parsed}"/"$file" -d "$gbff" -o "${filename%.parsed}"/ -n "$num_flanking_genes"
 
     parsed_directories=("${parsed_directories[@]}" "${filename%.parsed}")
@@ -253,6 +262,7 @@ done
 # Check if queries had any matches, if not, exit
 if [[ $num_matches -eq 0 ]]; then
   echo "No PSI-BLAST matches to any query, exiting..."
+  echo "No PSI-BLAST matches to any query, exiting..." >> "$loading_file_path"
   exit 0
 fi
 
@@ -262,6 +272,7 @@ do
   # Generate phylo data for all of the GNs generated
   /home/njt694/.conda/envs/py38/bin/python "${script_dir}"generate_phylogeny_data.py "$dir" -n $(basename "$dir" | cut -f1 -d '.')_raw -dt $(echo "$gbff" | rev | cut -f2 -d '/' | rev | cut -f1 -d '_') -o "$dir" -tf "$tax_flag"
 
+  echo "Filtering GNs for $dir and generating phylogeny data." >> "$loading_file_path"
   # Remove redundants based on aa-seq
   "${script_dir}"redundancy.py "$dir"
   # Generate phylo data for all the non-redundant GNs
@@ -273,6 +284,7 @@ do
   # Run clustering on NR directory
   "${script_dir}"find_clusters.py "$dir"/all_non_redundants "$(basename "$dir" | cut -f1 -d ".")_non_redundant" --max_genes $((2*$num_flanking_genes+1))
   # Run plotting on NR clusters
+  echo "Generating phylogeny data and clinker plots for all non-redundant clusters in $dir" >> "$loading_file_path"
   if [[ $(ls "$dir"/all_non_redundants | wc -l) -gt 0 ]]; then
       for cluster_dir in "$dir"/all_non_redundants/*_cluster_*
         do
@@ -299,6 +311,7 @@ do
       # Generate kmer clusters (second argument is for first part of cluster dir name)
       "${script_dir}"find_clusters.py "$s" "$(basename "$s")" --max_genes $((2*$num_flanking_genes+1))
       if [[ $(ls "$s" | wc -l) -gt 0 ]]; then
+      echo "Generating phylogeny data and clinker plots for all clusters in $s" >> "$loading_file_path"
       for cluster_dir in "$s"/*_cluster_*
         do
           # Generate phylo data and clinker plots for each cluster
@@ -312,6 +325,7 @@ do
   done
 done
 
+echo "Done!" >> "$loading_file_path"
 echo "Output to $outdir"
 
 
