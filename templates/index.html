@@ -69,11 +69,11 @@
                         </select>
                     </p>
                     <p>Label File <input type="file" name="label-file"></p>
-                    <p>E-value: <input type="number" name="evalue" value="0.01"></p>
-                    <p>Number of Iterations: <input type="number" name="numiter" value="4"></p>
-                    <p>Length Threshold: <input type="number" name="length" value="0.20"></p>
-                    <p>Number of Flanking Genes: <input type="number" name="numflanking" value="20"></p>
-                    <p>PID Threshold: <input type="number" name="pid" value="0.30"></p>
+                    <p>E-value: <input type="number" name="evalue" value="0.01" min="0.00" max="1.00" step="0.001"></p>
+                    <p>Number of Iterations: <input type="number" name="numiter" value="4" min="1" max="10" step="1"></p>
+                    <p>Length Threshold: <input type="number" name="length" value="0.20" min="0.00" max="1.00" step="0.01"></p>
+                    <p>Number of Flanking Genes: <input type="number" name="numflanking" value="15" min="0" max="30" step="1"></p>
+                    <p>PID Threshold: <input type="number" name="pid" value="0.30" min="0.00" max="1.00" step="0.01"></p>
                     <p>Generate Taxonomic Data <input type="checkbox" name="taxflag" checked></p>
                 </div>
             </div>
