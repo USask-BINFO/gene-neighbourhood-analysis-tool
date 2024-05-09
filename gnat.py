@@ -217,9 +217,9 @@ def job():
     else:
         return render_template('job.html', title="Job Retrieval")
 
-# @app.route('/old-demo')
-# def old_demo():
-#     return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
+@app.route('/old-demo')
+def old_demo():
+    return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
 
 # @app.route('/new-demo')
 # def new_demo():
