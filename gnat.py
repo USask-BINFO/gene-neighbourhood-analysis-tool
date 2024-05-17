@@ -43,14 +43,16 @@ celery = Celery(
 )
 
 @celery.task
-def run_pipe(input_file, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
+def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
     try:
         if datatype == 'query':
+            subprocess.run(['whoami'])
+            subprocess.run(['groups'])
             subprocess.run([
                 os.path.join(script_directory, 'main.sh'), 
                 '-q', input_file, 
                 '-s', script_directory, 
-                '-d', '/u1/databases/staphylococcus_aureus_db',
+                '-d', database, #'/u1/databases/staphylococcus_aureus_db',
                 '-ot', jobID, 
                 '-ol', out_job_dir, 
                 '-tf' if taxflag == 'on' else '',
@@ -66,7 +68,7 @@ def run_pipe(input_file, jobID, out_job_dir, datatype, evalue, num_iterations, l
                 os.path.join(script_directory, 'main.sh'), 
                 '-p', input_file, 
                 '-s', script_directory, 
-                '-d', '/u1/databases/staphylococcus_aureus_db',
+                '-d', database, #'/u1/databases/staphylococcus_aureus_db',
                 '-ot', jobID, 
                 '-ol', out_job_dir, 
                 '-tf' if taxflag == 'on' else '',
@@ -174,9 +176,22 @@ def out():
             with open(os.path.join(out_job_dir, label_filename), "w") as f:
                 f.write("")
 
+        # Build appropriate database path based on selection
+        tax_flag = ''
+
+        db_selection = request.form.get('database')
+        if db_selection == "staphylococcus-aureus":
+            database = '/u1/databases/staphylococcus_aureus_db'
+            tax_flag = 'on'
+        elif db_selection == "viral":
+            database = '/binfo-nas1/data/Acr/databases/viral_db'
+        else:
+            return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
+
         # Run pipeline with celery
         run_pipe.delay(
             filename, 
+            database,
             jobID, 
             output_directory, 
             input_type,
@@ -185,7 +200,7 @@ def out():
             request.form.get('length'),
             request.form.get('numflanking'),
             request.form.get('pid'),
-            request.form.get('taxflag'),
+            tax_flag,
             os.path.join(out_job_dir, label_filename)
             )
 
@@ -220,6 +235,10 @@ def job():
 @app.route('/old-demo')
 def old_demo():
     return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
+
+@app.route('/same-demo-old')
+def same_demo_old():
+    return render_template('output_old_copy.html', title="Old Output Ik5", tree=make_tree_deprecated(os.path.join(output_directory, "0421_Ik5")))
 
 # @app.route('/new-demo')
 # def new_demo():
