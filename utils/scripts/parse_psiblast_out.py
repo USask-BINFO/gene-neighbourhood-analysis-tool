@@ -1,7 +1,6 @@
 #! /usr/bin/env python
 """
 Script to remove duplicated accessions (keeps accession with lowest e-value) from psi-BLAST output.
-Also updates the master match labelling file with new match names mapped to the query accession.
 """
 
 import argparse
@@ -11,10 +10,10 @@ import os
 
 parser = argparse.ArgumentParser("Remove duplicated psi-BLAST matches and extract relevant information.")
 
-#parser.add_argument("-m", "--master", help="Path to the master match file to update or create. If not specified, "
-#                                           "uses current directory.")
+# parser.add_argument("-m", "--master", help="Path to the master match file to update or create. If not specified, "
+#                                            "uses current directory.")
 parser.add_argument("psi_filename", help="Name of psi-BLAST output file to parse.")
-#parser.add_argument("-o", "--out", help="Name of output file. If not specified, writes to stdout.")
+# parser.add_argument("-o", "--out", help="Name of output file. If not specified, writes to stdout.")
 # Use psi filename + query name + .parsed for file names, output in current directory
 
 args = parser.parse_args()
@@ -22,7 +21,7 @@ args = parser.parse_args()
 with open(args.psi_filename, "r") as f:
     lines = [line.rstrip() for line in f]
 
-# If multiple queries are included in the psiblast file, split thme into separate lists
+# If multiple queries are included in the psiblast file, split them into separate lists
 separated_lines = {}
 for i in range(len(lines)):
     line = lines[i]
@@ -38,7 +37,7 @@ for query_acc in separated_lines.keys():
     # Parses for match accession and e values, and keeps the match with the lowest e value upon duplicate accession
     for line in lines:
         acc = line.split()[1].split("|")[2]
-        val = acc_dict.get(acc, "fail") # Returns "fail" if accession not in dict, else returns tuple with (match_accession, e_value)
+        val = acc_dict.get(acc, "fail") # Returns "fail" if accession not in dict, else returns a tuple with (match_accession, e_value)
         if val == "fail":
             acc_dict[acc] = (line, line.split()[5])
         else:
