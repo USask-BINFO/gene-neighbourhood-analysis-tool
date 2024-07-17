@@ -46,8 +46,6 @@ celery = Celery(
 def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
     try:
         if datatype == 'query':
-            subprocess.run(['whoami'])
-            subprocess.run(['groups'])
             subprocess.run([
                 os.path.join(script_directory, 'main.sh'), 
                 '-q', input_file, 
@@ -180,11 +178,17 @@ def out():
         tax_flag = ''
 
         db_selection = request.form.get('database')
-        if db_selection == "staphylococcus-aureus":
+        if db_selection == "staphylococcus-aureus-nas1":
+            database = '/binfo-nas1/data/Acr/databases/staphylococcus_aureus_db'
+            tax_flag = 'on'
+        elif db_selection == "staphyloccus-aureus-u1":
             database = '/u1/databases/staphylococcus_aureus_db'
             tax_flag = 'on'
         elif db_selection == "viral":
             database = '/binfo-nas1/data/Acr/databases/viral_db'
+        elif db_selection == "bacterial":
+            database = '/binfo-nas1/data/Acr/databases/bacterial_db'
+            tax_flag = 'on'
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
 
