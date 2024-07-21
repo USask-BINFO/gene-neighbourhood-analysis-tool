@@ -29,7 +29,8 @@ app.logger.info('GNAT starting up...')
 # Constants
 # -------------------------------------------------------------------------------
 output_directory = '/u1/output/'
-script_directory = '/home/njt694/gnat/utils/scripts/'
+gnat_script_directory = '/home/njt694/gnat/utils/'
+script_directory = '/home/njt694/gnat/utils/AcrVis/scripts/'
 
 # -------------------------------------------------------------------------------
 # Celery setup and asynchronous tasks
@@ -47,7 +48,7 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
     try:
         if datatype == 'query':
             subprocess.run([
-                os.path.join(script_directory, 'main.sh'), 
+                os.path.join(gnat_script_directory, 'gnat_main.sh'), 
                 '-q', input_file, 
                 '-s', script_directory, 
                 '-d', database, #'/u1/databases/staphylococcus_aureus_db',
@@ -63,7 +64,7 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
                 ])
         elif datatype == 'psiblast':
             subprocess.run([
-                os.path.join(script_directory, 'main.sh'), 
+                os.path.join(gnat_script_directory, 'gnat_main.sh'), 
                 '-p', input_file, 
                 '-s', script_directory, 
                 '-d', database, #'/u1/databases/staphylococcus_aureus_db',
