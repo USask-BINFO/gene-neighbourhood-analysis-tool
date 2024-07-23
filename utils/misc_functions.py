@@ -44,5 +44,6 @@ def make_tree_deprecated(path):
 
 def generate_random_string(length=10):
     characters = string.ascii_letters + string.digits
+    characters = [i for i in characters if i not in ["O", "0", "l", "I"]]
     random_string = ''.join(random.choice(characters) for i in range(length))
     return random_string
