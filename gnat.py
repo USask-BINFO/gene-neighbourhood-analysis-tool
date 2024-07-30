@@ -182,7 +182,7 @@ def out():
         if db_selection == "staphylococcus-aureus-nas1":
             database = '/binfo-nas1/data/Acr/databases/staphylococcus_aureus_db'
             tax_flag = 'on'
-        elif db_selection == "staphyloccus-aureus-u1":
+        elif db_selection == "staphylococcus-aureus-u1":
             database = '/u1/databases/staphylococcus_aureus_db'
             tax_flag = 'on'
         elif db_selection == "viral":
