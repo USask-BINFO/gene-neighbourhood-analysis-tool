@@ -401,6 +401,10 @@ def save_favourites():
     jobpath = request.args.get('jobpath')
 
     if jobpath:
+        if jobpath == "0729_i65":
+            # Don't save changes to the demo path
+            return "Not saved."
+
         favourite_file_path = ensure_favourites_exists(jobpath)
         if favourite_file_path == "ERROR: Invalid path.":
             return favourite_file_path
