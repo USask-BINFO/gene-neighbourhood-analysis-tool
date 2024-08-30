@@ -91,9 +91,9 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
 def default():
     return render_template('index.html', title='GNAT Home')    
 
-@app.route('/about')
-def about():
-    return render_template('about.html', title="About")
+# @app.route('/about')
+# def about():
+#     return render_template('about.html', title="About")
 
 @app.route('/help')
 def help():
