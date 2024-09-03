@@ -2,7 +2,7 @@
 import logging
 from logging import StreamHandler
 from flask.logging import default_handler
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request, send_file, redirect, url_for
 from utils.parsing import *
 from utils.misc_functions import *
 import os
@@ -31,6 +31,7 @@ app.logger.info('GNAT starting up...')
 output_directory = '/u1/output/'
 gnat_script_directory = '/home/njt694/gnat/utils/'
 script_directory = '/home/njt694/gnat/utils/AcrVis/scripts/'
+demo_job = '0729_i65'
 
 # -------------------------------------------------------------------------------
 # Celery setup and asynchronous tasks
@@ -240,6 +241,28 @@ def job():
     else:
         return render_template('job.html', title="Job Retrieval")
 
+@app.route('/loading/<jobID>')
+def loading(jobID):
+    job_dir = os.path.join(output_directory, jobID)
+    loading_info_path = os.path.join(job_dir, ".loading_info.txt")
+
+    if os.path.exists(loading_info_path):
+        with open(loading_info_path, "r") as f:
+            lines = [line.strip() for line in f.readlines()]
+            last_line = lines[-1]
+        
+        if last_line == "Job finished":
+            # If loading is finished, redirect to output from job retrieval
+            return redirect(url_for('job', job_id=jobID))
+        
+        return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines)
+    
+    else:
+        if jobID == demo_job:
+            return redirect(url_for('job', job_id=demo_job))
+        else:
+            return render_template('job.html', error=f'Job ID "{jobID}" not found or loading information unavailable.', title="Error")
+
 @app.route('/old-demo')
 def old_demo():
     return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
@@ -404,7 +427,7 @@ def save_favourites():
     jobpath = request.args.get('jobpath')
 
     if jobpath:
-        if jobpath == "0729_i65":
+        if jobpath == demo_job:
             # Don't save changes to the demo path
             return "Not saved."
 
