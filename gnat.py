@@ -217,9 +217,12 @@ def out():
 
 @app.route('/job')
 def job():
-    if request.args.get('job-id') is not None:
+    if request.args.get('job-id') is not None or request.args.get('job_id') is not None:
         # Get the job ID to retrieve
-        jobID = request.args.get('job-id')
+        if request.args.get('job-id') is not None:
+            jobID = request.args.get('job-id')
+        else:
+            jobID = request.args.get('job_id')
 
         # Get a list of the completed jobs and TODO running jobs
         jobs = os.listdir(output_directory)
