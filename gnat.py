@@ -2,7 +2,7 @@
 import logging
 from logging import StreamHandler
 from flask.logging import default_handler
-from flask import Flask, render_template, request, send_file, redirect, url_for
+from flask import Flask, render_template, request, send_file, redirect, url_for, flash, get_flashed_messages
 from utils.parsing import *
 from utils.misc_functions import *
 import os
@@ -12,10 +12,13 @@ from celery import Celery
 import tempfile
 import shutil
 import json
-import random as rand
+from time import sleep
+import secrets
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
+
+app.secret_key = secrets.token_urlsafe(16)
 
 # -------------------------------------------------------------------------------
 # Logging setup and config
@@ -142,15 +145,13 @@ def out():
         else:
             return render_template('index.html', title="GNAT Home", error='No valid input provided.')
 
+        errors = []
         if 'invalid' in parsed_input.keys() and parsed_input['invalid']:
-            errors = []
             for error in parsed_input['invalid']:
                 if input_type == 'fasta':
                     errors.append({"message": error['error'], "line": error['header'] + '\n' + error['line']})
                 else:
                     errors.append({"message": error['error'], "line": error['line']})
-        else:
-            errors = []
 
         # Get and parse the label file if provided, if not, create a blank one and pass it to the pipe
         label_file = request.files.get('label-file')
@@ -207,8 +208,14 @@ def out():
             os.path.join(out_job_dir, label_filename)
             )
 
+        # Wait for a bit so the job directory and loading file are created before redirecting to the loading page
+        sleep(1.5)
+
         # Return a loading page with the job ID
-        return render_template('loading.html', title="Loading...", jobID=jobID, errors=errors)
+        if errors:
+            for error in errors:
+                flash(json.dumps(error))
+        return redirect(url_for('loading', jobID=jobID))
 
     else:
         return f"ERROR: Invalid request method: '{request.method}'."
@@ -224,13 +231,9 @@ def job():
 
         # Get a list of the completed jobs and TODO running jobs
         jobs = os.listdir(output_directory)
-        running_jobs = []
 
         if jobID in jobs:
-            return render_template('output.html', title="Output", tree=make_tree(os.path.join(output_directory, jobID)))
-        elif jobID in running_jobs:
-            # TODO modify message if job is in queue or running
-            return f"Job ID {jobID} is still running."
+            return loading(jobID)
         elif jobID == '':
             return render_template('job.html', error='No job ID provided.', title="Error")
         else:
@@ -239,23 +242,26 @@ def job():
         return render_template('job.html', title="Job Retrieval")
 
 @app.route('/loading/<jobID>')
-def loading(jobID):
+def loading(jobID, errors=None):
+    if errors is None:
+        errors = []
+    
+    # Get any flashed errors
+    flashed_errors = get_flashed_messages()
+    if flashed_errors:
+        for error in flashed_errors:
+            errors.append(json.loads(error))
+
     job_dir = os.path.join(output_directory, jobID)
-
-    if jobID == demo_job:
-        return redirect(url_for('job', job_id=demo_job))
-
     lines, done = get_loading_info(job_dir)
-
     if done:
-        # If loading is finished, redirect to output from job retrieval
-        return redirect(url_for('job', job_id=jobID))
+        return render_template('output.html', title="Output", tree=make_tree(job_dir))
     elif lines:
-        # If job isn't finished and lines isn't None, display loading page
-        return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines)
+        return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors)
     else:
-        # If lines is None, display error
-        return render_template('job.html', error=f'Job ID "{jobID}" not found or loading information unavailable.', title="Error")
+        errors.append({"message": "Job ID not found or loading information unavailable. If you recently submitted the job, try refreshing the page shortly.", "line": ""})
+        return render_template('loading.html', jobID=jobID, loading_info=lines, title="Error", errors=errors)
+
 
 @app.route('/old-demo')
 def old_demo():

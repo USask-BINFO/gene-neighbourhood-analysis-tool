@@ -2,6 +2,9 @@
 
 <html>
     {% include 'inclusions/head.html' %}
+    <head>
+        <meta http-equiv="refresh" content="45">
+    </head>
 
     <body>
         {% include 'inclusions/header.html' %}
@@ -36,5 +39,20 @@
             <div class="container-footer">
             </div>
         </div>
+        {% if loading_info %}
+        <div class="container">
+            <div class="container-header">
+                <h2>Job ID: {{ jobID }} Loading Information</h2>
+            </div>
+            <div class="alternate-colours">
+                {% for line in loading_info %}
+                    <div class="container-body">
+                        <p>{{ line }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="container-footer"></div>
+        </div>
+        {% endif %}
     </body>
 </html>

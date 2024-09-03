@@ -61,8 +61,7 @@ def get_loading_info(job_dir):
     if os.path.exists(loading_info_path):
         with open(loading_info_path, 'r') as f:
             lines = [line.strip() for line in f.readlines()]
-            lines = '\n'.join(lines)
-            return lines, lines.endswith("Job finished")
+            return lines, lines[-1] == "Job finished"
     else:
         return None, None
 
