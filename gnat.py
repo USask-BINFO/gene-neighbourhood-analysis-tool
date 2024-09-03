@@ -180,11 +180,8 @@ def out():
         tax_flag = ''
 
         db_selection = request.form.get('database')
-        if db_selection == "staphylococcus-aureus-nas1":
+        if db_selection == "staphylococcus-aureus":
             database = '/binfo-nas1/data/Acr/databases/staphylococcus_aureus_db'
-            tax_flag = 'on'
-        elif db_selection == "staphylococcus-aureus-u1":
-            database = '/u1/databases/staphylococcus_aureus_db'
             tax_flag = 'on'
         elif db_selection == "viral":
             database = '/binfo-nas1/data/Acr/databases/viral_db'
