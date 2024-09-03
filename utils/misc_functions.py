@@ -47,3 +47,22 @@ def generate_random_string(length=10):
     characters = [i for i in characters if i not in ["O", "0", "l", "I"]]
     random_string = ''.join(random.choice(characters) for i in range(length))
     return random_string
+
+def get_loading_info(job_dir):
+    """
+    Get the loading information from '.loading_info.txt' in the job directory.
+
+    :param job_dir: The job directory
+
+    :return: A tuple (str, bool) containing: [0] the str contents of '.loading_info.txt'; [1] a bool indicating if the file ends with "Job finished". (None, None) if the file does not exist.
+    """
+    loading_info_path = os.path.join(job_dir, '.loading_info.txt')
+
+    if os.path.exists(loading_info_path):
+        with open(loading_info_path, 'r') as f:
+            lines = [line.strip() for line in f.readlines()]
+            lines = '\n'.join(lines)
+            return lines, lines.endswith("Job finished")
+    else:
+        return None, None
+

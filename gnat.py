@@ -241,24 +241,21 @@ def job():
 @app.route('/loading/<jobID>')
 def loading(jobID):
     job_dir = os.path.join(output_directory, jobID)
-    loading_info_path = os.path.join(job_dir, ".loading_info.txt")
 
-    if os.path.exists(loading_info_path):
-        with open(loading_info_path, "r") as f:
-            lines = [line.strip() for line in f.readlines()]
-            last_line = lines[-1]
-        
-        if last_line == "Job finished":
-            # If loading is finished, redirect to output from job retrieval
-            return redirect(url_for('job', job_id=jobID))
-        
+    if jobID == demo_job:
+        return redirect(url_for('job', job_id=demo_job))
+
+    lines, done = get_loading_info(job_dir)
+
+    if done:
+        # If loading is finished, redirect to output from job retrieval
+        return redirect(url_for('job', job_id=jobID))
+    elif lines:
+        # If job isn't finished and lines isn't None, display loading page
         return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines)
-    
     else:
-        if jobID == demo_job:
-            return redirect(url_for('job', job_id=demo_job))
-        else:
-            return render_template('job.html', error=f'Job ID "{jobID}" not found or loading information unavailable.', title="Error")
+        # If lines is None, display error
+        return render_template('job.html', error=f'Job ID "{jobID}" not found or loading information unavailable.', title="Error")
 
 @app.route('/old-demo')
 def old_demo():
