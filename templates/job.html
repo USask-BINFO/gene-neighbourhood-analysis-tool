@@ -14,10 +14,10 @@
         </div>
         <div class="container-body">
             <p style="padding-top: 5px;">
-                Enter the job identification number provided upon job submission to view the generated output.
+                Enter the job identification number provided upon job submission to view the generated output. For example: "<a href="{{ url_for('job', job_id='0729_i65') }}">0729_i65</a>". 
             </p>
             <form action="{{ url_for('job') }}" method="get">
-                <input type="text" name="job-id" placeholder="Enter Job ID (e.g., 0729_i65)" class="job-input">
+                <input type="text" name="job-id" placeholder="Enter Job ID" class="job-input">
                 <input type="submit" value="Submit" class="job-button"></input>
             </form>
         </div>
