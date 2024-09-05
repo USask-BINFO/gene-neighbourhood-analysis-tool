@@ -14,11 +14,13 @@
         <div class="container-header">
             <div class="tab-container">
                 <div class="tab selected left">
+                    <!-- <h3>from</h3><h2>Query Sequence</h2> -->
                     <h2>Input</h2>
                 </div>
-                <div class="tab unselected right">
+                <!-- <div class="tab unselected right">
+                    <h3>from</h3><h2>PSI-BLAST Output</h2>
                     <h2>Options</h2>
-                </div>
+                </div> -->
             </div>
         </div>
         <form action="{{ url_for('out') }}" method="post" enctype="multipart/form-data">
@@ -62,7 +64,10 @@
                 </div>
 
                 <!-- Options tab contents -->
-                <div id="options-container" style="display:none;">
+                <!-- <div id="options-container" style="display:none;"> -->
+                <p style="margin-left: 10px"><b>Optional Parameters:</b></p>
+                <div id="options-container" style="margin-left: 10px; margin-top: 5px; font-size: 12px;">
+                    <p><b>Search:</b></p>
                     <p>Database:
                         <select name="database">
                             <option value="staphylococcus-aureus">S. aureus</option>
@@ -70,12 +75,21 @@
                             <option value="bacterial">Bacterial</option>
                         </select>
                     </p>
-                    <p>Label File: <input type="file" name="label-file"></p>
+
+                    <p><b>PSI-BLAST</b></p>
                     <p>E-value: <input type="number" name="evalue" value="0.01" min="0.00" max="1.00" step="0.001"></p>
                     <p>Number of Iterations: <input type="number" name="numiter" value="4" min="1" max="10" step="1"></p>
-                    <p>Length Threshold: <input type="number" name="length" value="0.20" min="0.00" max="1.00" step="0.01"></p>
+
+                    <p><b>Output Sorting:</b></p>
+                    <p>Group output into folders based on a</p>
+                    <p>PID threshold of: <input type="number" name="pid" value="0.30" min="0.00" max="1.00" step="0.01"></p>
+                    <p>Length threshold of: <input type="number" name="length" value="0.20" min="0.00" max="1.00" step="0.01"></p>
+
+                    <p><b>Clinker & Clustermap.js</b></p>
                     <p>Number of Flanking Genes: <input type="number" name="numflanking" value="15" min="0" max="30" step="1"></p>
-                    <p>PID Threshold: <input type="number" name="pid" value="0.30" min="0.00" max="1.00" step="0.01"></p>
+
+                    <p><b>Dynamic Labeling</b></p>
+                    <p>Label File: <input type="file" name="label-file"></p>
                     <!-- <p>Generate Taxonomic Data <input type="checkbox" name="taxflag" checked></p> -->
                 </div>
             </div>
@@ -98,23 +112,23 @@
     var inputContainer = document.getElementById('input-container');
     var optionsContainer = document.getElementById('options-container');
 
-    inputTab.addEventListener('click', function() {
-        inputContainer.style.display = 'block';
-        optionsContainer.style.display = 'none';
-        inputTab.classList.add('selected');
-        inputTab.classList.remove('unselected');
-        optionsTab.classList.add('unselected');
-        optionsTab.classList.remove('selected');
-    });
+    // inputTab.addEventListener('click', function() {
+    //     inputContainer.style.display = 'block';
+    //     optionsContainer.style.display = 'none';
+    //     inputTab.classList.add('selected');
+    //     inputTab.classList.remove('unselected');
+    //     optionsTab.classList.add('unselected');
+    //     optionsTab.classList.remove('selected');
+    // });
 
-    optionsTab.addEventListener('click', function() {
-        inputContainer.style.display = 'none';
-        optionsContainer.style.display = 'block';
-        inputTab.classList.add('unselected');
-        inputTab.classList.remove('selected');
-        optionsTab.classList.add('selected');
-        optionsTab.classList.remove('unselected');
-    });
+    // optionsTab.addEventListener('click', function() {
+    //     inputContainer.style.display = 'none';
+    //     optionsContainer.style.display = 'block';
+    //     inputTab.classList.add('unselected');
+    //     inputTab.classList.remove('selected');
+    //     optionsTab.classList.add('selected');
+    //     optionsTab.classList.remove('unselected');
+    // });
 
     // Add event listener to input type radio buttons to switch textarea placeholder
     var queryOption = document.getElementById('queryoption');
