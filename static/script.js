@@ -37,7 +37,7 @@ function loadFile(filePath) {
 
     var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
     iframeDocument.open();
-    iframeDocument.write('<img src="static/images/loading.gif" alt="Loading...">');
+    iframeDocument.write('<img src="../static/images/loading.gif" alt="Loading...">');
     iframeDocument.close();
 
     document.getElementById('file-header').style.display = 'flex';
