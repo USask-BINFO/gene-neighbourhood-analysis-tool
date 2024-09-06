@@ -255,13 +255,17 @@ def loading(jobID, errors=None):
     job_dir = os.path.join(output_directory, jobID)
     lines, done = get_loading_info(job_dir)
     if done:
-        return render_template('output.html', title="Output", tree=make_tree(job_dir))
+        return redirect(url_for('results', jobID=jobID))
     elif lines:
         return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors)
     else:
         errors.append({"message": "Job ID not found or loading information unavailable. If you recently submitted the job, try refreshing the page shortly.", "line": ""})
         return render_template('loading.html', jobID=jobID, loading_info=lines, title="Error", errors=errors)
 
+@app.route('/results/<jobID>')
+def results(jobID):
+    job_dir = os.path.join(output_directory, jobID)
+    return render_template('output.html', title="Output", tree=make_tree(job_dir))
 
 @app.route('/old-demo')
 def old_demo():
