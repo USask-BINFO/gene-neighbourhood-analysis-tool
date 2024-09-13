@@ -155,9 +155,13 @@ def out():
 
         # Get and parse the label file if provided, if not, create a blank one and pass it to the pipe
         label_file = request.files.get('label-file')
+
         if label_file:
             parsed_label = parse_file(label_file, 'label')
-            if parsed_label['valid']:
+                
+            label_valid = parsed_label.get("valid", None)
+
+            if label_valid is not None:
                 label_filename = generate_file(parsed_label['valid'], 'label', out_job_dir)
             else:
                 # Generate blank file
@@ -165,7 +169,9 @@ def out():
                 with open(os.path.join(out_job_dir, label_filename), "w") as f:
                     f.write("")
             
-            if parsed_label['invalid']:
+            label_invalid = parsed_label.get("invalid", None)
+
+            if label_invalid is not None:
                 if not errors:
                     errors = []
                 for error in parsed_label['invalid']:

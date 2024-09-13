@@ -149,27 +149,27 @@ def parse_file(file, format, text=False):
         if format == 'query':
             # Verify file contents are in protein fasta format
             if not allowed_file_extension(file.filename, ['fasta']):
-                return {'error': 'Invalid file extension. Please upload a .fasta file.'}
+                return {'invalid': [{'error': 'Invalid file extension. Please upload a .fasta file.', 'line': ''}]} 
             lines = file.read().decode('utf-8').splitlines()
             lines = [line for line in lines if line.strip() != '']
             return verify_fasta(lines)
         
         elif format == 'psiblast':
             if not allowed_file_extension(file.filename, ['out']):
-                return {'error': 'Invalid file extension. Please upload a .out file.'}
+                return {'invalid': [{'error': 'Invalid file extension. Please upload a .out file.', 'line': ''}]} 
             lines = file.read().decode('utf-8').splitlines()
             lines = [line for line in lines if line.strip() != '']
             return verify_psi_output(lines)
 
         elif format == 'label':
             if not allowed_file_extension(file.filename, ['label']):
-                return {'error': 'Invalid file extension. Please upload a .label file.'}
+                return {'invalid': [{'error': 'Invalid file extension. Please upload a .label file.', 'line': ''}]} 
             lines = file.read().decode('utf-8').splitlines()
             lines = [line for line in lines if line.strip() != '']
             return verify_label(lines)
         
         else:
-            return {'error': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
+            return {'invalid': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
         
     else:
         # If the input is from a textarea
