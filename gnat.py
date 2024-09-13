@@ -189,6 +189,9 @@ def out():
         elif db_selection == "bacterial":
             database = '/binfo-nas1/data/Acr/databases/bacterial_db'
             tax_flag = 'on'
+        elif db_selection == "virbac":
+            database = '/binfo-nas1/data/Acr/databases/viral_bacterial_db'
+            tax_flag = 'on'
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
 
