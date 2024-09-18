@@ -198,6 +198,11 @@ def out():
         elif db_selection == "virbac":
             database = '/binfo-nas1/data/Acr/databases/viral_bacterial_db'
             tax_flag = 'on'
+        elif db_selection in ["Salmonella", "Escherichia", "Staphylococcus", "Campylobacter", "Listeria", "Klebsiella", "Streptococcus", "Shigella", "Enterococcus", "Pseudomonas", "Vibrio", "Candidatus", "Acinetobacter", "Clostridioides", "Clostridia", "Bacillus", "Mycobacterium", "Enterobacter", "Lachnospiraceae", "Bacteriodales"]:
+            # A genus db
+            genus_db_root = '/binfo-nas1/data/Acr/databases/genera'
+            database = os.path.join(genus_db_root, f"{db_selection}_db")
+            tax_flag = 'on'
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
 
