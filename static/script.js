@@ -115,11 +115,9 @@ function updateRecency() {
     fileItems.forEach(function(item) {
         item.style.color = 'black';
     })
-
     // Set files in recency list to purple like a visited hyperlink
     for (var i = 0; i < recentlyViewedFiles.length; i++) {
-        var fileName = recentlyViewedFiles[i].split('/')[recentlyViewedFiles[i].split('/').length - 1]
-        var fileItem = document.querySelectorAll('.file-line[file-id="' + fileName + '"]');
+        var fileItem = document.querySelectorAll('.file-line[file-path="' + recentlyViewedFiles[i] + '"]');
         if (fileItem) {
             fileItem.forEach(file => {
                 if (i == 0) { file.style.color = 'green'; }        // Set current file (first file in recency list) to green to differentiate it from the other files
@@ -165,7 +163,7 @@ function updateFavourites() {
     favouriteListDiv.innerHTML = ''; // Reset list
     favourites.forEach(filePath => {
         // Get span for file
-        const fileSpan = document.querySelector(`.file-line[file-id="${filePath.split('/')[filePath.split('/').length - 1]}"]`);
+        const fileSpan = document.querySelector(`.file-line[file-path="${filePath}"]`);
         const copiedSpan = fileSpan.cloneNode(true);
         
         favouriteListDiv.appendChild(copiedSpan);
