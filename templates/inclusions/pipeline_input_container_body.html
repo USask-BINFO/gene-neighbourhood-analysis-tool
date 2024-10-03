@@ -1,0 +1,87 @@
+<div class="container-body">
+    <!-- Input Container Elements -->
+    <div id="input-container" style="display:block; padding: 10px;">
+        <div style="display: none;">
+            <!-- Input Type (hidden, updated on tab change)-->
+            <input type="text" name="input-type" id="input-type" value="query">
+            <p style="margin-right: 10px;">Input Type:</p>
+        </div>
+        <textarea id="input" name="input" rows="20" placeholder="Enter FASTA query protein sequence(s) here. E.g.,
+>AcrIF7
+MSHASHNGEAPKRIEAMTTFTSIVTTNPDFGGFEFYVEAGQQFDDSAYEEAYGVSVPSAVVEEMNAKAAQLKDGEWLNVSHEA
+>AcrIF24
+MNAIHIGPFSITPAARGLHYGGLPHHQWTLYYGPREMAIKTLPDSYTSSEVRDEFSDIIAEFVIDARHRYAPDVLELVNSDGDAVLARVAVSRLPEALSGCIPDDRFPYWLLTASRPRLGLPVTLNEYTALAVELSAPPLAWITGLLPGEVLTHDAEEWRPPTSWELRHVVGEGSFTGVSGAAAAALLGMSATNFRKYTAGDSAANRQKISFAAWHYLLDRLGVKRAS"></textarea>
+        
+        <!-- File upload -->
+        <p>Or choose a file to upload: </p> 
+        <div class="file-input-container">
+            <div class="file-input-container">
+                <input type="file" name="input-file" id="input-file" class="input-file">
+                <label for="input-file">
+                    <svg id="upload-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                    </svg>
+                <strong>Choose a File...</strong>
+                </label>
+            </div>
+            <svg id="file-trash" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z"/>
+            </svg>
+        </div>
+
+    </div>
+
+    <!-- Options -->
+    <p style="margin-left: 10px"><b>Optional Parameters:</b></p>
+    <div id="options-container" style="margin-left: 10px; margin-top: 5px; font-size: 12px;">
+        <!--{-- If input_type is 'Query', display 'Search', if it's 'PSI-BLAST', display 'Source' --}-->
+        <p><b id="search-source">Search:</b></p>
+        <p>Database:
+            <select name="database">
+                <option value="viral">Viral</option>
+                <option value="bacterial">Bacterial</option>
+                <option value="virbac">Combined Viral Bacterial</option>
+                <option value="Acinetobacter">Acinetobacter</option>
+                <option value="Bacillus">Bacillus</option>
+                <option value="Bacteroidales">Bacteroidales</option>
+                <option value="Campylobacter">Campylobacter</option>
+                <option value="Candidatus">Candidatus</option>
+                <option value="Clostridia">Clostridia</option>
+                <option value="Clostridioides">Clostridioides</option>
+                <option value="Enterobacter">Enterobacter</option>
+                <option value="Enterococcus">Enterococcus</option>
+                <option value="Escherichia">Escherichia</option>
+                <option value="Klebsiella">Klebsiella</option>
+                <option value="Lachnospiraceae">Lachnospiraceae</option>
+                <option value="Listeria">Listeria</option>
+                <option value="Mycobacterium">Mycobacterium</option>
+                <option value="Pseudomonas">Pseudomonas</option>
+                <option value="Salmonella">Salmonella</option>
+                <option value="Shigella">Shigella</option>
+                <option value="Staphylococcus">Staphylococcus</option>
+                <option value="Streptococcus">Streptococcus</option>
+                <option value="Vibrio">Vibrio</option>
+            </select>
+        </p>
+
+        <!-- If input type is PSI-BLAST, hide this div -->
+        <div id="psiblast-opts" style="display:block;">
+            <p><b>PSI-BLAST:</b></p>
+            <p>E-value: <input type="number" name="evalue" value="0.01" min="0.00" max="1.00" step="0.001"></p>
+            <p>Number of Iterations: <input type="number" name="numiter" value="4" min="1" max="10" step="1"></p>
+        </div>
+
+        <p><b>Output Sorting:</b></p>
+        <p>Group output into folders based on a</p>
+        <p>PID threshold of: <input type="number" name="pid" value="0.30" min="0.00" max="1.00" step="0.01"></p>
+        <p>Length threshold of: <input type="number" name="length" value="0.20" min="0.00" max="1.00" step="0.01"></p>
+
+        <p><b>Clinker & Clustermap.js:</b></p>
+        <p>Number of Flanking Genes: <input type="number" name="numflanking" value="15" min="0" max="30" step="1"></p>
+
+        <p><b>Dynamic Labeling:</b></p>
+        <p>Label File: <input type="file" name="label-file"></p>
+    </div>
+
+</div>

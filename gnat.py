@@ -111,7 +111,7 @@ def out():
         # Check if the input is text or a file (or both)
         input_text = request.form.get('input')
         input_file = request.files.get('input-file')
-        input_type = request.form.get('option')
+        input_type = request.form.get('input-type')
         if input_text:
             if input_file:
                 return render_template('index.html', title="GNAT Home",error='Both input text and input file provided.')
@@ -187,10 +187,7 @@ def out():
         tax_flag = ''
 
         db_selection = request.form.get('database')
-        if db_selection == "staphylococcus-aureus":
-            database = '/binfo-nas1/data/Acr/databases/staphylococcus_aureus_db'
-            tax_flag = 'on'
-        elif db_selection == "viral":
+        if db_selection == "viral":
             database = '/binfo-nas1/data/Acr/databases/viral_db'
         elif db_selection == "bacterial":
             database = '/binfo-nas1/data/Acr/databases/bacterial_db'
