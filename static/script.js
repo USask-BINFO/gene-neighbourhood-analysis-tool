@@ -301,7 +301,7 @@ function hidePreview() {
 function widthHeaderText() {
     var windowWidth = window.innerWidth;
     var pageTitle = document.getElementById('page-title');
-    if (windowWidth < 665) {
+    if (windowWidth < 750) {
         pageTitle.innerHTML = 'GNAT';
     } else {
         pageTitle.innerHTML = 'Gene Neighbourhood Analysis Tool';
@@ -311,20 +311,37 @@ function widthHeaderText() {
     document.documentElement.style.setProperty('--header-height', headerHeight);
 }
 
+function tabsText() {
+    var windowWidth = window.innerWidth;
+    var tabs = document.querySelectorAll('.tab');
+
+    if (windowWidth < 740) {
+        tabs.forEach(function(tab) {
+            tab.children[0].innerHTML = tab.getAttribute('data-tab-short');
+        })
+    } else {
+        tabs.forEach(function(tab) {
+            tab.children[0].innerHTML = tab.getAttribute('data-tab-long');
+        })
+    }
+}
+
 // Add event listeners
 // Run on page load
 window.addEventListener('DOMContentLoaded', function() {
     // Set header text based on window width
     widthHeaderText();
+    tabsText();
 });
 
 // Run on window resize
 window.addEventListener('resize', function() {
     // Set header text based on window width
     widthHeaderText();
+    tabsText();
 });
 
-// Check if dark mode or light mode, and set the theme accordingly
+// Check if dark mode or light mode, and set the theme accordingly (not implemented yet)
 if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
     // Set dark mode theme
     // TODO: Implement theme toggler

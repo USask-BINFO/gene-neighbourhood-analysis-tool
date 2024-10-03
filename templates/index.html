@@ -13,14 +13,19 @@
     <div class="container">
         <div class="container-header">
             <div class="tab-container">
-                <div class="tab selected left">
+                <div class="input-header">
+                    <h3>Input Type:</h3>
+                </div> 
+                <div class="tab selected full" id="querytab" data-tab-short="Query" data-tab-long="Query Sequence">
                     <!-- <h3>from</h3><h2>Query Sequence</h2> -->
-                    <h2>Input</h2>
+                    <h2>Query Sequence</h2>
                 </div>
-                <!-- <div class="tab unselected right">
-                    <h3>from</h3><h2>PSI-BLAST Output</h2>
-                    <h2>Options</h2>
-                </div> -->
+                <div class="tab unselected full" id="psiblastouttab" data-tab-short="PSI-BLAST" data-tab-long="PSI-BLAST Output">
+                    <h2>PSI-BLAST Output</h2>
+                </div>
+                <div class="tab unselected full" id="genbankfilestab" data-tab-short="GenBank" data-tab-long="GenBank Files">
+                    <h2>GenBank Files</h2>
+                </div>
             </div>
         </div>
         <form action="{{ url_for('out') }}" method="post" enctype="multipart/form-data">
@@ -91,7 +96,6 @@
                             <option value="Salmonella">Salmonella</option>
                             <option value="Shigella">Shigella</option>
                             <option value="Staphylococcus">Staphylococcus</option>
-                            <option value="staphylococcus-aureus">S. aureus</option>
                             <option value="Streptococcus">Streptococcus</option>
                             <option value="Vibrio">Vibrio</option>
                         </select>
@@ -132,6 +136,24 @@
     var optionsTab = document.querySelector('.tab.right');
     var inputContainer = document.getElementById('input-container');
     var optionsContainer = document.getElementById('options-container');
+
+    var queryTab = document.getElementById('querytab');
+    var psiblastOutTab = document.getElementById('psiblastouttab');
+    var genbankFilesTab = document.getElementById('genbankfilestab');
+
+    let tabs = [queryTab, psiblastOutTab, genbankFilesTab];
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            tabs.forEach(tab => {
+                tab.classList.remove('selected');
+                tab.classList.add('unselected');
+            });
+            tab.classList.add('selected');
+            tab.classList.remove('unselected');
+        });
+    });
+
 
     // inputTab.addEventListener('click', function() {
     //     inputContainer.style.display = 'block';

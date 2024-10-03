@@ -98,6 +98,8 @@ header nav a:hover {
         background-color: #D0D0CE;
         /*padding-bottom: 5px;*/
         height: 63px;
+        display: flex;
+        flex-direction: column;
     }
 
         .container-header h2 {
@@ -144,33 +146,48 @@ header nav a:hover {
 
 /* Input-specific formatting */
     .tab-container {
-        height: 50px;
+        flex-grow: 0;
+        flex-shrink: 0;
+        height: 85%;
         display: flex;
-        margin-top: 12px;
+        margin-top: auto;
         overflow: hidden;
         margin-left: 10px;
     }
 
-        .tab-container h2 {
-            font-size: 20px;
-            margin: 0;
+        .input-header {
+            display: flex;
+            align-items: center;
         }
+
+            .input-header h3 {
+                margin: 0 5px;
+                font-weight: 600;
+                font-size: medium;
+            }
 
         .tab {
             border-top-right-radius: 5px;
             border-top-left-radius: 5px;
-
-            width: 100px;
-            display: flex;
+            display: inline-flex;
+            padding: 0 10px;
             align-items: center;
             justify-content: center;
         }
+
+            .tab h2 {
+                font-size: 20px;
+                margin: 0;
+                display: inline;
+                white-space: nowrap;
+            }
 
             .tab:hover {
                 cursor: pointer;
             }
 
             .selected {
+                display: flex;
                 background-color: #197650;
                 color: #FFFFFF;
                 border-bottom: none;
@@ -179,35 +196,23 @@ header nav a:hover {
                 border-right: #000000 1px solid;
             }
 
-                .selected.right {
-                    border-top-right-radius: 5px;
-                    border-right: 1px solid #000000;
-                }
-
-                .selected.left {
-                    border-top-left-radius: 5px;
-                    border-left: 1px solid #000000;
-                }
-
             .unselected {
-                height: 45px;
-                margin-top: 5px;
+                height: 90%;
+                margin-top: auto;
+                display: flex;
                 background-color: #D0D0CE;
                 color: #000000;
-                border-bottom: #000000 1px solid;
+                border-top: #D0D0CE 1px solid;
+                border-left: #D0D0CE 1px solid;
+                border-right: #D0D0CE 1px solid;
             }
 
-                .unselected.left:hover {
-                    border-top-right-radius: 0px;
-                    border: 1px solid #000000;
-                    border-right: none;
+                .unselected:hover {
+                    border-top: #000000 1px solid;
+                    border-left: #000000 1px solid;
+                    border-right: #000000 1px solid;
                 }
 
-                .unselected.right:hover {
-                    border: 1px solid #000000;
-                    border-left: none;
-                    border-top-left-radius: 0px;
-                }
 
     .container-body textarea {
         width: 100%;
