@@ -294,12 +294,35 @@ header nav a:hover {
     }
 
     #file-drop-area.highlight {
-        border-color: green;
+        border-color: #197650;
     }
+
+        #file-drop-area:hover {
+            cursor: pointer;
+            border-color: #197650;
+        }
 
     #genbank-file-input {
         display: none;
     }
+
+    .uploaded-file-list div:nth-child(even) {
+        color: black;
+    }
+
+    .uploaded-file-list div:nth-child(odd) {
+        color: rgb(110, 110, 110);
+    }
+
+    .uploaded-file-item {
+        display: inline-flex;
+        margin-right: 10px;
+    }
+
+        .uploaded-file-item:hover {
+            cursor: pointer;
+            color: red !important;
+        }
 
     /* Submit/Plot button */
     .input-button-area {

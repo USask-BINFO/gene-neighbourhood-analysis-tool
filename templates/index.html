@@ -234,7 +234,7 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
     
     // Update the uploaded files display
     function updateUploadedFileList(files) {
-        uploadedFileList.innerHTML = '';
+        uploadedFileList.innerHTML = '<p style="display: inline-flex; margin-right: 10px;">Uploaded files:</p>';
 
         Array.from(files).forEach((file, index) => {
             const fileItem = document.createElement('div');
