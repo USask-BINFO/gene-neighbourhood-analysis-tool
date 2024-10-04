@@ -28,25 +28,17 @@
                 </div>
             </div>
         </div>
-        <form action="{{ url_for('out') }}" method="post" enctype="multipart/form-data">
-            <!-- Query and PSI-BLAST out as input tab contents -->
-            <div id="pipeline-input-container-body">
-                {% include 'inclusions/pipeline_input_container_body.html' %}
-            </div>
 
-            <!-- GenBank Files as input tab contents -->
-            <div id="genbank-input-container-body" style="display:none;">
-                {% include 'inclusions/genbank_input_container_body.html' %}
-            </div>
+        <!-- Query and PSI-BLAST out as input tab forms (container body and footer) -->
+        <div id="pipeline-input-container">
+            {% include 'inclusions/pipeline_input_container_body_footer.html' %}
+        </div>
 
-            <!-- Footer elements, including submit button -->
-            <div class="container-footer">
-                <div class="button-container">
-                    <button id="submit" type="submit" class="submit-button enabled-button"><strong>Submit</strong></button>
-                </div>
-                <p id="submit-warning" style="display:none; color:red;">Cannot submit with both input text and input file</p>
-            </div>
-        </form>
+        <!-- GenBank Files as input tab form (container body and footer) -->
+        <div id="genbank-input-container" style="display:none;">
+            {% include 'inclusions/genbank_input_container_body_footer.html' %}
+        </div>
+
     </div>
 </body>
 
@@ -70,14 +62,14 @@
             inputType = tab.dataset.tabShort;
             // Swap the container body based on the input type
             if (inputType === 'Query') {
-                document.getElementById('pipeline-input-container-body').style.display = 'block';
-                document.getElementById('genbank-input-container-body').style.display = 'none';
+                document.getElementById('pipeline-input-container').style.display = 'block';
+                document.getElementById('genbank-input-container').style.display = 'none';
             } else if (inputType === 'PSI-BLAST') {
-                document.getElementById('pipeline-input-container-body').style.display = 'block';
-                document.getElementById('genbank-input-container-body').style.display = 'none';
+                document.getElementById('pipeline-input-container').style.display = 'block';
+                document.getElementById('genbank-input-container').style.display = 'none';
             } else if (inputType === 'GenBank') {
-                document.getElementById('pipeline-input-container-body').style.display = 'none';
-                document.getElementById('genbank-input-container-body').style.display = 'block';
+                document.getElementById('pipeline-input-container').style.display = 'none';
+                document.getElementById('genbank-input-container').style.display = 'block';
             }
             updateInputArea();
         });
@@ -87,20 +79,20 @@
         var input = document.getElementById('input');
 
         if (inputType === 'Query') {
-            input.placeholder = "Enter FASTA query protein sequence(s) here. E.g.,\
->AcrIF7\
-MSHASHNGEAPKRIEAMTTFTSIVTTNPDFGGFEFYVEAGQQFDDSAYEEAYGVSVPSAVVEEMNAKAAQLKDGEWLNVSHEA\
->AcrIF24\
+            input.placeholder = "Enter FASTA query protein sequence(s) here. E.g.,\n\
+>AcrIF7\n\
+MSHASHNGEAPKRIEAMTTFTSIVTTNPDFGGFEFYVEAGQQFDDSAYEEAYGVSVPSAVVEEMNAKAAQLKDGEWLNVSHEA\n\
+>AcrIF24\n\
 MNAIHIGPFSITPAARGLHYGGLPHHQWTLYYGPREMAIKTLPDSYTSSEVRDEFSDIIAEFVIDARHRYAPDVLELVNSDGDAVLARVAVSRLPEALSGCIPDDRFPYWLLTASRPRLGLPVTLNEYTALAVELSAPPLAWITGLLPGEVLTHDAEEWRPPTSWELRHVVGEGSFTGVSGAAAAALLGMSATNFRKYTAGDSAANRQKISFAAWHYLLDRLGVKRAS";
         } else if (inputType === 'PSI-BLAST') {
-            input.placeholder = "Enter PSI-BLAST output here. E.g.,\
-AcrIF24	./GCA_024126385.1_ASM2412638v1_genomic.gbff.gz|JAMYBC010000022|MCO7654057.1|?|85422|86108|hypothetical	99.123	228	228	5.28e-163\
-AcrIF24	./GCA_029833775.1_PDT001693037.1_genomic.gbff.gz|ABLPOE010000005|EKT7543636.1|?|244226|244912|hypothetical	98.684	228	228	2.89e-162\
-AcrIF24	./GCA_021712635.1_PDT000250804.2_genomic.gbff.gz|ABEVIJ010000027|EIU7166789.1|?|19881|20567|hypothetical	98.684	228	228	2.89e-162\
-AcrIF24	./GCA_016092795.1_ASM1609279v1_genomic.gbff.gz|JADTNV010000029|MBH9434244.1|?|28987|29673|hypothetical	98.246	228	228	6.31e-161\
-AcrIF24	./GCA_021656135.1_PDT001087668.1_genomic.gbff.gz|DAFPGX010000010|HBO3733121.1|?|51373|52059|hypothetical	97.807	228	228	5.66e-160\
-AcrIF24	./GCA_028826595.1_PDT001638983.1_genomic.gbff.gz|DANMJK010000011|HDL6375540.1|?|92799|93485|hypothetical	96.491	228	228	1.21e-159\
-AcrIF24	./GCA_019166355.1_ASM1916635v1_genomic.gbff.gz|JAHTER010000034|MBV5663151.1|?|26570|27256|hypothetical	95.614	228	228	9.81e-148\
+            input.placeholder = "Enter PSI-BLAST output here. E.g.,\n\
+AcrIF24	./GCA_024126385.1_ASM2412638v1_genomic.gbff.gz|JAMYBC010000022|MCO7654057.1|?|85422|86108|hypothetical	99.123	228	228	5.28e-163\n\
+AcrIF24	./GCA_029833775.1_PDT001693037.1_genomic.gbff.gz|ABLPOE010000005|EKT7543636.1|?|244226|244912|hypothetical	98.684	228	228	2.89e-162\n\
+AcrIF24	./GCA_021712635.1_PDT000250804.2_genomic.gbff.gz|ABEVIJ010000027|EIU7166789.1|?|19881|20567|hypothetical	98.684	228	228	2.89e-162\n\
+AcrIF24	./GCA_016092795.1_ASM1609279v1_genomic.gbff.gz|JADTNV010000029|MBH9434244.1|?|28987|29673|hypothetical	98.246	228	228	6.31e-161\n\
+AcrIF24	./GCA_021656135.1_PDT001087668.1_genomic.gbff.gz|DAFPGX010000010|HBO3733121.1|?|51373|52059|hypothetical	97.807	228	228	5.66e-160\n\
+AcrIF24	./GCA_028826595.1_PDT001638983.1_genomic.gbff.gz|DANMJK010000011|HDL6375540.1|?|92799|93485|hypothetical	96.491	228	228	1.21e-159\n\
+AcrIF24	./GCA_019166355.1_ASM1916635v1_genomic.gbff.gz|JAHTER010000034|MBV5663151.1|?|26570|27256|hypothetical	95.614	228	228	9.81e-148\n\
 AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1|?|458720|459406|hypothetical	95.175	228	228	1.24e-145";
         }
 
@@ -119,7 +111,7 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
             psiBlastOpts.style.display = 'none';
         }
 
-        // Update the "input-type" value
+        // Update the "input-type" value for the gnat flask processing
         var inputTypeInput = document.getElementById('input-type');
         if (inputType === 'Query') {
             inputTypeInput.value = 'query';
@@ -128,32 +120,6 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
         }
 
     }
-
-    // Add event listener to input type radio buttons to switch textarea placeholder
-    var queryOption = document.getElementById('queryoption');
-    var psiblastOption = document.getElementById('psiblastoption');
-    var input = document.getElementById('input');
-
-    queryOption.addEventListener('click', function() {
-        input.placeholder = 'Enter FASTA query protein sequence(s) here...';
-    });
-
-    psiblastOption.addEventListener('click', function() {
-        input.placeholder = 'Enter PSI-BLAST output here...';
-    });
-
-    // Add event listener to see if a file is uploaded, if so, disable submit button
-    // var inputFile = document.getElementById('input-file');
-
-    // inputFile.addEventListener('change', function() {
-    //     if (inputFile.value) {
-    //         input.disabled = true;
-    //         input.style.backgroundColor = "#F0F0F0";
-    //     } else {
-    //         input.disabled = false;
-    //         input.style.backgroundColor = "#FFFFFF"
-    //     }
-    // });
 
     // TODO: separate upload button functions and submit disable functions
     // TODO make submit disable function and add listeners to change on textarea and upload
@@ -183,6 +149,123 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
     textArea.addEventListener('change', function() {
         toggleSubmit(textArea, fileInput, submitButton, submitWarning);
     })
+
+    // Functions for GenBank file upload
+    const dropArea = document.getElementById('file-drop-area')
+    const gbFileInput = document.getElementById('genbank-file-input')
+    const uploadedFileList = document.getElementById('uploaded-file-list')
+    let savedFiles = new DataTransfer();
+
+    // Prevent default drag behaviours (opening the file)
+    dropArea.ondragover = dropArea.ondragenter = dropArea.ondragleave = dropArea.ondrop = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // Add listeners to change the outline colour on drag enter and over
+    dropArea.addEventListener('ondragenter', () => dropArea.classList.add('highlight'));
+    dropArea.addEventListener('dragover', () => dropArea.classList.add('highlight'));
+
+    // Add listeners to change outline back when drag leaves (or drops)
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('highlight'));
+
+    // Drop listener also uploads a file to the <input> gbFileInput, and updates the uploadedFileList displayed under the dropArea
+    dropArea.addEventListener('drop', function(e) {
+        dropArea.classList.remove('highlight')
+
+        // Retrieve the dropped files
+        const files = e.dataTransfer.files;
+
+        // Check if there are files dropped
+        if (files.length > 0) {
+            // Validate the file type (GenBank)
+            const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+
+            if (validFiles.length < files.length || validFiles.length < 1) {
+                alert("Please upload only valid GenBank files (.gb or .gbff)");
+            }
+
+            if (validFiles.length > 0) {
+                // // Update the input element with the valid files
+                // const dataTransfer = new DataTransfer();
+
+                // // Get existing uploaded files
+                // for (let i = 0; i < gbFileInput.files.length; i++) {
+                //     dataTransfer.items.add(gbFileInput.files[i]);
+                // }
+
+                // Add new valid uploaded files
+                validFiles.forEach(file => savedFiles.items.add(file));
+
+                gbFileInput.files = savedFiles.files;
+
+                // Update the uploaded file list display
+                updateUploadedFileList(savedFiles.files);
+            } 
+        }
+    })
+
+    // Click event to trigger file input
+    dropArea.addEventListener('click', () => {
+        // Save the existing files to a dataTransfer object
+        const existingFiles = gbFileInput.files;
+
+        const dataTransfer = new DataTransfer();
+
+        for (let i = 0; i < existingFiles.length; i++) {
+            dataTransfer.items.add(gbFileInput.files[i]);
+        }
+
+        // Trigger the input element to get user to upload files
+        gbFileInput.click();
+
+        // // Append the new valid files to the old files
+        // const newFiles = gbFileInput.files;
+
+        // // Validate new files
+        // const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+
+        // for (let i = 0; i < newFiles.length; i++) {
+        //     dataTransfer.items.add(newFiles[i]);
+        // }
+
+        // gbFileInput.files = dataTransfer.files;
+    });
+
+    // Change event listener to update the display list of uploaded files 
+    gbFileInput.addEventListener('change', function() {
+        const newFiles = gbFileInput.files;
+
+        const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+
+        if (validFiles.length < 1 || validFiles.length < newFiles.length) {
+            alert("Please upload only valid GenBank files (.gb or .gbff)");
+        }
+
+        validFiles.forEach(file => {
+            savedFiles.items.add(file);
+        });
+
+        gbFileInput.files = savedFiles.files;
+
+        updateUploadedFileList(savedFiles.files);
+    });
+    
+    // Update the uploaded files display
+    function updateUploadedFileList(files) {
+        uploadedFileList.innerHTML = '';
+
+        Array.from(files).forEach(file => {
+            const listItem = document.createElement('li');
+            listItem.textContent = file.name;
+            uploadedFileList.appendChild(listItem);
+        })
+    }
+
+    // Click event to trigger file input
+    dropArea.addEventListener('click', () => {
+        gbFileInput.click();
+    });
 
 </script>
 

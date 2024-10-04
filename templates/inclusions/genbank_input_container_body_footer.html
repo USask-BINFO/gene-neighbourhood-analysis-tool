@@ -1,0 +1,21 @@
+<form id="genbankForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data">
+    <div class="container-body" style="padding-bottom:10px; padding-top:20px;">
+        <div id="file-drop-area">
+            <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
+            <input type="file" id="genbank-file-input" name="files[]" multiple>
+        </div>
+        <ul id="uploaded-file-list">
+
+        </ul>
+    </div>
+
+    <!-- Footer elements, including submit button -->
+    <div class="container-footer">
+        <div class="button-container">
+            <button id="plot" type="submit" class="submit-button enabled-button">
+                <strong>Plot</strong>
+            </button>
+            <p id="plot-warning" style="display:none; color: red;">Cannot plot more than 100 GenBank files.</p>
+        </div>
+    </div>
+</form>

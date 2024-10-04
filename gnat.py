@@ -231,6 +231,20 @@ def out():
     else:
         return f"ERROR: Invalid request method: '{request.method}'."
 
+@app.route('/plot', methods=["POST"])
+def plot():
+    # Function to create a clinker plot given the uploaded files
+    fileList = request.files.getlist('files[]')
+
+    fileNames = [file.filename for file in fileList]
+
+    return str(fileNames)
+
+    if fileList is not None and len(fileList) > 0:
+        return str(list(fileList))
+
+    return "Under construction."
+
 @app.route('/job')
 def job():
     if request.args.get('job-id') is not None or request.args.get('job_id') is not None:
