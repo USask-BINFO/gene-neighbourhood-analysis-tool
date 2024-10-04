@@ -231,7 +231,7 @@ header nav a:hover {
             border-color: #197650;
         }
 
-    /* File upload */
+    /* Query/PSI-BLAST File upload */
     .file-input-container {
         display: flex;
         align-items: center;
@@ -283,7 +283,25 @@ header nav a:hover {
                 color: #105938;
             }
 
-    /* Submit button */
+    /* GenBank File Upload Area */
+    #file-drop-area {
+        border: 2px dashed #D0D0CE;
+        border-radius: 10px;
+        width: 90%;
+        padding: 50px;
+        text-align: center;
+        margin: auto;
+    }
+
+    #file-drop-area.highlight {
+        border-color: green;
+    }
+
+    #genbank-file-input {
+        display: none;
+    }
+
+    /* Submit/Plot button */
     .input-button-area {
         display: flex;
         justify-content: space-between;
