@@ -186,13 +186,6 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
             }
 
             if (validFiles.length > 0) {
-                // // Update the input element with the valid files
-                // const dataTransfer = new DataTransfer();
-
-                // // Get existing uploaded files
-                // for (let i = 0; i < gbFileInput.files.length; i++) {
-                //     dataTransfer.items.add(gbFileInput.files[i]);
-                // }
 
                 // Add new valid uploaded files
                 validFiles.forEach(file => savedFiles.items.add(file));
@@ -218,18 +211,6 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
         // Trigger the input element to get user to upload files
         gbFileInput.click();
-
-        // // Append the new valid files to the old files
-        // const newFiles = gbFileInput.files;
-
-        // // Validate new files
-        // const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
-
-        // for (let i = 0; i < newFiles.length; i++) {
-        //     dataTransfer.items.add(newFiles[i]);
-        // }
-
-        // gbFileInput.files = dataTransfer.files;
     });
 
     // Change event listener to update the display list of uploaded files 
@@ -255,11 +236,31 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
     function updateUploadedFileList(files) {
         uploadedFileList.innerHTML = '';
 
-        Array.from(files).forEach(file => {
-            const listItem = document.createElement('li');
-            listItem.textContent = file.name;
-            uploadedFileList.appendChild(listItem);
+        Array.from(files).forEach((file, index) => {
+            const fileItem = document.createElement('div');
+            fileItem.textContent = file.name;
+            fileItem.classList.add('uploaded-file-item');
+
+            // Add a click event listener to allow the user to remove the file
+            fileItem.addEventListener('click', () => removeFile(index));
+
+            uploadedFileList.appendChild(fileItem);
         })
+    }
+
+    function removeFile(indexToRemove) {
+        const newDataTransfer = new DataTransfer();
+
+        Array.from(savedFiles.files).forEach((file, index) => {
+            if (index !== indexToRemove) {
+                newDataTransfer.items.add(file);
+            }
+        });
+
+        savedFiles = newDataTransfer;
+        gbFileInput.files = savedFiles.files;
+
+        updateUploadedFileList(savedFiles.files);
     }
 
     // Click event to trigger file input
