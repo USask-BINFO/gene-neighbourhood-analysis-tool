@@ -306,6 +306,16 @@ header nav a:hover {
         display: none;
     }
 
+    .uploaded-file-list {
+        width: 100%;
+        padding: 0 2.5%;
+    }
+
+        .uploaded-file-list p {
+            margin-right: 10px;
+            display: inline;
+        }
+
     .uploaded-file-list div:nth-child(even) {
         color: black;
     }
@@ -315,9 +325,15 @@ header nav a:hover {
     }
 
     .uploaded-file-item {
-        display: inline-flex;
+        display: inline;
         margin-right: 10px;
     }
+
+        .uploaded-file-item p {
+            margin: 0;
+            padding: 0;
+            word-break: keep-all;
+        }
 
         .uploaded-file-item:hover {
             cursor: pointer;

@@ -236,7 +236,7 @@ gbFileInput.addEventListener('change', function() {
 
 // Update the uploaded files display
 function updateUploadedFileList(files) {
-    uploadedFileList.innerHTML = '<p style="display: inline-flex; margin-right: 10px;">Uploaded files (' + files.length + '):</p>';
+    uploadedFileList.innerHTML = '<p id="uploaded-files-message">Uploaded&nbsp;files&nbsp;(' + files.length + '):</p>';
 
     if (files.length > 30) {
         document.getElementById('gb-upload-warning').style.display = 'block';
@@ -256,7 +256,11 @@ function updateUploadedFileList(files) {
 
     Array.from(files).forEach((file, index) => {
         const fileItem = document.createElement('div');
-        fileItem.textContent = file.name;
+
+        // Add a <p> element to display the file name
+        fileItem.appendChild(document.createElement('p'));
+        fileItem.children[0].textContent = file.name;
+
         fileItem.classList.add('uploaded-file-item');
 
         // Add a click event listener to allow the user to remove the file
