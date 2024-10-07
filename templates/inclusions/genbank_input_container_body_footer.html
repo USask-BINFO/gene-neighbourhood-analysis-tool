@@ -4,18 +4,19 @@
             <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
             <input type="file" id="genbank-file-input" name="files[]" multiple>
         </div>
+        <p id="gb-upload-warning" style="color: red; display: none;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, the ability to open and interact with the visualization will be impeded.</p>
         <ul id="uploaded-file-list" class="uploaded-file-list">
-            <p style="display: inline-flex; margin-right: 10px;">Uploaded files:</p>
+            <p id="uploaded-files-message" style="display: inline-flex; margin-right: 10px;">Uploaded files (0):</p>
         </ul>
     </div>
 
     <!-- Footer elements, including submit button -->
     <div class="container-footer">
         <div class="button-container">
-            <button id="plot" type="submit" class="submit-button enabled-button">
+            <button id="plot" type="submit" class="submit-button disabled-button">
                 <strong>Plot</strong>
             </button>
-            <p id="plot-warning" style="display:none; color: red;">Cannot plot more than 100 GenBank files.</p>
+            <p id="gb-plot-prohibit" style="color: red; display:none;">Cannot plot more than 100 GenBank files.</p>
         </div>
     </div>
 </form>
