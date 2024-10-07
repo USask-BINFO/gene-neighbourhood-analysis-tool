@@ -150,128 +150,130 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
         toggleSubmit(textArea, fileInput, submitButton, submitWarning);
     })
 
-    // Functions for GenBank file upload
-    const dropArea = document.getElementById('file-drop-area')
-    const gbFileInput = document.getElementById('genbank-file-input')
-    const uploadedFileList = document.getElementById('uploaded-file-list')
-    let savedFiles = new DataTransfer();
+// ---------------------------------------------------------------------------------------
+// GenBank file upload functions
+// ---------------------------------------------------------------------------------------
+const dropArea = document.getElementById('file-drop-area')
+const gbFileInput = document.getElementById('genbank-file-input')
+const uploadedFileList = document.getElementById('uploaded-file-list')
+let savedFiles = new DataTransfer();
 
-    // Prevent default drag behaviours (opening the file)
-    dropArea.ondragover = dropArea.ondragenter = dropArea.ondragleave = dropArea.ondrop = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
+// Prevent default drag behaviours (opening the file)
+dropArea.ondragover = dropArea.ondragenter = dropArea.ondragleave = dropArea.ondrop = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
 
-    // Add listeners to change the outline colour on drag enter and over
-    dropArea.addEventListener('ondragenter', () => dropArea.classList.add('highlight'));
-    dropArea.addEventListener('dragover', () => dropArea.classList.add('highlight'));
+// Add listeners to change the outline colour on drag enter and over
+dropArea.addEventListener('ondragenter', () => dropArea.classList.add('highlight'));
+dropArea.addEventListener('dragover', () => dropArea.classList.add('highlight'));
 
-    // Add listeners to change outline back when drag leaves (or drops)
-    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('highlight'));
+// Add listeners to change outline back when drag leaves (or drops)
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('highlight'));
 
-    // Drop listener also uploads a file to the <input> gbFileInput, and updates the uploadedFileList displayed under the dropArea
-    dropArea.addEventListener('drop', function(e) {
-        dropArea.classList.remove('highlight')
+// Drop listener also uploads a file to the <input> gbFileInput, and updates the uploadedFileList displayed under the dropArea
+dropArea.addEventListener('drop', function(e) {
+    dropArea.classList.remove('highlight')
 
-        // Retrieve the dropped files
-        const files = e.dataTransfer.files;
+    // Retrieve the dropped files
+    const files = e.dataTransfer.files;
 
-        // Check if there are files dropped
-        if (files.length > 0) {
-            // Validate the file type (GenBank)
-            const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+    // Check if there are files dropped
+    if (files.length > 0) {
+        // Validate the file type (GenBank)
+        const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
 
-            if (validFiles.length < files.length || validFiles.length < 1) {
-                alert("Please upload only valid GenBank files (.gb or .gbff)");
-            }
-
-            if (validFiles.length > 0) {
-
-                // Add new valid uploaded files
-                validFiles.forEach(file => savedFiles.items.add(file));
-
-                gbFileInput.files = savedFiles.files;
-
-                // Update the uploaded file list display
-                updateUploadedFileList(savedFiles.files);
-            } 
-        }
-    })
-
-    // Click event to trigger file input
-    dropArea.addEventListener('click', () => {
-        // Save the existing files to a dataTransfer object
-        const existingFiles = gbFileInput.files;
-
-        const dataTransfer = new DataTransfer();
-
-        for (let i = 0; i < existingFiles.length; i++) {
-            dataTransfer.items.add(gbFileInput.files[i]);
-        }
-
-        // Trigger the input element to get user to upload files
-        gbFileInput.click();
-    });
-
-    // Change event listener to update the display list of uploaded files 
-    gbFileInput.addEventListener('change', function() {
-        const newFiles = gbFileInput.files;
-
-        const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
-
-        if (validFiles.length < 1 || validFiles.length < newFiles.length) {
+        if (validFiles.length < files.length || validFiles.length < 1) {
             alert("Please upload only valid GenBank files (.gb or .gbff)");
         }
 
-        validFiles.forEach(file => {
-            savedFiles.items.add(file);
-        });
+        if (validFiles.length > 0) {
 
-        gbFileInput.files = savedFiles.files;
+            // Add new valid uploaded files
+            validFiles.forEach(file => savedFiles.items.add(file));
 
-        updateUploadedFileList(savedFiles.files);
-    });
-    
-    // Update the uploaded files display
-    function updateUploadedFileList(files) {
-        uploadedFileList.innerHTML = '<p style="display: inline-flex; margin-right: 10px;">Uploaded files:</p>';
+            gbFileInput.files = savedFiles.files;
 
-        Array.from(files).forEach((file, index) => {
-            const fileItem = document.createElement('div');
-            fileItem.textContent = file.name;
-            fileItem.classList.add('uploaded-file-item');
+            // Update the uploaded file list display
+            updateUploadedFileList(savedFiles.files);
+        } 
+    }
+})
 
-            // Add a click event listener to allow the user to remove the file
-            fileItem.addEventListener('click', () => removeFile(index));
+// Click event to trigger file input
+dropArea.addEventListener('click', () => {
+    // Save the existing files to a dataTransfer object
+    const existingFiles = gbFileInput.files;
 
-            uploadedFileList.appendChild(fileItem);
-        })
+    const dataTransfer = new DataTransfer();
+
+    for (let i = 0; i < existingFiles.length; i++) {
+        dataTransfer.items.add(gbFileInput.files[i]);
     }
 
-    function removeFile(indexToRemove) {
-        const newDataTransfer = new DataTransfer();
+    // Trigger the input element to get user to upload files
+    gbFileInput.click();
+});
 
-        Array.from(savedFiles.files).forEach((file, index) => {
-            if (index !== indexToRemove) {
-                newDataTransfer.items.add(file);
-            }
-        });
+// Change event listener to update the display list of uploaded files 
+gbFileInput.addEventListener('change', function() {
+    const newFiles = gbFileInput.files;
 
-        savedFiles = newDataTransfer;
-        gbFileInput.files = savedFiles.files;
+    const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
 
-        updateUploadedFileList(savedFiles.files);
+    if (validFiles.length < 1 || validFiles.length < newFiles.length) {
+        alert("Please upload only valid GenBank files (.gb or .gbff)");
     }
 
-    // Click event to trigger file input
-    dropArea.addEventListener('click', () => {
-        gbFileInput.click();
+    validFiles.forEach(file => {
+        savedFiles.items.add(file);
     });
 
-    // Ensure there are no files kept when the page is reloaded
-    window.onload = function() {
-        gbFileInput.value = '';
-    }
+    gbFileInput.files = savedFiles.files;
+
+    updateUploadedFileList(savedFiles.files);
+});
+
+// Update the uploaded files display
+function updateUploadedFileList(files) {
+    uploadedFileList.innerHTML = '<p style="display: inline-flex; margin-right: 10px;">Uploaded files (' + files.length + '):</p>';
+
+    Array.from(files).forEach((file, index) => {
+        const fileItem = document.createElement('div');
+        fileItem.textContent = file.name;
+        fileItem.classList.add('uploaded-file-item');
+
+        // Add a click event listener to allow the user to remove the file
+        fileItem.addEventListener('click', () => removeFile(index));
+
+        uploadedFileList.appendChild(fileItem);
+    })
+}
+
+function removeFile(indexToRemove) {
+    const newDataTransfer = new DataTransfer();
+
+    Array.from(savedFiles.files).forEach((file, index) => {
+        if (index !== indexToRemove) {
+            newDataTransfer.items.add(file);
+        }
+    });
+
+    savedFiles = newDataTransfer;
+    gbFileInput.files = savedFiles.files;
+
+    updateUploadedFileList(savedFiles.files);
+}
+
+// Click event to trigger file input
+dropArea.addEventListener('click', () => {
+    gbFileInput.click();
+});
+
+// Ensure there are no files kept when the page is reloaded
+window.onload = function() {
+    gbFileInput.value = '';
+}
 
 </script>
 
