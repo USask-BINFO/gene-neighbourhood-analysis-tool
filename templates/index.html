@@ -181,10 +181,10 @@ dropArea.addEventListener('drop', function(e) {
     // Check if there are files dropped
     if (files.length > 0) {
         // Validate the file type (GenBank)
-        const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+        const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
 
         if (validFiles.length < files.length || validFiles.length < 1) {
-            alert("Please upload only valid GenBank files (.gb or .gbff)");
+            alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
         }
 
         if (validFiles.length > 0) {
@@ -219,10 +219,10 @@ dropArea.addEventListener('click', () => {
 gbFileInput.addEventListener('change', function() {
     const newFiles = gbFileInput.files;
 
-    const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff'));
+    const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
 
     if (validFiles.length < 1 || validFiles.length < newFiles.length) {
-        alert("Please upload only valid GenBank files (.gb or .gbff)");
+        alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
     }
 
     validFiles.forEach(file => {
@@ -237,6 +237,22 @@ gbFileInput.addEventListener('change', function() {
 // Update the uploaded files display
 function updateUploadedFileList(files) {
     uploadedFileList.innerHTML = '<p style="display: inline-flex; margin-right: 10px;">Uploaded files (' + files.length + '):</p>';
+
+    if (files.length > 30) {
+        document.getElementById('gb-upload-warning').style.display = 'block';
+    } else {
+        document.getElementById('gb-upload-warning').style.display = 'none';
+    }
+
+    if (files.length >= 100) {
+        document.getElementById('gb-plot-prohibit').style.display = 'block';
+        document.getElementById('plot').classList.remove('enabled-button');
+        document.getElementById('plot').classList.add('disabled-button');
+    } else {
+        document.getElementById('gb-plot-prohibit').style.display = 'none';
+        document.getElementById('plot').classList.remove('disabled-button');
+        document.getElementById('plot').classList.add('enabled-button');
+    }
 
     Array.from(files).forEach((file, index) => {
         const fileItem = document.createElement('div');
