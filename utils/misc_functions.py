@@ -1,6 +1,7 @@
 import os
 import string
 import random
+import re
 
 def make_tree(path):
     tree = dict(name=os.path.basename(path), children=[], is_directory=True)
@@ -65,3 +66,13 @@ def get_loading_info(job_dir):
     else:
         return None, None
 
+def count_cds_features(genbank_file_string):
+    """
+    Count the number of CDS features in a GenBank file.
+
+    :param genbank_file: A string of the GenBank file's contents
+
+    :return: The number of CDS features
+    """
+    matches = re.findall(r'\sCDS\s', genbank_file_string)
+    return len(matches)
