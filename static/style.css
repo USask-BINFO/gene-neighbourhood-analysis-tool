@@ -340,6 +340,61 @@ header nav a:hover {
             color: red !important;
         }
 
+    /* Label File for GenBank File Input Screen Upload */
+        /* Query/PSI-BLAST File upload */
+        .label-file-input-container {
+            display: inline-block;
+            align-items: center;
+        }
+    
+            .gb-label-file {
+                width: 0;
+                height: 0;
+                opacity: 0;
+                overflow: hidden;
+                position: absolute;
+                z-index: -1;
+            }
+    
+                #gb-upload-svg {
+                    width: 18.5px;
+                    height: 18.5px;
+                    margin-right: 5px;
+                }
+    
+                .gb-label-file + label {
+                    font-size: 1em;
+                    /* font-weight: 700; */
+                    color: white;
+                    background-color: #197650;
+                    display: inline-block;
+                    padding: 10px;
+                    border-radius: 10px;
+                    /* margin-left: 30px;
+                    margin-bottom: 10px; */
+                }
+    
+                    .gb-label-file:focus + label{
+                        outline: 1px dotted #000;
+                        outline: -webkit-focus-ring-color auto 5px;
+                    }
+    
+                    .gb-label-file + label:hover {
+                        background-color: #105938;
+                        cursor: pointer;
+                    }
+    
+            #gb-file-trash {
+                margin-left: 10px;
+                width: 24px;
+                height: 24px;
+            }
+    
+                #gb-file-trash:hover {
+                    cursor: pointer;
+                    color: #105938;
+                }
+
     /* Submit/Plot button */
     .input-button-area {
         display: flex;
@@ -365,15 +420,25 @@ header nav a:hover {
         cursor: pointer;
     }*/
 
+    .button-container {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
     .submit-button {
-        font-size: 1em;
+        font-size: 16.5px; /* Changed font size here because for some reason font size inside and outside of
+                              a button is 0.5 different, so 1em strong outside = 16.5px inside */
         color: #FFFFFF;
         border: none;
         border-radius: 10px;
         padding: 10px;
-        float: right;
         margin-right: 20px;
-        margin-bottom: 10px;
+        line-height: 1.5;
+        /* margin-bottom: 10px; */
     }
 
         .enabled-button {

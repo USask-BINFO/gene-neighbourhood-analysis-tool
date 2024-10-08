@@ -150,150 +150,167 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
         toggleSubmit(textArea, fileInput, submitButton, submitWarning);
     })
 
-// ---------------------------------------------------------------------------------------
-// GenBank file upload functions
-// ---------------------------------------------------------------------------------------
-const dropArea = document.getElementById('file-drop-area')
-const gbFileInput = document.getElementById('genbank-file-input')
-const uploadedFileList = document.getElementById('uploaded-file-list')
-let savedFiles = new DataTransfer();
+    // ---------------------------------------------------------------------------------------
+    // GenBank file upload functions
+    // ---------------------------------------------------------------------------------------
+    const dropArea = document.getElementById('file-drop-area')
+    const gbFileInput = document.getElementById('genbank-file-input')
+    const uploadedFileList = document.getElementById('uploaded-file-list')
+    let savedFiles = new DataTransfer();
 
-// Prevent default drag behaviours (opening the file)
-dropArea.ondragover = dropArea.ondragenter = dropArea.ondragleave = dropArea.ondrop = function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-}
+    // Prevent default drag behaviours (opening the file)
+    dropArea.ondragover = dropArea.ondragenter = dropArea.ondragleave = dropArea.ondrop = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
 
-// Add listeners to change the outline colour on drag enter and over
-dropArea.addEventListener('ondragenter', () => dropArea.classList.add('highlight'));
-dropArea.addEventListener('dragover', () => dropArea.classList.add('highlight'));
+    // Add listeners to change the outline colour on drag enter and over
+    dropArea.addEventListener('ondragenter', () => dropArea.classList.add('highlight'));
+    dropArea.addEventListener('dragover', () => dropArea.classList.add('highlight'));
 
-// Add listeners to change outline back when drag leaves (or drops)
-dropArea.addEventListener('dragleave', () => dropArea.classList.remove('highlight'));
+    // Add listeners to change outline back when drag leaves (or drops)
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('highlight'));
 
-// Drop listener also uploads a file to the <input> gbFileInput, and updates the uploadedFileList displayed under the dropArea
-dropArea.addEventListener('drop', function(e) {
-    dropArea.classList.remove('highlight')
+    // Drop listener also uploads a file to the <input> gbFileInput, and updates the uploadedFileList displayed under the dropArea
+    dropArea.addEventListener('drop', function(e) {
+        dropArea.classList.remove('highlight')
 
-    // Retrieve the dropped files
-    const files = e.dataTransfer.files;
+        // Retrieve the dropped files
+        const files = e.dataTransfer.files;
 
-    // Check if there are files dropped
-    if (files.length > 0) {
-        // Validate the file type (GenBank)
-        const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
+        // Check if there are files dropped
+        if (files.length > 0) {
+            // Validate the file type (GenBank)
+            const validFiles = Array.from(files).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
 
-        if (validFiles.length < files.length || validFiles.length < 1) {
+            if (validFiles.length < files.length || validFiles.length < 1) {
+                alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
+            }
+
+            if (validFiles.length > 0) {
+
+                // Add new valid uploaded files
+                validFiles.forEach(file => savedFiles.items.add(file));
+
+                gbFileInput.files = savedFiles.files;
+
+                // Update the uploaded file list display
+                updateUploadedFileList(savedFiles.files);
+            } 
+        }
+    })
+
+    // Click event to trigger file input
+    dropArea.addEventListener('click', () => {
+        // Save the existing files to a dataTransfer object
+        const existingFiles = gbFileInput.files;
+
+        const dataTransfer = new DataTransfer();
+
+        for (let i = 0; i < existingFiles.length; i++) {
+            dataTransfer.items.add(gbFileInput.files[i]);
+        }
+
+        // Trigger the input element to get user to upload files
+        gbFileInput.click();
+    });
+
+    // Change event listener to update the display list of uploaded files 
+    gbFileInput.addEventListener('change', function() {
+        const newFiles = gbFileInput.files;
+
+        const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
+
+        if (validFiles.length < 1 || validFiles.length < newFiles.length) {
             alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
         }
 
-        if (validFiles.length > 0) {
+        validFiles.forEach(file => {
+            savedFiles.items.add(file);
+        });
 
-            // Add new valid uploaded files
-            validFiles.forEach(file => savedFiles.items.add(file));
+        gbFileInput.files = savedFiles.files;
 
-            gbFileInput.files = savedFiles.files;
-
-            // Update the uploaded file list display
-            updateUploadedFileList(savedFiles.files);
-        } 
-    }
-})
-
-// Click event to trigger file input
-dropArea.addEventListener('click', () => {
-    // Save the existing files to a dataTransfer object
-    const existingFiles = gbFileInput.files;
-
-    const dataTransfer = new DataTransfer();
-
-    for (let i = 0; i < existingFiles.length; i++) {
-        dataTransfer.items.add(gbFileInput.files[i]);
-    }
-
-    // Trigger the input element to get user to upload files
-    gbFileInput.click();
-});
-
-// Change event listener to update the display list of uploaded files 
-gbFileInput.addEventListener('change', function() {
-    const newFiles = gbFileInput.files;
-
-    const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
-
-    if (validFiles.length < 1 || validFiles.length < newFiles.length) {
-        alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
-    }
-
-    validFiles.forEach(file => {
-        savedFiles.items.add(file);
+        updateUploadedFileList(savedFiles.files);
     });
 
-    gbFileInput.files = savedFiles.files;
+    // Update the uploaded files display
+    function updateUploadedFileList(files) {
+        uploadedFileList.innerHTML = '<p id="uploaded-files-message">Uploaded&nbsp;files&nbsp;(' + files.length + '):</p>';
 
-    updateUploadedFileList(savedFiles.files);
-});
-
-// Update the uploaded files display
-function updateUploadedFileList(files) {
-    uploadedFileList.innerHTML = '<p id="uploaded-files-message">Uploaded&nbsp;files&nbsp;(' + files.length + '):</p>';
-
-    if (files.length > 30) {
-        document.getElementById('gb-upload-warning').style.display = 'block';
-    } else {
-        document.getElementById('gb-upload-warning').style.display = 'none';
-    }
-
-    if (files.length >= 100) {
-        document.getElementById('gb-plot-prohibit').style.display = 'block';
-        document.getElementById('plot').classList.remove('enabled-button');
-        document.getElementById('plot').classList.add('disabled-button');
-    } else {
-        document.getElementById('gb-plot-prohibit').style.display = 'none';
-        document.getElementById('plot').classList.remove('disabled-button');
-        document.getElementById('plot').classList.add('enabled-button');
-    }
-
-    Array.from(files).forEach((file, index) => {
-        const fileItem = document.createElement('div');
-
-        // Add a <p> element to display the file name
-        fileItem.appendChild(document.createElement('p'));
-        fileItem.children[0].textContent = file.name;
-
-        fileItem.classList.add('uploaded-file-item');
-
-        // Add a click event listener to allow the user to remove the file
-        fileItem.addEventListener('click', () => removeFile(index));
-
-        uploadedFileList.appendChild(fileItem);
-    })
-}
-
-function removeFile(indexToRemove) {
-    const newDataTransfer = new DataTransfer();
-
-    Array.from(savedFiles.files).forEach((file, index) => {
-        if (index !== indexToRemove) {
-            newDataTransfer.items.add(file);
+        if (files.length > 30) {
+            document.getElementById('gb-upload-warning').style.display = 'block';
+        } else {
+            document.getElementById('gb-upload-warning').style.display = 'none';
         }
+
+        if (files.length >= 100 || files.length < 1) {
+            if (files.length >= 100) {
+                document.getElementById('gb-plot-prohibit').style.display = 'block';
+            }
+            document.getElementById('plot').classList.remove('enabled-button');
+            document.getElementById('plot').classList.add('disabled-button');
+        } else {
+            document.getElementById('gb-plot-prohibit').style.display = 'none';
+            document.getElementById('plot').classList.remove('disabled-button');
+            document.getElementById('plot').classList.add('enabled-button');
+        }
+
+        Array.from(files).forEach((file, index) => {
+            const fileItem = document.createElement('div');
+
+            // Add a <p> element to display the file name
+            fileItem.appendChild(document.createElement('p'));
+            fileItem.children[0].textContent = file.name;
+
+            fileItem.classList.add('uploaded-file-item');
+
+            // Add a click event listener to allow the user to remove the file
+            fileItem.addEventListener('click', () => removeFile(index));
+
+            uploadedFileList.appendChild(fileItem);
+        })
+    }
+
+    function removeFile(indexToRemove) {
+        const newDataTransfer = new DataTransfer();
+
+        Array.from(savedFiles.files).forEach((file, index) => {
+            if (index !== indexToRemove) {
+                newDataTransfer.items.add(file);
+            }
+        });
+
+        savedFiles = newDataTransfer;
+        gbFileInput.files = savedFiles.files;
+
+        updateUploadedFileList(savedFiles.files);
+    }
+
+    // Click event to trigger file input
+    dropArea.addEventListener('click', () => {
+        gbFileInput.click();
     });
 
-    savedFiles = newDataTransfer;
-    gbFileInput.files = savedFiles.files;
+    // Ensure there are no files kept when the page is reloaded
+    window.onload = function() {
+        gbFileInput.value = '';
+    }
 
-    updateUploadedFileList(savedFiles.files);
-}
+    // Add listeners to the GenBank input label file upload button
+    const gbFileTrash = document.getElementById('gb-file-trash');
+    const gbLabelFileInput = document.getElementById('gb-label-file');
 
-// Click event to trigger file input
-dropArea.addEventListener('click', () => {
-    gbFileInput.click();
-});
+    var labelVal = gbLabelFileInput.innerHTML;
 
-// Ensure there are no files kept when the page is reloaded
-window.onload = function() {
-    gbFileInput.value = '';
-}
+    // Also modifies label to show selected file
+    gbLabelFileInput.addEventListener('change', function(e) {
+        uploadFile(e, gbLabelFileInput, gbFileTrash);
+    });
+
+    gbFileTrash.addEventListener('click', function() {
+        trashClick(gbLabelFileInput, gbFileTrash);
+    });
 
 </script>
 

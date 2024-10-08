@@ -359,7 +359,7 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 
 // Function to modify upload button text and display trash icon when file is uploaded
 function uploadFile(e, inputFileButton, trashIcon) {
-    trashIcon.style.display = 'block';
+    trashIcon.style.display = 'inline';
 
     // Get the file name
     var fileName = '';
