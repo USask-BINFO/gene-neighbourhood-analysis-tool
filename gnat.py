@@ -14,6 +14,7 @@ import shutil
 import json
 from time import sleep
 import secrets
+import glob
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
@@ -87,6 +88,20 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
 
+@celery.task
+def run_clinker(gb_dir, plot_out_name, label_file_name):
+    files = glob.glob(os.path.join(gb_dir, '*.gb'))
+
+    try:
+        subprocess.run([
+            os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'run_clinker_main.sh')] +
+            files + [
+            '-p', plot_out_name,
+            '-lf', label_file_name
+        ])
+    except subprocess.CalledProcessError as e:
+        return render_template('index.html', title="GNAT Home", error=f'Error running clinker: {e}')
+    
 
 # -------------------------------------------------------------------------------
 # Directories that display pages that users can access
@@ -236,14 +251,106 @@ def plot():
     # Function to create a clinker plot given the uploaded files
     fileList = request.files.getlist('files[]')
 
-    fileNames = [file.filename for file in fileList]
+    errors = None
 
-    return str(fileNames)
+    if not fileList:
+        return render_template('index.html', title="GNAT Home", error='No input provided.')
 
     if fileList is not None and len(fileList) > 0:
-        return str(list(fileList))
+        if len(fileList) == 1:
+            # Sometimes the filelist will have an item when nothing is uploaded, make sure the item is actually a file and not nothing
+            for file in fileList:
+                if file.filename == "":
+                    return render_template('index.html', title="GNAT Home", error='No input provided.')
+                
+        elif len(fileList) >= 100:
+            return render_template('index.html', title="GNAT Home", error='Too many files uploaded. Please upload fewer than 100 files.')
+        
+        # Verify that each genbank file has at most 50 CDS features
+        for file in fileList:
+            filename = file.filename
+            if filename.endswith('.gbk') or filename.endswith('.gb') or filename.endswith('.gbff'):
+                # Check the number of CDS features
+                file_contents = file.read().decode('utf-8')      
 
-    return "Under construction."
+                # Reset the file pointer
+                file.seek(0)
+
+                cds_count = count_cds_features(file_contents)
+
+                if cds_count > 51:
+                    return render_template('index.html', title="GNAT Home", error=f'File "{filename}" has too many CDS features ({cds_count}). Please only upload files with 51 or fewer CDS features (GNs with no more than 25 flanking genes on either side).')
+
+            else:
+                return render_template('index.html', title="GNAT Home", error=f'Invalid file type: {filename}. Please only upload GenBank files')
+
+        # If we made it here, the correct number of files were uploaded with the right extensions, and they all have <=51 CDS features
+
+        # Generate a job ID (consisting of MMDD + three random alphanumeric characters) that hasn't already been taken
+        jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+
+        while os.path.exists(os.path.join(output_directory, jobID)):
+            jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+        
+        # Create a directory for the job
+        out_job_dir = os.path.join(output_directory, jobID)
+        os.mkdir(out_job_dir)
+
+        # Save the files to the job directory
+        for file in fileList:
+            file.save(os.path.join(out_job_dir, file.filename))
+
+        # Get the label file, if one was provided
+        label_file = request.files.get("gb-label-file")
+
+        # If a label file was provided, verify its format
+        if label_file:
+            if not label_file.filename.endswith('.label'):
+                return render_template('index.html', title="GNAT Home", error='Invalid label file type. Please upload a .label file.')
+            
+            parsed_label = parse_file(label_file, 'label')
+                
+            label_valid = parsed_label.get("valid", None)
+
+            if label_valid is not None:
+                label_filename = generate_file(parsed_label['valid'], 'label', out_job_dir)
+            else:
+                # Generate blank file
+                label_filename = os.path.basename(out_job_dir) + '.label'
+                
+                with open(os.path.join(out_job_dir, label_filename), "w") as f:
+                    f.write("")
+            
+            label_invalid = parsed_label.get("invalid", None)
+
+            if label_invalid is not None:
+                if not errors:
+                    errors = []
+                for error in parsed_label['invalid']:
+                    errors.append({"message": error['error'], "line": error['line']})
+        
+        else:
+            # Generate blank file
+            label_filename = os.path.basename(out_job_dir) + '.label'
+            with open(os.path.join(out_job_dir, label_filename), "w") as f:
+                f.write("")
+
+        # Run plotting with celery
+        run_clinker.delay(
+            out_job_dir,
+            os.path.join(out_job_dir, f"{jobID}.html"),
+            os.path.join(out_job_dir, label_filename)
+        )
+
+        # Make a .loading file in the output directory
+        with open(os.path.join(out_job_dir, '.loading_clinker.txt'), 'w') as f:
+            f.write('Job retrieved. Running Clinker...')
+
+        # Return a loading page with the job ID
+        return redirect(url_for('loading', jobID=jobID))
+
+    else:
+        return render_template('index.html', title="GNAT Home", error='No input provided.')
 
 @app.route('/job')
 def job():
