@@ -338,7 +338,7 @@ def plot():
         # Run plotting with celery
         run_clinker.delay(
             out_job_dir,
-            os.path.join(out_job_dir, f"{jobID}.html"),
+            os.path.join(out_job_dir, f"{jobID}_manual.html"),
             os.path.join(out_job_dir, label_filename)
         )
 

@@ -66,9 +66,9 @@ def get_loading_info(job_dir):
     else:
         clinker_loading_info_path = os.path.join(job_dir, '.loading_clinker.txt')
         if os.path.exists(clinker_loading_info_path):
-            # Check if the output file was created (jobID.html)
+            # Check if the output file was created (jobID_manual.html)
             jobID = os.path.basename(job_dir).split('/')[-1]
-            output_file_path = os.path.join(job_dir, f"{jobID}.html")
+            output_file_path = os.path.join(job_dir, f"{jobID}_manual.html")
             if not os.path.exists(output_file_path):
                 with open(clinker_loading_info_path, 'r') as f:
                     lines = [line.strip() for line in f.readlines()]
