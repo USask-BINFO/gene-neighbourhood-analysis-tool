@@ -80,6 +80,22 @@ def get_loading_info(job_dir):
         else:
             return None, None
 
+def get_job_parameters(job_dir):
+    """
+    Extract lines from job_dir/job_parameters.txt if it exists.
+
+    :param job_dir: The job directory
+
+    :return: A list of lines from the file if it exists, otherwise None
+    """
+    job_parameters_path = os.path.join(job_dir, 'job_parameters.txt')
+
+    if os.path.exists(job_parameters_path):
+        with open(job_parameters_path, 'r') as f:
+            return [line.strip() for line in f.readlines()]
+    else:
+        return None
+
 def count_cds_features(genbank_file_string):
     """
     Count the number of CDS features in a GenBank file.

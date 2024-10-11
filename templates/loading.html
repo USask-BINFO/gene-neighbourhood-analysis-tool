@@ -40,6 +40,12 @@
                     Please note that the PSI-BLAST step may take quite some time.
                 </p>
                 <p style="color: red;">Notice: Your job output will be removed after 7 days. Be sure to download your results!</p>
+                {% if job_parameters %}
+                    <h2>Job Parameters:</h2>
+                    {% for line in job_parameters %}
+                        <p>{{ line }}</p>
+                    {% endfor %}
+                {% endif %}
             </div>
             <div class="container-footer">
             </div>

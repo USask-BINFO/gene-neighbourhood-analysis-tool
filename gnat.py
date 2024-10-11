@@ -218,6 +218,24 @@ def out():
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
 
+        # Make the loading info file
+        with open(os.path.join(out_job_dir, '.loading_info.txt'), 'w') as f:
+            f.write('Job received!')
+
+        # Make the job parameters file
+        with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
+            if input_type == 'query':
+                # Get query names from input file
+                with open(os.path.join(out_job_dir, filename), 'r') as f2:
+                    query_names = [line.strip() for line in f2.readlines() if line[0] == ">"]
+                    query_names = [line.split()[0][1:] for line in query_names]
+            elif input_type == 'psiblast':
+                # Get unique query names from psiblast file
+                with open(os.path.join(out_job_dir, filename), 'r') as f2:
+                    query_names = [line.strip().split()[0] for line in f2.readlines()]
+                    query_names = list(set(query_names))
+            f.write(f"Query name(s): {', '.join(query_names)}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}")
+
         # Run pipeline with celery
         run_pipe.delay(
             filename, 
@@ -386,10 +404,15 @@ def loading(jobID, errors=None):
 
     job_dir = os.path.join(output_directory, jobID)
     lines, done = get_loading_info(job_dir)
+    param_lines = get_job_parameters(job_dir)
+
     if done:
         return redirect(url_for('results', jobID=jobID))
     elif lines:
-        return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors)
+        if param_lines:
+            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, job_parameters=param_lines, errors=errors)
+        else:
+            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors)
     else:
         errors.append({"message": "Job ID not found or loading information unavailable. If you recently submitted the job, try refreshing the page shortly.", "line": ""})
         return render_template('loading.html', jobID=jobID, loading_info=lines, title="Error", errors=errors)
