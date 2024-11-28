@@ -323,8 +323,8 @@ def plot():
 
         # If a label file was provided, verify its format
         if label_file:
-            if not label_file.filename.endswith('.label'):
-                return render_template('index.html', title="GNAT Home", error='Invalid label file type. Please upload a .label file.')
+            if not label_file.filename.endswith('.label') and not label_file.filename.endswith('.csv') and not label_file.filename.endswith('.tsv'):
+                return render_template('index.html', title="GNAT Home", error='Invalid label file type. Please upload a .label/.csv/.tsv file.')
             
             parsed_label = parse_file(label_file, 'label')
                 

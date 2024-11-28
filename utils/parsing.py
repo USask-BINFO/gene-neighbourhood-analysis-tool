@@ -115,21 +115,47 @@ def verify_label(lines):
     :return:  A dict with 'valid': [list of valid lines] and 'invalid': [list of dict {'line': str, 'error': str}]
     """
     result = {'valid': [], 'invalid': []}
-    for line in lines:
-        line = line.rstrip().split()
-        # Valid format = 'match_name' + '\t' + 'query_name (i.e., label name)' + '\t' + 'e_value'
-        if len(line) != 3:
-            result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 3."})
-        else:
-            # Not really any way to check if match_name and query_name are valid since they can be pretty much any string
-            # But can check if line[2] (evalue) is a number
-            try:
-                Decimal(line[2])
-            except decimal.InvalidOperation:
-                result['invalid'].append({'line': '\t'.join(line), 'error': f"Last line item ({line[3]}) should be the e-value and able to be interpreted with Decimal."})
-                break
 
-            result['valid'].append('\t'.join(line))
+    header = None
+    if lines[0][0] == '#':
+        header = lines.pop(0)
+        result['valid'].append(header)
+    
+    for line in lines:
+        if header is not None:
+            # Label file is in the new format
+            line = line.rstrip().split(',')
+
+            # Valid format = 'accession','label','e_value','class_1_label','class_1_hex_colour',...,'class_n_label','class_n_hex_colour'
+            if len(line) < 3:
+                result['invalid'].append({'line': ','.join(line), 'error':f"Line has too few items: {len(line)}. Expected >= 3."})
+
+            else:
+                try:
+                    Decimal(line[2])
+                except decimal.InvalidOperation:
+                    result['invalid'].append({'line': '\t'.join(line), 'error': f"Third line item ({line[2]}) should be the e-value and able to be interpreted with Decimal."})
+                    break
+
+                result['valid'].append(','.join(line))
+
+        
+        else:
+            # Label file is in the old format
+            line = line.rstrip.split()
+            # Valid format = 'accession' + '\t' + 'label' + '\t' + 'e_value'
+            if len(line) != 3:
+                result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 3."})
+            else:
+                # Not really any way to check if match_name and query_name are valid since they can be pretty much any string
+                # But can check if line[2] (evalue) is a number
+                try:
+                    Decimal(line[2])
+                except decimal.InvalidOperation:
+                    result['invalid'].append({'line': '\t'.join(line), 'error': f"Last line item ({line[2]}) should be the e-value and able to be interpreted with Decimal."})
+                    break
+
+                result['valid'].append('\t'.join(line))
     
     return result
 
@@ -162,8 +188,8 @@ def parse_file(file, format, text=False):
             return verify_psi_output(lines)
 
         elif format == 'label':
-            if not allowed_file_extension(file.filename, ['label']):
-                return {'invalid': [{'error': 'Invalid file extension. Please upload a .label file.', 'line': ''}]} 
+            if not allowed_file_extension(file.filename, ['label', 'csv', 'tsv']):
+                return {'invalid': [{'error': 'Invalid file extension. Please upload a .label/.csv/.tsv file.', 'line': ''}]} 
             lines = file.read().decode('utf-8').splitlines()
             lines = [line for line in lines if line.strip() != '']
             return verify_label(lines)
