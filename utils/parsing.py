@@ -142,7 +142,7 @@ def verify_label(lines):
         
         else:
             # Label file is in the old format
-            line = line.rstrip.split()
+            line = line.rstrip().split()
             # Valid format = 'accession' + '\t' + 'label' + '\t' + 'e_value'
             if len(line) != 3:
                 result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 3."})
