@@ -41,7 +41,7 @@ demo_job = '0729_i65'
 # Celery setup and asynchronous tasks
 # -------------------------------------------------------------------------------
 # Run celery with the following command: (MAKE SURE YOU'RE IN GNATENV WHEN YOU START IT)
-# celery -A gnat.celery worker --loglevel=info --concurrency=5
+# celery -A gnat.celery worker --loglevel=info --concurrency=16
 celery = Celery(
     __name__,
     broker="redis://127.0.0.1:6379/0",
