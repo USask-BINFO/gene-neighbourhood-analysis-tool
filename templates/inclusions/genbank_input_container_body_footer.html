@@ -1,5 +1,8 @@
 <form id="genbankForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data">
     <div class="container-body" style="padding-bottom:10px; padding-top:20px;">
+        <div style="width: 100%; padding: 0 2.5% 10px 2.5%;">
+            {% include 'inclusions/email_input.html' %}
+        </div>
         <div id="file-drop-area">
             <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
             <input type="file" id="genbank-file-input" name="files[]" multiple>

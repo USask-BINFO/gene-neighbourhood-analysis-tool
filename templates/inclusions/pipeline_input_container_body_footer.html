@@ -2,6 +2,7 @@
     <div class="container-body">
         <!-- Input Container Elements -->
         <div id="input-container" style="display:block; padding: 10px;">
+            {% include 'inclusions/email_input.html' %}
             <div style="display: none;">
                 <!-- Input Type (hidden, updated on tab change)-->
                 <input type="text" name="input-type" id="input-type" value="query">
@@ -80,6 +81,7 @@ MNAIHIGPFSITPAARGLHYGGLPHHQWTLYYGPREMAIKTLPDSYTSSEVRDEFSDIIAEFVIDARHRYAPDVLELVNS
             <p>Number of Flanking Genes: <input type="number" name="numflanking" value="15" min="0" max="30" step="1"></p>
 
             <p><b>Dynamic Labeling:</b></p>
+            <!-- TODO: Make this pretty (like GB lf upload) -->
             <p>Label File: <input type="file" name="label-file"></p>
         </div>
 
