@@ -15,6 +15,7 @@ import json
 from time import sleep
 import secrets
 import glob
+from flask_mail import Mail, Message
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
@@ -40,8 +41,17 @@ demo_job = '0729_i65'
 # -------------------------------------------------------------------------------
 # Celery setup and asynchronous tasks
 # -------------------------------------------------------------------------------
+
+# Make sure redis-server is installed (sudo apt install redis-server)
+# Check if it's installed with redis-server --version
+# Run sudo systemctl start redis
+#     sudo systemctl enable redis
+# Then you can run the celery command in a screen
 # Run celery with the following command: (MAKE SURE YOU'RE IN GNATENV WHEN YOU START IT)
 # celery -A gnat.celery worker --loglevel=info --concurrency=16
+# (also make sure you're in gnat/)
+# You can also run flower to monitor the celery workers with:
+# celery -A gnat.celery flower
 celery = Celery(
     __name__,
     broker="redis://127.0.0.1:6379/0",
@@ -102,6 +112,30 @@ def run_clinker(gb_dir, plot_out_name, label_file_name):
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running clinker: {e}')
     
+
+# -------------------------------------------------------------------------------
+# Email setup and functions
+# -------------------------------------------------------------------------------
+app.config["MAIL_SERVER"] = "localhost"
+app.config["MAIL_PORT"] = 25
+app.config["MAIL_USE_TLS"] = False
+app.config["MAIL_USE_SSL"] = False
+app.config["MAIL_DEFAULT_SENDER"] = "gnat@usask.ca"
+
+mail = Mail(app)
+
+def send_email(recipient, subject, body):
+    msg = Message(subject, recipients=[recipient], body=body)
+    mail.send(msg)
+
+# @app.route('/test_email', methods=['POST', 'GET'])
+# def test_email():
+#     try:
+#         send_email('njt694@usask.ca', 'Test Email from Flask', 'This is a test email from Flask.')
+#         return 'Email sent.'
+#     except Exception as e:
+#         return f'Error sending email: {e}'
+
 
 # -------------------------------------------------------------------------------
 # Directories that display pages that users can access
