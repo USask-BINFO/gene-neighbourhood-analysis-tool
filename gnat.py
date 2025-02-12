@@ -52,6 +52,7 @@ demo_job = '0729_i65'
 # (also make sure you're in gnat/)
 # You can also run flower to monitor the celery workers with:
 # celery -A gnat.celery flower
+# Note: the above commands are not neccessary anymore since I made systemd services for them
 celery = Celery(
     __name__,
     broker="redis://127.0.0.1:6379/0",
@@ -60,6 +61,7 @@ celery = Celery(
 
 @celery.task
 def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
+    start_time = datetime.datetime.now()
     try:
         if datatype == 'query':
             subprocess.run([
@@ -95,12 +97,21 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
                 ])
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid input type: "{datatype}". This error should never occur, please submit a bug report.')
+
+        time_elapsed = datetime.datetime.now() - start_time
+
+        insert_time_elapsed(str(time_elapsed), out_job_dir)
+
+        notify_user(out_job_dir, jobID)
+
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
 
 @celery.task
 def run_clinker(gb_dir, plot_out_name, label_file_name):
     files = glob.glob(os.path.join(gb_dir, '*.gb'))
+
+    start_time = datetime.datetime.now()
 
     try:
         subprocess.run([
@@ -109,6 +120,13 @@ def run_clinker(gb_dir, plot_out_name, label_file_name):
             '-p', plot_out_name,
             '-lf', label_file_name
         ])
+
+        time_elapsed = datetime.datetime.now() - start_time
+
+        insert_time_elapsed(str(time_elapsed), gb_dir)
+
+        notify_user(gb_dir, os.path.basename(gb_dir))
+
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running clinker: {e}')
     
@@ -127,6 +145,31 @@ mail = Mail(app)
 def send_email(recipient, subject, body):
     msg = Message(subject, recipients=[recipient], body=body)
     mail.send(msg)
+
+def notify_user(out_job_dir, jobID):
+    # Notify the user that their job has finished (or failed) if an email was provided
+    _, success = get_loading_info(out_job_dir)
+
+    job_params = get_job_parameters(out_job_dir)
+
+    email = None
+
+    if job_params:
+        for line in job_params:
+            if line.startswith('Email:'):
+                email = line.split(': ')[1]
+                break
+
+    if email:
+        if success:
+            subject = f"GNAT Job {jobID} Finished"
+            body = f"Your GNAT job with ID {jobID} has finished successfully. You can view the results at: http://gnat.usask.ca/results/{jobID}\nJob parameters:\n" + '\n'.join(job_params)
+        else:
+            subject = f"GNAT Job {jobID} Failed"
+            body = f"Your GNAT job with ID {jobID} has failed. You can check the job at: http://gnat.usask.ca/job?job-id={jobID}\nPlease try again. If the problem persists, email gnat@usask.ca.\n\nJob parameters:\n" + '\n'.join(job_params)
+
+        with app.app_context():
+            send_email(email, subject, body)
 
 # @app.route('/test_email', methods=['POST', 'GET'])
 # def test_email():
@@ -270,6 +313,14 @@ def out():
                     query_names = list(set(query_names))
             f.write(f"Query name(s): {', '.join(query_names)}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}")
 
+            # If email was provided, add it to the job parameters
+            email = request.form.get('email')
+            valid_email = check_email(email)
+            if valid_email:
+                f.write(f"\nEmail: {email}")
+            else:
+                f.write("\nEmail: None")
+
         # Run pipeline with celery
         run_pipe.delay(
             filename, 
@@ -397,6 +448,23 @@ def plot():
         # Make a .loading file in the output directory
         with open(os.path.join(out_job_dir, '.loading_clinker.txt'), 'w') as f:
             f.write('Job retrieved. Running Clinker...')
+
+        # Make a job parameters file in the output directory
+        with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
+            f.write(f"Number of files: {len(fileList)}")
+
+            if label_file:
+                f.write(f"\nLabel file: {label_file.filename}")
+            else:
+                f.write("\nLabel file: None")
+
+            # If email was provided, add it to the job parameters
+            email = request.form.get('email')
+            valid_email = check_email(email)
+            if valid_email:
+                f.write(f"\nEmail: {email}")
+            else:
+                f.write("\nEmail: None")
 
         # Return a loading page with the job ID
         return redirect(url_for('loading', jobID=jobID))

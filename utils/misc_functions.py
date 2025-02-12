@@ -55,7 +55,7 @@ def get_loading_info(job_dir):
 
     :param job_dir: The job directory
 
-    :return: A tuple (str, bool) containing: [0] the str contents of '.loading_info.txt'; [1] a bool indicating if the file ends with "Job finished". (None, None) if the file does not exist.
+    :return: A tuple (list, bool) containing: [0] the str contents of '.loading_info.txt'; [1] a bool indicating if the file ends with "Job finished". (None, None) if the file does not exist.
     """
     loading_info_path = os.path.join(job_dir, '.loading_info.txt')
 
@@ -106,3 +106,36 @@ def count_cds_features(genbank_file_string):
     """
     matches = re.findall(r'\sCDS\s', genbank_file_string)
     return len(matches)
+
+def check_email(email):
+    """
+    Make sure an email address looks valid.
+
+    :param email: The email address string to check.
+
+    :return: True if the email address is valid, False otherwise.
+    """
+    return re.match(r"[^@]+@[^@]+\.[^@]+", email) is not None
+
+def insert_time_elapsed(time_elapsed, job_dir):
+    """
+    Insert the time elapsed into the '.loading_info.txt' file in the job directory.
+
+    :param time_elapsed: The time elapsed string
+    :param job_dir: The job directory
+    """
+    lines, success = get_loading_info(job_dir)
+
+    if success and lines:
+        lines.append(lines[-1])
+        lines[-2] = f"Time elapsed: {time_elapsed}"
+
+    if os.path.exists(os.path.join(job_dir, '.loading_info.txt')):
+        loading_info_path = os.path.join(job_dir, '.loading_info.txt')
+    elif os.path.exists(os.path.join(job_dir, '.loading_clinker.txt')):
+        loading_info_path = os.path.join(job_dir, '.loading_clinker.txt')
+    else:
+        return
+    
+    with open(loading_info_path, 'w') as f:
+        f.write('\n'.join(lines))
