@@ -100,9 +100,11 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
 
         time_elapsed = datetime.datetime.now() - start_time
 
-        insert_time_elapsed(str(time_elapsed), out_job_dir)
+        gb_dir = os.path.join(out_job_dir, jobID)
 
-        notify_user(out_job_dir, jobID)
+        insert_time_elapsed(str(time_elapsed), gb_dir)
+
+        notify_user(gb_dir, jobID)
 
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
@@ -154,10 +156,14 @@ def notify_user(out_job_dir, jobID):
 
     email = None
 
+    print(f"Trying to send email. Params: \n\
+          success: {success}, job_params: {job_params}, email: {email}")
+
     if job_params:
         for line in job_params:
             if line.startswith('Email:'):
                 email = line.split(': ')[1]
+                print(f"email updated: {email}")
                 break
 
     if email:
