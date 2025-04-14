@@ -56,7 +56,8 @@ demo_job = '0729_i65'
 celery = Celery(
     __name__,
     broker="redis://127.0.0.1:6379/0",
-    backend="redis://127.0.0.1:6379/0"
+    backend="redis://127.0.0.1:6379/0",
+    broker_connection_retry_on_startup=True,
 )
 
 @celery.task
@@ -204,8 +205,10 @@ def help():
 @app.route('/out', methods=['GET', 'POST'])
 def out():
     if request.method == 'GET':
+        print("1")
         return render_template('index.html', title="GNAT Home")
     elif request.method == 'POST':
+        print("2")
         # Check if the input is text or a file (or both)
         input_text = request.form.get('input')
         input_file = request.files.get('input-file')
@@ -233,6 +236,8 @@ def out():
         while os.path.exists(os.path.join(output_directory, jobID)):
             jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
 
+        # print(f"Job ID: {jobID}")
+
         # Create a directory for the job
         out_job_dir = os.path.join(output_directory, jobID)
         os.mkdir(out_job_dir)
@@ -250,6 +255,8 @@ def out():
                     errors.append({"message": error['error'], "line": error['header'] + '\n' + error['line']})
                 else:
                     errors.append({"message": error['error'], "line": error['line']})
+
+        # print("Trying to get label file")
 
         # Get and parse the label file if provided, if not, create a blank one and pass it to the pipe
         label_file = request.files.get('label-file')
@@ -625,6 +632,11 @@ def read_file():
         if os.path.commonprefix([path, output_directory]) != output_directory:
             return 'ERROR: Invalid path.'
         else:
+            file_size = os.path.getsize(path)
+
+            if file_size > 250 * 1024 * 1024:
+                return '<p>This file is too large to display in the browser (>250 MB). Please download it instead.</p>'
+
             with open(path, 'r') as f:
                 contents = f.read()
 
