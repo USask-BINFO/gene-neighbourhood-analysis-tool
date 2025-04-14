@@ -23,7 +23,7 @@ function loadFile(filePath) {
     const fileContainerDiv = document.getElementById('file-content');
     let iframe = fileContainerDiv.querySelector('iframe');
 
-    // Display loading icon
+    // Create iframe if it doesn't exist yet
     if (iframe === null) {
         // Create iframe
         iframe = document.createElement('iframe');
@@ -36,43 +36,51 @@ function loadFile(filePath) {
     }
 
     var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+
+    // Display a loading icon
     iframeDocument.open();
-    iframeDocument.write('<img src="../static/images/loading.gif" alt="Loading...">');
+    // Make sure image is centered in the iframe
+    iframeDocument.write('<img src="../static/images/loading.svg" alt="Loading..." id="loading-icon" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px;"/>');
     iframeDocument.close();
 
     document.getElementById('file-header').style.display = 'flex';
     document.getElementById('file-header').querySelector('h2').innerHTML = "Loading " + filePath.split('/').pop();
 
-    // Load the file content    
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath), true);
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-            var fileContent = xhr.responseText;
-            // Load the content into the iframe
-            if (iframe === null) {
-                // Create iframe
-                iframe = document.createElement('iframe');
-                fileContainerDiv.appendChild(iframe);
-            } else {
-                // Remove and recreate iframe
-                iframe.parentNode.removeChild(iframe);
-                iframe = document.createElement('iframe');
-                fileContainerDiv.appendChild(iframe);
-            }
+    var worker = new Worker('/static/fileLoaderWorker.js');
 
-            // Turn on the file header
-            document.getElementById('file-header').style.display = 'flex';
-            document.getElementById('file-header').querySelector('h2').innerHTML = filePath.split('/').pop();
+    worker.postMessage({filePath: filePath});
 
-            // Load the content into the iframe
-            var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
-            iframeDocument.open();
-            iframeDocument.write(fileContent);
-            iframeDocument.close();
+    worker.onmessage = function(e) {
+        // Check for errors
+        if (e.data.error) {
+            alert(e.data.error);
+            return;
         }
-    };
-    xhr.send();
+
+        var fileContent = e.data.fileContent;
+
+        // Load the content into the iframe
+        if (iframe === null) {
+            // Create iframe
+            iframe = document.createElement('iframe');
+            fileContainerDiv.appendChild(iframe);
+        } else {
+            // Remove and recreate iframe
+            iframe.parentNode.removeChild(iframe);
+            iframe = document.createElement('iframe');
+            fileContainerDiv.appendChild(iframe);
+        }
+
+        // Turn on the file header
+        document.getElementById('file-header').style.display = 'flex';
+        document.getElementById('file-header').querySelector('h2').innerHTML = filePath.split('/').pop();
+
+        // Load the content into the iframe
+        var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+        iframeDocument.open();
+        iframeDocument.write(fileContent);
+        iframeDocument.close();
+    }
 
     // Add file path to hidden <p> element
     document.getElementById('loaded-path').innerHTML = filePath;
