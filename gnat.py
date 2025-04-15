@@ -157,14 +157,10 @@ def notify_user(out_job_dir, jobID):
 
     email = None
 
-    print(f"Trying to send email. Params: \n\
-          success: {success}, job_params: {job_params}, email: {email}")
-
     if job_params:
         for line in job_params:
             if line.startswith('Email:'):
                 email = line.split(': ')[1]
-                print(f"email updated: {email}")
                 break
 
     if email:
@@ -205,10 +201,8 @@ def help():
 @app.route('/out', methods=['GET', 'POST'])
 def out():
     if request.method == 'GET':
-        print("1")
         return render_template('index.html', title="GNAT Home")
     elif request.method == 'POST':
-        print("2")
         # Check if the input is text or a file (or both)
         input_text = request.form.get('input')
         input_file = request.files.get('input-file')
@@ -236,8 +230,6 @@ def out():
         while os.path.exists(os.path.join(output_directory, jobID)):
             jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
 
-        # print(f"Job ID: {jobID}")
-
         # Create a directory for the job
         out_job_dir = os.path.join(output_directory, jobID)
         os.mkdir(out_job_dir)
@@ -255,8 +247,6 @@ def out():
                     errors.append({"message": error['error'], "line": error['header'] + '\n' + error['line']})
                 else:
                     errors.append({"message": error['error'], "line": error['line']})
-
-        # print("Trying to get label file")
 
         # Get and parse the label file if provided, if not, create a blank one and pass it to the pipe
         label_file = request.files.get('label-file')
@@ -651,7 +641,6 @@ def read_file():
 
 @app.route('/download_file')
 def download_file():
-    print('downloading file')
     file_path = request.args.get('path')
     if file_path:
         path = os.path.abspath(os.path.join(os.path.join(output_directory, file_path)))
@@ -668,7 +657,6 @@ def download_file():
 
 @app.route('/download_directory')
 def download_directory():
-    print("request received")
     job_id = request.args.get('jobID')
     if job_id:
         dir_path = os.path.join(output_directory, job_id)
