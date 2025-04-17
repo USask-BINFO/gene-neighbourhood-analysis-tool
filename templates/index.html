@@ -138,6 +138,9 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
         // Check file extension
         const fileName = file.name;
         const fileExtension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+        if (validExtensions === null) {
+            return true;
+        }
         if (!validExtensions.includes(fileExtension)) {
             alert("Invalid file type for file " + fileName + ". Please upload a " + validExtensions + " file.");
             fileInput.value = ''; // Clear the input
@@ -186,8 +189,11 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
     // Also modifies label to show selected file
     fileInput.addEventListener('change', function(e) {
-        uploadFile(e, fileInput, fileTrash);
-        toggleSubmit(textArea, fileInput, submitButton, submitWarning);
+        let check = uploadFileCheckEvent(e, this, validExtensions=null, maxMB=10);
+        if (check) {
+            uploadFile(e, fileInput, fileTrash);
+            toggleSubmit(textArea, fileInput, submitButton, submitWarning);
+        }
     });
 
     fileTrash.addEventListener('click', function() {
