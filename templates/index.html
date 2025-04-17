@@ -124,6 +124,52 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
     }
 
+    // Function to check if the uploaded files are valid
+    function uploadFileCheckEvent(e, fileInput, validExtensions, maxMB=500) {
+        const file = e.target.files[0];
+        const maxSize = maxMB * 1024 * 1024;
+        
+        if (file.size > maxSize) {
+            alert("File " + file.name + " size exceeds " + maxMB + " MB. Please upload a smaller file.");
+            fileInput.value = ''; // Clear the input
+            return false;
+        }
+
+        // Check file extension
+        const fileName = file.name;
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+        if (!validExtensions.includes(fileExtension)) {
+            alert("Invalid file type for file " + fileName + ". Please upload a " + validExtensions + " file.");
+            fileInput.value = ''; // Clear the input
+            return false;
+        }
+        return true;
+    }
+
+    function uploadFileCheckBool(file, validExtensions, maxMB=500) {
+        const maxSize = maxMB * 1024 * 1024;
+
+        if (file.size > maxSize) {
+            alert("File " + file.name + " size exceeds " + maxMB + " MB. Please upload a smaller file.");
+            return false;
+        }
+
+        // Check file extension
+        const fileName = file.name;
+        const fileExtension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+        if (!validExtensions.includes(fileExtension)) {
+            alert("Invalid file type for file " + fileName + ". Please upload a " + validExtensions + " file.");
+            return false;
+        }
+        return true;
+    }
+
+    document.getElementById('label-file-pipeline-input').addEventListener('change', function(e) {
+        uploadFileCheckEvent(e, this, validExtensions=['.csv', '.label']);
+    })
+
+
+
     // TODO: separate upload button functions and submit disable functions
     // TODO make submit disable function and add listeners to change on textarea and upload
     // TODO fix hover effect on submit button
@@ -222,10 +268,13 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
     gbFileInput.addEventListener('change', function() {
         const newFiles = gbFileInput.files;
 
-        const validFiles = Array.from(newFiles).filter(file => file.name.endsWith('.gb') || file.name.endsWith('.gbff') || file.name.endsWith('.gbk'));
-
-        if (validFiles.length < 1 || validFiles.length < newFiles.length) {
-            alert("Please upload only valid GenBank files (.gb, .gbff or .gbk)");
+        let validFiles = [];
+        // Check if the files are valid
+        for (let i = 0; i < newFiles.length; i++) {
+            if (uploadFileCheckBool(newFiles[i], ['.gb', '.gbff', '.gbk'], 5)) {
+                // If the file is valid
+                validFiles.push(newFiles[i]);
+            }
         }
 
         validFiles.forEach(file => {
@@ -247,16 +296,18 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
             document.getElementById('gb-upload-warning').style.display = 'none';
         }
 
-        if (files.length >= 100 || files.length < 1) {
-            if (files.length >= 100) {
+        if (files.length > 50 || files.length < 1) {
+            if (files.length > 50) {
                 document.getElementById('gb-plot-prohibit').style.display = 'block';
             }
             document.getElementById('plot').classList.remove('enabled-button');
             document.getElementById('plot').classList.add('disabled-button');
+            document.getElementById('plot').disabled = true;
         } else {
             document.getElementById('gb-plot-prohibit').style.display = 'none';
             document.getElementById('plot').classList.remove('disabled-button');
             document.getElementById('plot').classList.add('enabled-button');
+            document.getElementById('plot').disabled = false;
         }
 
         Array.from(files).forEach((file, index) => {
@@ -308,7 +359,13 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
     // Also modifies label to show selected file
     gbLabelFileInput.addEventListener('change', function(e) {
-        uploadFile(e, gbLabelFileInput, gbFileTrash);
+        let check = uploadFileCheckEvent(e, this, validExtensions=['.csv', '.label']);
+        if (!check) {
+            gbLabelFileInput.value = ''; // Clear the input
+            return;
+        } else {
+            uploadFile(e, gbLabelFileInput, gbFileTrash);
+        }
     });
 
     gbFileTrash.addEventListener('click', function() {
