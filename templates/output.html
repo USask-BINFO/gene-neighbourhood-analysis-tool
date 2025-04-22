@@ -82,6 +82,9 @@
 </body>
 
 <script>
+    // Clear the session storage when this page gets loaded (to reset the refresh timer)
+    sessionStorage.removeItem("refreshDelay")
+
     const dirDiv = document.getElementById("directory-container");
     const splitter = document.getElementById("splitter");
     const fileDiv = document.getElementById("file-content");

@@ -2,10 +2,6 @@
 
 <html>
     {% include 'inclusions/head.html' %}
-    <head>
-        <meta http-equiv="refresh" content="20">
-    </head>
-
     <body>
         {% include 'inclusions/header.html' %}
 
@@ -34,7 +30,7 @@
             <div class="container-body">
                 <h2>Job ID: <a href="{{ url_for('job', job_id=jobID) }}">{{ jobID }}</a></h2>
                 <p>
-                    Your job is now loading. Be sure to save this job id to retrieve the output later! You may also use this id as the job runs to get back to this page and view the status of your job. This page will refresh itself every 20 seconds to update the job progress. When your job is finished, you will be automatically redirected to the results page.
+                    Your job is now loading. Be sure to save this job id to retrieve the output later! You may also use this id as the job runs to get back to this page and view the status of your job. This page will refresh itself to update the job progress. When your job is finished, you will be automatically redirected to the results page.
                 </p>
                 <p>
                     Please note that the PSI-BLAST step may take quite some time.
@@ -46,6 +42,10 @@
                         <p>{{ line }}</p>
                     {% endfor %}
                 {% endif %}
+                <br>
+                <p>
+                    The page will refresh in <span id="refresh-timer" style="color: #197650;">5</span> seconds...
+                </p>
             </div>
             <div class="container-footer">
             </div>
@@ -66,4 +66,55 @@
         </div>
         {% endif %}
     </body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            {% if category == 'load' and message == 'Reset' %}
+                <script>
+                    var isFirstLoad = true;
+                </script>
+            {% endif %}
+        {% endfor %}
+    {% endwith %}
+
+    <script>
+        if (typeof isFirstLoad !== 'undefined' && isFirstLoad) {
+            // If the page was loaded for the first time, clear sessionStorage
+            alert("First load")
+            sessionStorage.removeItem('refreshDelay');
+        }
+        // sessionStorage.removeItem('refreshDelay'); // Clear previous delay
+        const maxDelay = 60000; // 60 seconds
+        const timerDisplay = document.getElementById('refresh-timer');
+        let countdown;
+
+        // Get current delay from sessionStorage or set to default
+        let currentDelay = parseInt(sessionStorage.getItem('refreshDelay')) || 5000;
+
+        function startCountdown(delay, callback) {
+            let secondsLeft = Math.floor(delay / 1000);
+            timerDisplay.textContent = secondsLeft;
+
+            countdown = setInterval(() => {
+                secondsLeft--;
+                timerDisplay.textContent = secondsLeft;
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdown);
+                    callback();
+                }
+            }, 1000);
+        }
+
+        function scheduleNextRefresh() {
+            startCountdown(currentDelay, () => {
+                // Before reload, increase delay and store it
+                const nextDelay = Math.min(currentDelay + 5000, maxDelay);
+                sessionStorage.setItem('refreshDelay', nextDelay);
+                location.reload();
+            });
+        }
+
+        scheduleNextRefresh();
+    </script>
 </html>

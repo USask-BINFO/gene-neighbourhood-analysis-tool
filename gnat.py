@@ -346,7 +346,9 @@ def out():
         # Return a loading page with the job ID
         if errors:
             for error in errors:
-                flash(json.dumps(error))
+                flash(json.dumps(error), 'error')
+
+        flash('Reset', 'load') # Reset the loading page refresh timer
         return redirect(url_for('loading', jobID=jobID))
 
     else:
@@ -470,6 +472,7 @@ def plot():
                 f.write("\nEmail: None")
 
         # Return a loading page with the job ID
+        flash('Reset', 'load') # Reset the loading page refresh timer
         return redirect(url_for('loading', jobID=jobID))
 
     else:
@@ -500,12 +503,14 @@ def job():
 def loading(jobID, errors=None):
     if errors is None:
         errors = []
-    
+
     # Get any flashed errors
-    flashed_errors = get_flashed_messages()
-    if flashed_errors:
-        for error in flashed_errors:
-            errors.append(json.loads(error))
+    flashed_messages = get_flashed_messages(with_categories=True)
+    if flashed_messages:
+        flashed_errors = [message[1] for message in flashed_messages if message[0] == 'error']
+        if flashed_errors:
+            for error in flashed_errors:
+                errors.append(json.loads(error))
 
     job_dir = os.path.join(output_directory, jobID)
     lines, done = get_loading_info(job_dir)
@@ -527,26 +532,26 @@ def results(jobID):
     job_dir = os.path.join(output_directory, jobID)
     return render_template('output.html', title="Output", tree=make_tree(job_dir))
 
-@app.route('/old-demo')
-def old_demo():
-    return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
+# @app.route('/old-demo')
+# def old_demo():
+#     return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))
 
-@app.route('/same-demo-old')
-def same_demo_old():
-    return render_template('output_old_copy.html', title="Old Output Ik5", tree=make_tree_deprecated(os.path.join(output_directory, "0421_Ik5")))
+# @app.route('/same-demo-old')
+# def same_demo_old():
+#     return render_template('output_old_copy.html', title="Old Output Ik5", tree=make_tree_deprecated(os.path.join(output_directory, "0421_Ik5")))
 
 # @app.route('/new-demo')
 # def new_demo():
 #     return render_template('output_demo.html', title="Output", tree=make_tree(os.path.join(output_directory, '0421_Ik5')))
 
-@app.route('/nolen')
-def hello_world():
-    return '<h1>Nolen says \'Hello, world!\'</h1>'
+# @app.route('/nolen')
+# def hello_world():
+#     return '<h1>Nolen says \'Hello, world!\'</h1>'
 
-@app.route('/test')
-def test():
-    app.logger.debug('Debugging')
-    return 'Test'
+# @app.route('/test')
+# def test():
+#     app.logger.debug('Debugging')
+#     return 'Test'
     #return render_template('test.html')
 
 # @app.route('/user-evaluation')
