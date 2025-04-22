@@ -635,6 +635,9 @@ header nav a:hover {
         flex: 1 1 auto;
         overflow: auto;
         z-index: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
     }
 
         .output-area .file-container .file-header {
@@ -642,9 +645,6 @@ header nav a:hover {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            /* justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap; */
         }
 
             .output-area .file-container .file-header h2 {
@@ -674,8 +674,8 @@ header nav a:hover {
 
         .output-area .file-container iframe {
             border: none;
-            width: 100%;
-            height: calc(100vh - var(--header-height, 100px));
+            flex: 1;
+            overflow: auto;
         }
 
 /* Help Formatting */
