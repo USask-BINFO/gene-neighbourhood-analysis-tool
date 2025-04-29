@@ -1,0 +1,156 @@
+<div id="formstack" style="display:flex; flex-direction: column;">
+    <form id="labelForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+        <div class="container-body" style="padding: 10px;">
+            <p style="color: red;">Non-functional, under construction</p>
+            <div style="padding: 0 2.5%;">
+                <p style="margin-bottom: 2px;"><b>Generate GNAT Plot Accession List</b></p>
+                <p>Enter job identification number: <input type="text" id="input-job-id" name="input-job-id" placeholder="Enter job ID"></p>
+                <p style="padding-left: 2%;">OR</p>
+            </div>
+            <!-- <p>Upload GenBank files:</p> -->
+            <div id="file-drop-area">
+                <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
+                <input type="file" id="genbank-file-input" name="files[]" multiple>
+            </div>
+            <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
+            <ul id="uploaded-file-list" class="uploaded-file-list">
+                <p id="uploaded-files-message">Uploaded files (0):</p>
+            </ul>
+        </div>
+
+        <!-- Submit button & Output -->
+        <div class="container-body">
+            <p id="gb-submit-prohibit" style="color: red; display:none; margin-right:2.5%;">Cannot submit more than 100 GenBank files. Submit the job identification number to extract all non-redundant accessions from a given job.</p>
+            <div style="display: flex;">
+                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
+                    <div id="extract-placeholder">
+                        <p id="extract-output-message">Output files will be available for download here.</p>
+                        <ul id="extract-output-file" class="file-download"></ul>
+                    </div>
+                    <div id="extract-result" style="display: none;">
+                        <span id="extract-result-file">
+
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="button-container">
+                    <!-- Extract button -->
+                    <button id="extract" type="submit" class="submit-button disabled-button" disabled>
+                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+    </form>
+
+    <!-- Next form (re-generating plots) -->
+    <form id="temp_id_TODO_DEBUG" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+        <div class="container-body" style="padding-top: 10px;">
+            <div style="padding: 0 2.5%;">
+                <p><b>Create a Label File for your GNAT Plot Accessions</b></p>
+                <p>Select a label file to generate a user-defined dynamic label file that corresponds to a previous job or representative plot:</p>
+                <div style="padding: 0 2%;">
+                    <p>Provided label file: 
+                        <select id="lf-db-select" name="lf-db-select">
+                            <option value="none">None</option>
+                            <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
+                            <option value="anti_defense">Anti-CRISPR Proteins (not exhaustive)</option>
+                        </select>
+                    <p style="padding-left: 2%;">OR</p>
+                    <p>Upload a label file: 
+                        <input type="file" id="label-file"></p>
+                    </p>
+                </div>
+                <!-- <br> -->
+                <p>Upload an accessions file containing the accessions you want to extract from the database. Leave blank to use the file generated above.</p>
+                <p style="padding: 0 2%;">Accessions file: <input type="file" id="accessions-file"></input></p>
+                <br>
+            </div>
+        </div>
+
+        <!-- Submit button & Output --> <!-- TODO DEBUG FIX THE IDs HERE -->
+        <div class="container-body">
+            <div style="display: flex;">
+                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
+                    <div id="extract-placeholder">
+                        <p id="extract-output-message">Output files will be available for download here.</p>
+                        <ul id="extract-output-file" class="file-download"></ul>
+                    </div>
+                    <div id="extract-result" style="display: none;">
+                        <span id="extract-result-file">
+
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="button-container">
+                    <!-- Extract button -->
+                    <button id="TODO-DEBUG" type="submit" class="submit-button disabled-button" disabled>
+                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+    </form>
+
+    <!-- Next form -->
+    <form id="TODO-DEBUG" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+        <div class="container-body">
+            <div style="padding: 0 2.5%;">
+                <p><b>Regenerate GNAT Plots</b></p>
+                <div style="padding-bottom: 5px;">
+                    {% include 'inclusions/email_input.html' %}
+                </div>
+                <p>Enter job identification number: <input type="text" id="input-job-id" name="input-job-id" placeholder="Enter job ID"></p>
+                <p style="padding-left: 2%;">OR</p>
+            </div>
+            <div id="file-drop-area">
+                <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
+                <input type="file" id="genbank-file-input" name="files[]" multiple>
+            </div>
+            <ul id="uploaded-file-list" class="uploaded-file-list">
+                <p id="uploaded-files-message">Uploaded files (0):</p>
+            </ul>
+            <p style="padding: 0 2.5%;">Upload user-defined dynamic label file here: 
+                <input type="file" id="label-file"></input>
+            </p>
+        </div>
+
+        <!-- Submit button & Output -->
+        <div class="container-body">
+            <div style="display: flex; padding: 5px 0;">
+                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
+                    <div id="extract-placeholder">
+                        <p id="extract-output-message">On submission you will be redirected to the loading page.</p>
+                        <ul id="extract-output-file" class="file-download"></ul>
+                    </div>
+                    <div id="extract-result" style="display: none;">
+                        <span id="extract-result-file">
+
+                        </span>
+                    </div>
+                </div>
+                <div class="button-container">
+                    <!-- Extract button -->
+                    <button id="TODO-DEBUG" type="submit" class="submit-button disabled-button" disabled>
+                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-footer">
+
+        </div>
+    </form>
+</div>
+
+<script>
+    // Scripts to handle file upload and display
+
+</script>

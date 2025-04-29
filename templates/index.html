@@ -26,6 +26,9 @@
                 <div class="tab unselected full" id="genbankfilestab" data-tab-short="GenBank" data-tab-long="GenBank Files">
                     <h2>GenBank Files</h2>
                 </div>
+                <div class="tab unselected full" id="labeltab" data-tab-short="Label/Acc" data-tab-long="Label File/Accessions">
+                    <h2>Label File/Accessions</h2>
+                </div>
             </div>
         </div>
 
@@ -42,6 +45,11 @@
             {% include 'inclusions/genbank_input_container_body_footer.html' %}
         </div>
 
+        <!-- Label Files/Accessions as input tab form (container body and footer) -->
+         <div id="label-input-container" style="display:none;">
+            {% include 'inclusions/label_input_container_body_footer.html' %}
+         </div>
+
     </div>
 </body>
 
@@ -50,9 +58,14 @@
     var queryTab = document.getElementById('querytab');
     var psiblastOutTab = document.getElementById('psiblastouttab');
     var genbankFilesTab = document.getElementById('genbankfilestab');
+    var labelTab = document.getElementById('labeltab');
 
-    let tabs = [queryTab, psiblastOutTab, genbankFilesTab];
+    let tabs = [queryTab, psiblastOutTab, genbankFilesTab, labelTab];
     let inputType = 'Query';
+
+    var pipelineInputContainer = document.getElementById('pipeline-input-container');
+    var genbankInputContainer = document.getElementById('genbank-input-container');
+    var labelInputContainer = document.getElementById('label-input-container');
 
     tabs.forEach(tab => {
         tab.addEventListener('click', function() {
@@ -63,16 +76,20 @@
             tab.classList.add('selected');
             tab.classList.remove('unselected');
             inputType = tab.dataset.tabShort;
-            // Swap the container body based on the input type
+            // Hide all container bodies
+            pipelineInputContainer.style.display = 'none';
+            genbankInputContainer.style.display = 'none';
+            labelInputContainer.style.display = 'none';
+
+            // Show the selected container body
             if (inputType === 'Query') {
-                document.getElementById('pipeline-input-container').style.display = 'block';
-                document.getElementById('genbank-input-container').style.display = 'none';
+                pipelineInputContainer.style.display = 'block';
             } else if (inputType === 'PSI-BLAST') {
-                document.getElementById('pipeline-input-container').style.display = 'block';
-                document.getElementById('genbank-input-container').style.display = 'none';
+                pipelineInputContainer.style.display = 'block';
             } else if (inputType === 'GenBank') {
-                document.getElementById('pipeline-input-container').style.display = 'none';
-                document.getElementById('genbank-input-container').style.display = 'block';
+                genbankInputContainer.style.display = 'block';
+            } else if (inputType === 'Label/Acc') {
+                labelInputContainer.style.display = 'block';
             }
             updateInputArea();
         });

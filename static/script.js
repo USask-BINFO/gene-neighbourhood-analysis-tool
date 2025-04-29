@@ -323,7 +323,7 @@ function tabsText() {
     var windowWidth = window.innerWidth;
     var tabs = document.querySelectorAll('.tab');
 
-    if (windowWidth < 740) {
+    if (windowWidth < 1000) {
         tabs.forEach(function(tab) {
             tab.children[0].innerHTML = tab.getAttribute('data-tab-short');
         })
