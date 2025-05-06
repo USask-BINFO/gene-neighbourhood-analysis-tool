@@ -117,12 +117,32 @@ def verify_label(lines):
     result = {'valid': [], 'invalid': []}
 
     header = None
+
+    format_flag = False # False for old format, True for new format
+
     if lines[0][0] == '#':
         header = lines.pop(0)
+
+        # Check if the header is in the new format
+        if len(header.split(',')) >= 3:
+            format_flag = True
+
+        header = ','.join(header.split())
         result['valid'].append(header)
+
+
+    elif lines[0].lower().startswith('accession'):
+        header = lines.pop(0)
+        result['valid'].append("#" + ','.join(header.split()))
+
+        if len(header.split(',')) >= 3:
+            format_flag = True
     
     for line in lines:
-        if header is not None:
+        # Make sure lines are comma-separated
+        line = ','.join(line.split())
+
+        if format_flag:
             # Label file is in the new format
             line = line.rstrip().split(',')
 
@@ -135,17 +155,17 @@ def verify_label(lines):
                     Decimal(line[2])
                 except decimal.InvalidOperation:
                     result['invalid'].append({'line': '\t'.join(line), 'error': f"Third line item ({line[2]}) should be the e-value and able to be interpreted with Decimal."})
-                    break
+                    continue
 
                 result['valid'].append(','.join(line))
 
         
         else:
             # Label file is in the old format
-            line = line.rstrip().split()
+            line = line.rstrip().split(',')
             # Valid format = 'accession' + '\t' + 'label' + '\t' + 'e_value'
             if len(line) != 3:
-                result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 3."})
+                result['invalid'].append({'line': '\t'.join(line), 'error': f"Line has too many items: {len(line)}. Expected 3. If using the new format, ensure the file is comma-separated."})
             else:
                 # Not really any way to check if match_name and query_name are valid since they can be pretty much any string
                 # But can check if line[2] (evalue) is a number
@@ -153,9 +173,9 @@ def verify_label(lines):
                     Decimal(line[2])
                 except decimal.InvalidOperation:
                     result['invalid'].append({'line': '\t'.join(line), 'error': f"Last line item ({line[2]}) should be the e-value and able to be interpreted with Decimal."})
-                    break
+                    continue
 
-                result['valid'].append('\t'.join(line))
+                result['valid'].append(','.join(line))
     
     return result
 

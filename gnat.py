@@ -61,43 +61,38 @@ celery = Celery(
 )
 
 @celery.task
-def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, taxflag, label_file):
-    start_time = datetime.datetime.now()
+def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, label_file, index_file):
+    index_flag = True if index_file != '' else False
+
+    args = [
+        os.path.join(gnat_script_directory, 'gnat_main.sh'),
+        '-s', script_directory,
+        '-d', database,
+        '-ot', jobID,
+        '-ol', out_job_dir,
+        '-e', evalue,
+        '-i', num_iterations,
+        '-l', length_threshold,
+        '-n', num_flanking_genes,
+        '-pid', pid_threshold,
+        '-lf', label_file,
+        '-if', index_file,
+    ]
+
+    if datatype == 'query':
+        args += ['-q', input_file]
+    elif datatype == 'psiblast':
+        args += ['-p', input_file]
+    else:
+        return render_template('index.html', title="GNAT Home", error=f'Invalid input type: "{datatype}". This error should never occur, please submit a bug report.')
+    
+    # if index_flag:
+    #     args += ['-if', index_file]
+
     try:
-        if datatype == 'query':
-            subprocess.run([
-                os.path.join(gnat_script_directory, 'gnat_main.sh'), 
-                '-q', input_file, 
-                '-s', script_directory, 
-                '-d', database, #'/u1/databases/staphylococcus_aureus_db',
-                '-ot', jobID, 
-                '-ol', out_job_dir, 
-                '-tf' if taxflag == 'on' else '',
-                '-e', evalue,
-                '-i', num_iterations,
-                '-l', length_threshold,
-                '-n', num_flanking_genes,
-                '-pid', pid_threshold,
-                '-lf', label_file
-                ])
-        elif datatype == 'psiblast':
-            subprocess.run([
-                os.path.join(gnat_script_directory, 'gnat_main.sh'), 
-                '-p', input_file, 
-                '-s', script_directory, 
-                '-d', database, #'/u1/databases/staphylococcus_aureus_db',
-                '-ot', jobID, 
-                '-ol', out_job_dir, 
-                '-tf' if taxflag == 'on' else '',
-                '-e', evalue,
-                '-i', num_iterations,
-                '-l', length_threshold,
-                '-n', num_flanking_genes,
-                '-pid', pid_threshold,
-                '-lf', label_file
-                ])
-        else:
-            return render_template('index.html', title="GNAT Home", error=f'Invalid input type: "{datatype}". This error should never occur, please submit a bug report.')
+        start_time = datetime.datetime.now()
+
+        subprocess.run(args)
 
         time_elapsed = datetime.datetime.now() - start_time
 
@@ -278,23 +273,33 @@ def out():
             with open(os.path.join(out_job_dir, label_filename), "w") as f:
                 f.write("")
 
-        # Build appropriate database path based on selection
-        tax_flag = ''
+        index_file = request.form.get("index-file")
+        index_root = '/binfo-nas1/data/Acr/label_file_db'
 
+        if index_file == 'none':
+            index_file = ''
+        elif index_file == 'defense':
+            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+        elif index_file == 'anti_defense':
+            index_file = ''
+            # Not implemented
+        elif index_file == 'combined':
+            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+        else:
+            return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
+
+        # Build appropriate database path based on selection
         db_selection = request.form.get('database')
         if db_selection == "viral":
             database = '/binfo-nas1/data/Acr/databases/viral_db'
         elif db_selection == "bacterial":
             database = '/binfo-nas1/data/Acr/databases/bacterial_db'
-            tax_flag = 'on'
         elif db_selection == "virbac":
             database = '/binfo-nas1/data/Acr/databases/viral_bacterial_db'
-            tax_flag = 'on'
         elif db_selection in ["Salmonella", "Escherichia", "Staphylococcus", "Campylobacter", "Listeria", "Klebsiella", "Streptococcus", "Shigella", "Enterococcus", "Pseudomonas", "Vibrio", "Candidatus", "Acinetobacter", "Clostridioides", "Clostridia", "Bacillus", "Mycobacterium", "Enterobacter", "Lachnospiraceae", "Bacteriodales"]:
             # A genus db
             genus_db_root = '/binfo-nas1/data/Acr/databases/genera'
             database = os.path.join(genus_db_root, f"{db_selection}_db")
-            tax_flag = 'on'
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid database selection. This error should never occur, please submit a bug report. Selection: {db_selection}')
 
@@ -336,8 +341,8 @@ def out():
             request.form.get('length'),
             request.form.get('numflanking'),
             request.form.get('pid'),
-            tax_flag,
-            os.path.join(out_job_dir, label_filename)
+            os.path.join(out_job_dir, label_filename),
+            index_file
             )
 
         # Wait for a bit so the job directory and loading file are created before redirecting to the loading page
