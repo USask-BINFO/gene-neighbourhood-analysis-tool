@@ -278,12 +278,16 @@ def out():
 
         if index_file == 'none':
             index_file = ''
+            index_param = "None"
         elif index_file == 'defense':
             index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+            index_param = "Bacterial Defense Systems"
         elif index_file == 'anti_crispr':
             index_file = os.path.join(index_root, 'anti_crispr_data_label', 'Acr_Aca_master_sorted_080225.csv.idx')
+            index_param = "Anti-CRISPR Proteins"
         elif index_file == 'combined':
             index_file = os.path.join(index_root, 'combined_data_label', 'combined_data_label_sorted.csv.idx')
+            index_param = "All"
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
 
@@ -308,6 +312,9 @@ def out():
 
         # Make the job parameters file
         with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
+            input_filename = input_file.filename
+            if input_filename is None or input_filename.strip() == "":
+                input_filename = "None"
             if input_type == 'query':
                 # Get query names from input file
                 with open(os.path.join(out_job_dir, filename), 'r') as f2:
@@ -318,7 +325,7 @@ def out():
                 with open(os.path.join(out_job_dir, filename), 'r') as f2:
                     query_names = [line.strip().split()[0] for line in f2.readlines()]
                     query_names = list(set(query_names))
-            f.write(f"Query name(s): {', '.join(query_names)}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}")
+            f.write(f"Query name(s): {', '.join(query_names)}\nInput File Name: {input_filename}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}\nLabel File Name: {label_file.filename}\nLabel Database: {index_param}")
 
             # If email was provided, add it to the job parameters
             email = request.form.get('email')
