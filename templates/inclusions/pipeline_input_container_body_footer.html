@@ -83,6 +83,14 @@ MNAIHIGPFSITPAARGLHYGGLPHHQWTLYYGPREMAIKTLPDSYTSSEVRDEFSDIIAEFVIDARHRYAPDVLELVNS
             <p><b>Dynamic Labeling:</b></p>
             <!-- TODO: Make this pretty (like GB lf upload) -->
             <p>Label File: <input type="file" name="label-file" id="label-file-pipeline-input"></p>
+            <p>Select Provided Label Database: 
+                <select name="index-file" id="index-file">
+                    <option value="none">None</option>>
+                    <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
+                    <option value="anti_crispr">Anti-CRISPR Proteins (not exhaustive)</option>
+                    <option value="combined">All</option>
+                </select>
+            </p>
         </div>
 
     </div>

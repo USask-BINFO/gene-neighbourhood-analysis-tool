@@ -280,11 +280,10 @@ def out():
             index_file = ''
         elif index_file == 'defense':
             index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
-        elif index_file == 'anti_defense':
-            index_file = ''
-            # Not implemented
+        elif index_file == 'anti_crispr':
+            index_file = os.path.join(index_root, 'anti_crispr_data_label', 'Acr_Aca_master_sorted_080225.csv.idx')
         elif index_file == 'combined':
-            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+            index_file = os.path.join(index_root, 'combined_data_label', 'combined_data_label_sorted.csv.idx')
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
 
