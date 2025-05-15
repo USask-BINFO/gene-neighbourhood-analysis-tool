@@ -1,0 +1,24 @@
+Installation:
+
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/refs/heads/master/install.sh | bash
+
+// Should automatically add to .bashrc, but if not, add:
+
+export NVM_DIR="$HOME/.nvm"
+source "$NVM_DIR/nvm.sh"
+
+And resource .bashrc (source .bashrc)
+
+Then install node:
+
+nvm install 20
+nvm use 20
+
+Check install:
+
+node -v
+npm -v
+
+Install puppeteer (in, e.g., gnat/utils/node_tools/)
+
+npm install puppeteer
