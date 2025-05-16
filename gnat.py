@@ -315,6 +315,11 @@ def out():
             input_filename = input_file.filename
             if input_filename is None or input_filename.strip() == "":
                 input_filename = "None"
+
+            info_label_filename = label_file.filename
+            if info_label_filename is None or label_filename.strip() == "":
+                info_label_filename = "None"
+            
             if input_type == 'query':
                 # Get query names from input file
                 with open(os.path.join(out_job_dir, filename), 'r') as f2:
@@ -325,7 +330,7 @@ def out():
                 with open(os.path.join(out_job_dir, filename), 'r') as f2:
                     query_names = [line.strip().split()[0] for line in f2.readlines()]
                     query_names = list(set(query_names))
-            f.write(f"Query name(s): {', '.join(query_names)}\nInput File Name: {input_filename}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}\nLabel File Name: {label_file.filename}\nLabel Database: {index_param}")
+            f.write(f"Query name(s): {', '.join(query_names)}\nInput File Name: {input_filename}\nDatabase: {db_selection}\nInput type: {input_type}\nE-value: {request.form.get('evalue')}\nNumber of iterations: {request.form.get('numiter')}\nLength threshold: {request.form.get('length')}\nNumber of flanking genes: {request.form.get('numflanking')}\nPID threshold: {request.form.get('pid')}\nLabel File Name: {info_label_filename}\nLabel Database: {index_param}")
 
             # If email was provided, add it to the job parameters
             email = request.form.get('email')
