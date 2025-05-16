@@ -280,18 +280,37 @@ function showPreview(event, filePath) {
         if (xhr.readyState === 4 && xhr.status === 200) {
             var fileContent = xhr.responseText;
 
-            // Create an <svg> element to load the SVG content
-            var svgImage = document.createElement('svg');
-            svgImage.innerHTML = fileContent;
+            var tempWrapper = document.createElement('div');
+            tempWrapper.innerHTML = fileContent;
+
+            var svgElement = tempWrapper.querySelector('svg');
+            if (svgElement) {
+                // Remove fixed height/width if present
+                svgElement.removeAttribute('height');
+                svgElement.removeAttribute('width');
+
+                previewBox.innerHTML = '';
+                previewBox.appendChild(svgElement); // Append the SVG to DOM first so it gets rendered
+
+                requestAnimationFrame(() => {
+                    if (!svgElement.hasAttribute('viewBox')) {
+                        const bbox = svgElement.getBBox();
+                        svgElement.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+                    }
+                })
+
+                // Scale it to container size
+                svgElement.setAttribute('width', '100%');
+                svgElement.setAttribute('height', '100%');
+                svgElement.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                svgElement.style.display = 'block'; // Ensure it is displayed as a block element
+            }
 
             // Position the preview box near the mouse cursor
             var offsetX = 10; // Adjust X offset from cursor
             var offsetY = 20; // Adjust Y offset from cursor
             previewBox.style.left = (event.pageX + offsetX) + 'px';
             previewBox.style.top = (event.pageY + offsetY) + 'px';
-
-            // Append the <svg> element to the preview box
-            previewBox.appendChild(svgImage);
         }
     };
     xhr.send();
