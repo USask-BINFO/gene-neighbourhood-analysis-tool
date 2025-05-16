@@ -31,7 +31,7 @@ const path = require("path");
     });
 
     const resolvedString = await svgString;
-    const outputPath = fullPath.replace(/\.html$/, ".svg");
+    const outputPath = path.join(path.dirname(fullPath), ".representation.svg");
     fs.writeFileSync(outputPath, resolvedString);
     // console.log('SVG extracted and saved to', outputPath);
 
