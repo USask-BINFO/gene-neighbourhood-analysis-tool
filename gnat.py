@@ -317,7 +317,7 @@ def out():
                 input_filename = "None"
 
             info_label_filename = label_file.filename
-            if info_label_filename is None or label_filename.strip() == "":
+            if info_label_filename is None or info_label_filename.strip() == "":
                 info_label_filename = "None"
             
             if input_type == 'query':
