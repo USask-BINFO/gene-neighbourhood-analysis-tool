@@ -56,9 +56,17 @@
                 <h2>Job ID: {{ jobID }} Loading Information</h2>
             </div>
             <div class="alternate-colours">
+                {% set ns = namespace(failed=False) %}
                 {% for line in loading_info %}
+                    {% if 'Job failed' in line %}
+                        {% set ns.failed = True %}
+                    {% endif %}
                     <div class="container-body">
-                        <p>{{ line }}</p>
+                        {% if ns.failed %}
+                            <p style="color: red">{{ line }}</p>
+                        {% else %}
+                            <p style="color: black">{{ line }}</p>
+                        {% endif %}
                     </div>
                 {% endfor %}
             </div>
