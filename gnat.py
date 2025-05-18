@@ -106,17 +106,67 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
         return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
 
 @celery.task
-def run_clinker(gb_dir, plot_out_name, label_file_name):
+def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
+    # gb_dir is the output directory (contains the GB files now). Dirname should be the jobID
+    jobID = os.path.basename(gb_dir)
+
     files = glob.glob(os.path.join(gb_dir, '*.gb'))
 
     start_time = datetime.datetime.now()
 
     try:
+        # Get all accessions from the files
+        output_file = os.path.join(gb_dir, f'{jobID}.accessions')
+
+        for file in files:
+            subprocess.run([
+                os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'extract_accessions.py'),
+                file,
+                output_file,
+            ])
+
+        # Make sure all accessions are unique
+        subprocess.run([
+            'sort', '-u', output_file, '-o', output_file
+        ])
+
+        # If an index file was provided, extract the accessions from it
+        if index_file_name != '':
+            subprocess.run([
+                os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'get_index_subset.py'),
+                index_file_name,
+                index_file_name[:-4],
+                output_file,
+                os.path.join(gb_dir, f'{jobID}.tmp'),
+            ])
+        else:
+            # If no index file was provided, just make a blank file
+            subprocess.run([
+                'touch', os.path.join(gb_dir, f'{jobID}.tmp')
+            ])
+        
+        # Merge the index tmp file and the label file (if the label file is not blank, else just use the tmp file as the label file)
+        if os.path.getsize(label_file_name) > 0:
+            subprocess.run([
+                os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'modify_label_file.py'),
+                label_file_name,
+                '-l', os.path.join(gb_dir, f'{jobID}.tmp'),
+            ])
+            # Delete the tmp file
+            subprocess.run([
+                'rm', os.path.join(gb_dir, f'{jobID}.tmp')
+            ])
+        else:
+            # If the label file is blank, just use the tmp file as the label file
+            subprocess.run([
+                'mv', os.path.join(gb_dir, f'{jobID}.tmp'), label_file_name
+            ])
+
         subprocess.run([
             os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'run_clinker_main.sh')] +
             files + [
             '-p', plot_out_name,
-            '-lf', label_file_name
+            '-lf', label_file_name,
         ])
 
         time_elapsed = datetime.datetime.now() - start_time
@@ -410,6 +460,25 @@ def plot():
 
         # If we made it here, the correct number of files were uploaded with the right extensions, and they all have <=51 CDS features
 
+        # Parse the index label file
+        index_file = request.form.get("index-file")
+        index_root = '/binfo-nas1/data/Acr/label_file_db'
+
+        if index_file == 'none':
+            index_file = ''
+            index_param = "None"
+        elif index_file == 'defense':
+            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+            index_param = "Bacterial Defense Systems"
+        elif index_file == 'anti_crispr':
+            index_file = os.path.join(index_root, 'anti_crispr_data_label', 'Acr_Aca_master_sorted_080225.csv.idx')
+            index_param = "Anti-CRISPR Proteins"
+        elif index_file == 'combined':
+            index_file = os.path.join(index_root, 'combined_data_label', 'combined_data_label_sorted.csv.idx')
+            index_param = "All"
+        else:
+            return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
+
         # Generate a job ID (consisting of MMDD + three random alphanumeric characters) that hasn't already been taken
         jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
 
@@ -463,7 +532,8 @@ def plot():
         run_clinker.delay(
             out_job_dir,
             os.path.join(out_job_dir, f"{jobID}_manual.html"),
-            os.path.join(out_job_dir, label_filename)
+            os.path.join(out_job_dir, label_filename),
+            index_file,
         )
 
         # Make a .loading file in the output directory
@@ -478,6 +548,8 @@ def plot():
                 f.write(f"\nLabel file: {label_file.filename}")
             else:
                 f.write("\nLabel file: None")
+
+            f.write(f"\nLabel Database: {index_param}")
 
             # If email was provided, add it to the job parameters
             email = request.form.get('email')
