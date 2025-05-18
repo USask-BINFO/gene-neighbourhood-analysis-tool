@@ -274,8 +274,11 @@ function showPreview(event, filePath) {
     previewBox.style.display = 'block';
     previewBox.innerHTML = ''; // Clear previous content
 
+    const filename = filePath.substring(filePath.lastIndexOf('/') + 1);
+    const base = filename.endsWith('.html') ? filename.slice(0, -5) : filename;
+
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath + "/../.representation.svg"), true);
+    xhr.open('GET', '/read_file?path=' + encodeURIComponent(filePath + "/../." + base + ".svg"), true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
             var fileContent = xhr.responseText;
