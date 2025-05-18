@@ -60,12 +60,13 @@ celery = Celery(
     broker_connection_retry_on_startup=True,
 )
 
-@celery.task
-def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, label_file, index_file):
+@celery.task(queue='query')
+def run_pipe_query(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, label_file, index_file):
     index_flag = True if index_file != '' else False
 
     args = [
         os.path.join(gnat_script_directory, 'gnat_main.sh'),
+        '-q', input_file,
         '-s', script_directory,
         '-d', database,
         '-ot', jobID,
@@ -79,15 +80,8 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
         '-if', index_file,
     ]
 
-    if datatype == 'query':
-        args += ['-q', input_file]
-    elif datatype == 'psiblast':
-        args += ['-p', input_file]
-    else:
-        return render_template('index.html', title="GNAT Home", error=f'Invalid input type: "{datatype}". This error should never occur, please submit a bug report.')
-    
-    # if index_flag:
-    #     args += ['-if', index_file]
+    if datatype != 'query':
+        return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running Query pipeline: "{datatype}". This error should never occur, please submit a bug report.')
 
     try:
         start_time = datetime.datetime.now()
@@ -105,7 +99,47 @@ def run_pipe(input_file, database, jobID, out_job_dir, datatype, evalue, num_ite
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
 
-@celery.task
+@celery.task(queue='psiblast')
+def run_pipe_psiblast(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, label_file, index_file):
+    # Celery task to run the pipeline for PSI-BLAST input. Separated from Query since the query task takes much longer and PSI-BLAST input
+    # designed to be fast. Kind of useless if you have to wait in the queue for all Query jobs to finish.
+
+    args = [
+        os.path.join(gnat_script_directory, 'gnat_main.sh'),
+        '-p', input_file,
+        '-s', script_directory,
+        '-d', database,
+        '-ot', jobID,
+        '-ol', out_job_dir,
+        '-e', evalue,
+        '-i', num_iterations,
+        '-l', length_threshold,
+        '-n', num_flanking_genes,
+        '-pid', pid_threshold,
+        '-lf', label_file,
+        '-if', index_file,
+    ]
+
+    if datatype != 'psiblast':
+        return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running PSI-BLAST pipeline: "{datatype}". This error should never occur, please submit a bug report.')
+
+    try:
+        start_time = datetime.datetime.now()
+
+        subprocess.run(args)
+
+        time_elapsed = datetime.datetime.now() - start_time
+
+        gb_dir = os.path.join(out_job_dir, jobID)
+
+        insert_time_elapsed(str(time_elapsed), gb_dir)
+
+        notify_user(gb_dir, jobID)
+
+    except subprocess.CalledProcessError as e:
+        return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
+
+@celery.task(queue='clinker')
 def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
     # gb_dir is the output directory (contains the GB files now). Dirname should be the jobID
     jobID = os.path.basename(gb_dir)
@@ -288,7 +322,7 @@ def out():
         errors = []
         if 'invalid' in parsed_input.keys() and parsed_input['invalid']:
             for error in parsed_input['invalid']:
-                if input_type == 'fasta':
+                if input_type == 'query':
                     errors.append({"message": error['error'], "line": error['header'] + '\n' + error['line']})
                 else:
                     errors.append({"message": error['error'], "line": error['line']})
@@ -391,20 +425,38 @@ def out():
                 f.write("\nEmail: None")
 
         # Run pipeline with celery
-        run_pipe.delay(
-            filename, 
-            database,
-            jobID, 
-            output_directory, 
-            input_type,
-            request.form.get('evalue'),
-            request.form.get('numiter'),
-            request.form.get('length'),
-            request.form.get('numflanking'),
-            request.form.get('pid'),
-            os.path.join(out_job_dir, label_filename),
-            index_file
+        if input_type == 'query':
+            run_pipe_query.delay(
+                filename, 
+                database,
+                jobID, 
+                output_directory, 
+                input_type,
+                request.form.get('evalue'),
+                request.form.get('numiter'),
+                request.form.get('length'),
+                request.form.get('numflanking'),
+                request.form.get('pid'),
+                os.path.join(out_job_dir, label_filename),
+                index_file
             )
+        elif input_type == 'psiblast':
+            run_pipe_psiblast.delay(
+                filename, 
+                database,
+                jobID, 
+                output_directory, 
+                input_type,
+                request.form.get('evalue'),
+                request.form.get('numiter'),
+                request.form.get('length'),
+                request.form.get('numflanking'),
+                request.form.get('pid'),
+                os.path.join(out_job_dir, label_filename),
+                index_file
+            )
+        else:
+            return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running pipeline: "{input_type}". This error should never occur, please submit a bug report.')
 
         # Wait for a bit so the job directory and loading file are created before redirecting to the loading page
         sleep(1.5)
