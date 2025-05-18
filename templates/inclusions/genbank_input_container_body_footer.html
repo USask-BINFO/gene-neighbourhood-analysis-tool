@@ -7,8 +7,18 @@
             <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
             <input type="file" id="genbank-file-input" name="files[]" multiple>
         </div>
-        <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
-        <ul id="uploaded-file-list" class="uploaded-file-list">
+        <div style="width: 100%; padding: 0 2.5%; margin: 8px 0;">
+            <p>Select Provided Label Database (Optional): 
+                <select name="index-file" id="index-file">
+                    <option value="none">None</option>>
+                    <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
+                    <option value="anti_crispr">Anti-CRISPR Proteins (not exhaustive)</option>
+                    <option value="combined">All</option>
+                </select>
+            </p>
+        </div>
+        <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%; margin: 8px 0;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
+        <ul id="uploaded-file-list" class="uploaded-file-list" style="margin: 8px 0;">
             <p id="uploaded-files-message">Uploaded files (0):</p>
         </ul>
     </div>
