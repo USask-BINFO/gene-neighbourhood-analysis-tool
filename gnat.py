@@ -195,12 +195,22 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
             subprocess.run([
                 'mv', os.path.join(gb_dir, f'{jobID}.tmp'), label_file_name
             ])
+        
+        # Make the svg map file
+        svg_map_filename = os.path.join(gb_dir, f'.{jobID}_svg_map.txt')
+
+        if not os.path.exists(svg_map_filename):
+            subprocess.run([
+                'touch', svg_map_filename
+            ])
 
         subprocess.run([
             os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'run_clinker_main.sh')] +
             files + [
             '-p', plot_out_name,
             '-lf', label_file_name,
+            '-gf', 'true',
+            '-sm', svg_map_filename
         ])
 
         time_elapsed = datetime.datetime.now() - start_time
