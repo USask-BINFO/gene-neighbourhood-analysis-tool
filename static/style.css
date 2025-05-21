@@ -652,6 +652,7 @@ header nav a:hover {
         display: flex;
         flex-direction: column;
         height: 100%;
+        position: relative;
     }
 
         .output-area .file-container .file-header {
@@ -716,7 +717,7 @@ header nav a:hover {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 20px;
-    padding: 10px;
+    padding: 15px 20px;
 }
 
 .card {
@@ -752,3 +753,58 @@ header nav a:hover {
     text-align: center;
     word-wrap: break-word;
 }
+
+/* Spinner style */
+#loading {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 1000;
+}
+
+.spinner-container {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 200px;
+  }
+  
+  .spinner {
+	position: relative;
+	width: 100px;
+	height: 100px;
+  }
+  
+  .dot {
+	--i: 0;
+	--angle: calc(var(--i) * 45deg); /* 8 dots around 360° */
+	--radius: 40px;
+  
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: rotate(var(--angle)) translate(var(--radius)) rotate(calc(-1 * var(--angle)));
+  }
+  
+  .dot::before {
+	content: '';
+	display: block;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background-color: #105938;
+	animation: pulse 1.5s infinite;
+	animation-delay: calc((7 - var(--i)) * -0.1875s); /* clockwise delay cycle */
+  }
+  
+  @keyframes pulse {
+	0%, 100% {
+	  transform: scale(1);
+	  opacity: 0; /* invisible at smallest */
+	}
+	50% {
+	  transform: scale(1.5);
+	  opacity: 1; /* fully visible at largest */
+	}
+  }

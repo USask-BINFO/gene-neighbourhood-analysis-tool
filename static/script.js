@@ -23,6 +23,8 @@ function loadFile(filePath) {
     const fileContainerDiv = document.getElementById('file-content');
     let iframe = fileContainerDiv.querySelector('iframe');
 
+    document.getElementById('loading').style.display = 'block';
+
     // Create iframe if it doesn't exist yet
     if (iframe === null) {
         // Create iframe
@@ -34,14 +36,6 @@ function loadFile(filePath) {
         iframe = document.createElement('iframe');
         fileContainerDiv.appendChild(iframe);
     }
-
-    var iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
-
-    // Display a loading icon
-    iframeDocument.open();
-    // Make sure image is centered in the iframe
-    iframeDocument.write('<img src="../static/images/loading.svg" alt="Loading..." id="loading-icon" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100px; height: 100px;"/>');
-    iframeDocument.close();
 
     document.getElementById('file-header').style.display = 'flex';
     document.getElementById('file-header').querySelector('h2').innerHTML = "Loading " + filePath.split('/').pop();
@@ -80,6 +74,9 @@ function loadFile(filePath) {
         iframeDocument.open();
         iframeDocument.write(fileContent);
         iframeDocument.close();
+
+        // Hide the loading icon
+        document.getElementById('loading').style.display = 'none';
     }
 
     // Add file path to hidden <p> element
