@@ -102,7 +102,7 @@
     {% endif %}
 
     <!-- Dashboard things -->
-    <div id="dashboard" class="dashboard" style="display: none;">
+    <div id="dashboard" class="dashboard" style="display: block;">
         <div style="display: flex; align-items: center; background-color: #D0D0CE; padding-bottom: 5px;">
             <h1 style="padding-right: 10px; padding-left: 15px;">GNAT Dashboard</h1>
             <div class="dashboard-button" style="padding-right: 10px; padding-top: 6px;">
@@ -194,7 +194,6 @@
             dashboard.style.display = "block";
             if (!isDashboardLoaded) {
                 loadDashboard();
-                isDashboardLoaded = true;
             }
         } else {
             dashboard.style.display = "none";
@@ -278,11 +277,19 @@
         .catch(err => {
             console.error('Failed to load *_svg_map.txt:', err);
         });
+
+        isDashboardLoaded = true;
+
+        // Have to turn it off and on again to get the Grid to populate
+        toggleDashboard();
+        toggleDashboard();
     }
 
     // Load the dashboard when the page loads
     document.addEventListener('DOMContentLoaded', function () {
-        toggleDashboard();
+        if (dashboard.style.display === "block") {
+            loadDashboard();
+        }
     });
 
 </script>
