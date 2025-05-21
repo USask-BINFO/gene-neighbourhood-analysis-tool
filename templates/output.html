@@ -265,5 +265,11 @@
             console.error('Failed to load *_svg_map.txt:', err);
         });
     }
+
+    // Load the dashboard when the page loads
+    document.addEventListener('DOMContentLoaded', function () {
+        toggleDashboard();
+    });
+
 </script>
 </html>
