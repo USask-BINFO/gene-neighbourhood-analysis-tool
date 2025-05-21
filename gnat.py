@@ -776,7 +776,7 @@ def read_file():
                 contents = f.read()
 
         # If file isn't an html file, wrap each line of the file in a <p> element
-        if not (file_path.endswith('.html') or file_path.endswith('.svg')):
+        if not (file_path.endswith('.html') or file_path.endswith('.svg') or file_path.endswith('_svg_map.txt')):
             contents = '<style>.textp { margin: 0; padding: 0; white-space: pre-wrap; word-wrap: break-word; }</style><p class="textp">' + contents.replace('\n', '</p><p class=textp>') + '</p>'
 
         return contents
