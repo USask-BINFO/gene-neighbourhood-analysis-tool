@@ -16,12 +16,19 @@
         <div class="directory-container" id="directory-container">
             <div class="directory-header">
                 <h1 id="jobID">{{ tree.name }}</h1>
-                <button class="directory-header-button" id="dhb">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
-                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-                    </svg>
-                </button>
+                <div style="display: flex; align-items: center;">
+                    <div class="dashboard-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-grid-3x3-gap" viewBox="0 0 16 16">
+                            <path d="M4 2v2H2V2zm1 12v-2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m5 10v-2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1M9 2v2H7V2zm5 0v2h-2V2zM4 7v2H2V7zm5 0v2H7V7zm5 0h-2v2h2zM4 12v2H2v-2zm5 0v2H7v-2zm5 0v2h-2v-2zM12 1a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm-1 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zm1 4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z"/>
+                        </svg>
+                    </div>
+                    <button class="directory-header-button" id="dhb">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div id="favourites-container" style="display: none">
                 <div class="grey-divider"></div>
@@ -79,6 +86,19 @@
         <div class="container-footer"></div>
     </div>
     {% endif %}
+
+    <!-- Dashboard things -->
+    <div id="dashboard" class="dashboard" style="display: none;">
+        <div style="display: flex; align-items: center; background-color: #D0D0CE; margin-bottom: 10px;">
+            <h1 style="padding-right: 10px; padding-left: 15px;">GNAT Dashboard</h1>
+            <div class="dashboard-button" style="padding-right: 10px; padding-top: 6px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-grid-3x3-gap" viewBox="0 0 16 16">
+                    <path d="M4 2v2H2V2zm1 12v-2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m5 10v-2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m0-5V2a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1M9 2v2H7V2zm5 0v2h-2V2zM4 7v2H2V7zm5 0v2H7V7zm5 0h-2v2h2zM4 12v2H2v-2zm5 0v2H7v-2zm5 0v2h-2v-2zM12 1a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm-1 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1zm1 4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="grid" id="grid" data-jobid="{{ tree.name }}"></div>
+    </div>
 </body>
 
 <script>
@@ -148,5 +168,102 @@
         // Load the favourites
         fetchFavourites(document.getElementById("jobID").textContent);
     })
+
+    // Add listener to the dashboard buttons
+    const dashboard = document.getElementById("dashboard");
+    const dashboardButtons = document.querySelectorAll(".dashboard-button");
+
+    let isDashboardLoaded = false;
+
+    function toggleDashboard() {
+        if (dashboard.style.display === "none") {
+            dashboard.style.display = "block";
+            if (!isDashboardLoaded) {
+                loadDashboard();
+                isDashboardLoaded = true;
+            }
+        } else {
+            dashboard.style.display = "none";
+        }
+    }
+
+    dashboardButtons.forEach(button => {
+        button.addEventListener('click', toggleDashboard);
+    });
+
+
+    function loadDashboard() {
+        const jobID = document.getElementById('grid').getAttribute('data-jobid').trim();
+        const svg_map_path = jobID + '/.' + jobID + '_svg_map.txt';
+        fetch('/read_file?path=' + encodeURIComponent(svg_map_path))
+            .then(response => response.text())
+            .then(text => {
+                const grid = document.getElementById('grid');
+                const lines = text.trim().split('\n');
+
+                lines.forEach(line => {
+                    if (!line.includes(':')) {
+                        return;
+                    }
+                
+                let [svgPath, htmlPath] = line.split(':');
+
+                svgPath = jobID + '/' + svgPath;
+                htmlPath = jobID + '/' + htmlPath;
+
+                const link = document.createElement('a');
+                link.className = 'card';
+                // link.path = encodeURIComponent(htmlPath);
+                link.addEventListener('click', function() {
+                    loadFile(htmlPath);
+                    toggleDashboard();
+                })
+
+                // Get the SVG content and inline it
+                fetch('/read_file?path=' + encodeURIComponent(svgPath))
+                    .then(res => res.text())
+                    .then(svgContent => {
+                        const temp = document.createElement('div');
+                        temp.innerHTML = svgContent;
+                        const svg = temp.querySelector('svg');
+
+                        if (svg) {
+                            svg.removeAttribute('height');
+                            svg.removeAttribute('width');
+
+                            link.appendChild(svg);
+
+                            requestAnimationFrame(() => {
+                                if (!svg.hasAttribute('viewBox')) {
+                                    const bbox = svg.getBBox();
+                                    svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+                                }
+                            })
+
+                            svg.setAttribute('width', '100%');
+                            svg.setAttribute('height', '100%');
+                            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                        } else {
+                            const errorText = document.createElement('div');
+                            errorText.textContent = 'SVG not found or invalid';
+                            link.appendChild(errorText);
+                        }
+
+                        const label = document.createElement('div');
+                        label.className = 'label';
+                        label.textContent = htmlPath.split('/').pop().replace(/\.html$/, '');
+                        link.appendChild(label);
+
+                        grid.appendChild(link);
+                    })
+                .catch(err => {
+                    console.error("Failed to load SVG:", svgPath, err);
+                });
+            });
+        })
+        .catch(err => {
+            console.error('Failed to load *_svg_map.txt:', err);
+        });
+    }
 </script>
 </html>

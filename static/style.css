@@ -560,6 +560,20 @@ header nav a:hover {
                     cursor: pointer;
                 }
 
+            .dashboard-button {
+                margin: 0;
+                margin-right: 5px;
+                margin-left: 5px;
+                border: none;
+                background-color: transparent;
+                color: #105938
+            }
+
+                .dashboard-button:hover {
+                    color: #197650;
+                    cursor: pointer;
+                }
+
         .directory-container *:hover {
             cursor: pointer;
         }
@@ -683,4 +697,57 @@ header nav a:hover {
     font-size: 10pt;
     font-family: monospace;
     margin-left: 5%;
+}
+
+/* Dashboard Formatting */
+.dashboard {
+    z-index: 500;
+    position: fixed;
+    top: var(--header-height, 60px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(100vh - var(--header-height, 60px));
+    background: #FFFFFF;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 0 10px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-decoration: none;
+    color: inherit;
+}
+
+.card:hover {
+    transform: scale(1.02);
+    box-shadow: 3px 3px 12px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+.card svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: pointer;
+}
+
+.label {
+    margin-top: 8px;
+    font-size: 0.9em;
+    text-align: center;
+    word-wrap: break-word;
 }
