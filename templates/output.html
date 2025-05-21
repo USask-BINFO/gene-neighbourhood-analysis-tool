@@ -205,7 +205,7 @@
     });
 
 
-    function loadDashboard() {
+    function loadDashboard(retries = 3, delay = 500) {
         const jobID = document.getElementById('grid').getAttribute('data-jobid').trim();
         const svg_map_path = jobID + '/.' + jobID + '_svg_map.txt';
         const grid = document.getElementById('grid');
@@ -213,7 +213,17 @@
         fetch('/read_file?path=' + encodeURIComponent(svg_map_path))
             .then(response => response.text())
             .then(text => {
-                const lines = text.trim().split('\n');
+                const lines = text.trim().split('\n').filter(line => line.includes(':'));
+
+                if (lines.length === 0) {
+                    if (retries > 0) {
+                        console.warn(`Dashboard data not ready, retrying in ${delay}ms... (${retries} retries left)`);
+                        setTimeout(() => loadDashboard(retries - 1, delay), delay);
+                    } else {
+                        console.error('Dashboard data not ready after multiple attempts.');
+                    }
+                    return;
+                }
 
                 const cardElements = [];
 
@@ -284,17 +294,14 @@
             });
 
         isDashboardLoaded = true;
-
-        // Have to turn it off and on again to get the Grid to populate
-        toggleDashboard();
-        toggleDashboard();
     }
 
     // Load the dashboard when the page loads
     document.addEventListener('DOMContentLoaded', function () {
-        if (dashboard.style.display === "block") {
+        console.log("Job ID: " + document.getElementById('grid').getAttribute('data-jobid').trim());
+        requestAnimationFrame(() => {
             loadDashboard();
-        }
+        });
     });
 
 </script>
