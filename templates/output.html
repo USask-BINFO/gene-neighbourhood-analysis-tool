@@ -208,75 +208,80 @@
     function loadDashboard() {
         const jobID = document.getElementById('grid').getAttribute('data-jobid').trim();
         const svg_map_path = jobID + '/.' + jobID + '_svg_map.txt';
+        const grid = document.getElementById('grid');
+
         fetch('/read_file?path=' + encodeURIComponent(svg_map_path))
             .then(response => response.text())
             .then(text => {
-                const grid = document.getElementById('grid');
                 const lines = text.trim().split('\n');
 
-                lines.forEach(line => {
+                const cardElements = [];
+
+                lines.forEach((line, index) => {
                     if (!line.includes(':')) {
                         return;
                     }
                 
-                let [svgPath, htmlPath] = line.split(':');
+                    let [svgPath, htmlPath] = line.split(':');
+                    svgPath = jobID + '/' + svgPath;
+                    htmlPath = jobID + '/' + htmlPath;
 
-                svgPath = jobID + '/' + svgPath;
-                htmlPath = jobID + '/' + htmlPath;
+                    // Create a placeholder card
+                    const link = document.createElement('a');
+                    link.className = 'card';
+                    grid.appendChild(link);
+                    cardElements.push(link);
 
-                const link = document.createElement('a');
-                link.className = 'card';
-                // link.path = encodeURIComponent(htmlPath);
-                link.addEventListener('click', function() {
-                    loadFile(htmlPath);
-                    toggleDashboard();
-                })
-
-                // Get the SVG content and inline it
-                fetch('/read_file?path=' + encodeURIComponent(svgPath))
-                    .then(res => res.text())
-                    .then(svgContent => {
-                        const temp = document.createElement('div');
-                        temp.innerHTML = svgContent;
-                        const svg = temp.querySelector('svg');
-
-                        if (svg) {
-                            svg.removeAttribute('height');
-                            svg.removeAttribute('width');
-
-                            link.appendChild(svg);
-
-                            requestAnimationFrame(() => {
-                                if (!svg.hasAttribute('viewBox')) {
-                                    const bbox = svg.getBBox();
-                                    svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
-                                }
-                            })
-
-                            svg.setAttribute('width', '100%');
-                            svg.setAttribute('height', '100%');
-                            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-                        } else {
-                            const errorText = document.createElement('div');
-                            errorText.textContent = 'SVG not found or invalid';
-                            link.appendChild(errorText);
-                        }
-
-                        const label = document.createElement('div');
-                        label.className = 'label';
-                        label.textContent = htmlPath.split('/').pop().replace(/\.html$/, '');
-                        link.appendChild(label);
-
-                        grid.appendChild(link);
+                    // link.path = encodeURIComponent(htmlPath);
+                    link.addEventListener('click', function() {
+                        loadFile(htmlPath);
+                        toggleDashboard();
                     })
-                .catch(err => {
-                    console.error("Failed to load SVG:", svgPath, err);
+
+                    // Get the SVG content and inline it
+                    fetch('/read_file?path=' + encodeURIComponent(svgPath))
+                        .then(res => res.text())
+                        .then(svgContent => {
+                            const temp = document.createElement('div');
+                            temp.innerHTML = svgContent;
+                            const svg = temp.querySelector('svg');
+
+                            if (svg) {
+                                svg.removeAttribute('height');
+                                svg.removeAttribute('width');
+
+                                requestAnimationFrame(() => {
+                                    if (!svg.hasAttribute('viewBox')) {
+                                        const bbox = svg.getBBox();
+                                        svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+                                    }
+                                })
+
+                                svg.setAttribute('width', '100%');
+                                svg.setAttribute('height', '100%');
+                                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+                                cardElements[index].appendChild(svg);
+
+                            } else {
+                                const errorText = document.createElement('div');
+                                errorText.textContent = 'SVG not found or invalid';
+                                cardElements[index].appendChild(errorText);
+                            }
+
+                            const label = document.createElement('div');
+                            label.className = 'label';
+                            label.textContent = htmlPath.split('/').pop().replace(/\.html$/, '');
+                            cardElements[index].appendChild(label);
+                        })
+                    .catch(err => {
+                        console.error("Failed to load SVG:", svgPath, err);
+                    });
                 });
+            })
+            .catch(err => {
+                console.error('Failed to load *_svg_map.txt:', err);
             });
-        })
-        .catch(err => {
-            console.error('Failed to load *_svg_map.txt:', err);
-        });
 
         isDashboardLoaded = true;
 
