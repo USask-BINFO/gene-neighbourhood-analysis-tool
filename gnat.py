@@ -195,6 +195,9 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
             subprocess.run([
                 'mv', os.path.join(gb_dir, f'{jobID}.tmp'), label_file_name
             ])
+
+        with open(os.path.join(gb_dir, '.loading_clinker.txt'), 'a') as f:
+            f.write('\nLabel file created.')
         
         # Make the svg map file
         svg_map_filename = os.path.join(gb_dir, f'.{jobID}_svg_map.txt')
@@ -212,6 +215,10 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
             '-gf', 'true',
             '-sm', svg_map_filename
         ])
+
+        # Add "Job finished" to loading info file
+        with open(os.path.join(gb_dir, '.loading_clinker.txt'), 'a') as f:
+            f.write('\nJob finished!')
 
         time_elapsed = datetime.datetime.now() - start_time
 
@@ -374,13 +381,13 @@ def out():
             index_file = ''
             index_param = "None"
         elif index_file == 'defense':
-            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+            index_file = os.path.join(index_root, 'defense_finder_data_label_updated', 'defense_finder_data_label.csv.idx')
             index_param = "Bacterial Defense Systems"
         elif index_file == 'anti_crispr':
-            index_file = os.path.join(index_root, 'anti_crispr_data_label', 'Acr_Aca_master_sorted_080225.csv.idx')
+            index_file = os.path.join(index_root, 'anti_crispr_data_label_updated', 'Acr_Aca_master_sorted_080225.csv.idx')
             index_param = "Anti-CRISPR Proteins"
         elif index_file == 'combined':
-            index_file = os.path.join(index_root, 'combined_data_label', 'combined_data_label_sorted.csv.idx')
+            index_file = os.path.join(index_root, 'combined_data_label_updated', 'combined_data_label_sorted.csv.idx')
             index_param = "All"
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
@@ -530,13 +537,13 @@ def plot():
             index_file = ''
             index_param = "None"
         elif index_file == 'defense':
-            index_file = os.path.join(index_root, 'defense_finder_data_label', 'defense_finder_data_label.csv.idx')
+            index_file = os.path.join(index_root, 'defense_finder_data_label_updated', 'defense_finder_data_label.csv.idx')
             index_param = "Bacterial Defense Systems"
         elif index_file == 'anti_crispr':
-            index_file = os.path.join(index_root, 'anti_crispr_data_label', 'Acr_Aca_master_sorted_080225.csv.idx')
+            index_file = os.path.join(index_root, 'anti_crispr_data_label_updated', 'Acr_Aca_master_sorted_080225.csv.idx')
             index_param = "Anti-CRISPR Proteins"
         elif index_file == 'combined':
-            index_file = os.path.join(index_root, 'combined_data_label', 'combined_data_label_sorted.csv.idx')
+            index_file = os.path.join(index_root, 'combined_data_label_updated', 'combined_data_label_sorted.csv.idx')
             index_param = "All"
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid index file selection. This error should never occur, please submit a bug report. Selection: {index_file}')
