@@ -205,7 +205,7 @@
     });
 
 
-    function loadDashboard(retries = 3, delay = 500) {
+    function loadDashboard(retries = 10, delay = 500) {
         const jobID = document.getElementById('grid').getAttribute('data-jobid').trim();
         const svg_map_path = jobID + '/.' + jobID + '_svg_map.txt';
         const grid = document.getElementById('grid');
