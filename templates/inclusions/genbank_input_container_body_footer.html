@@ -1,26 +1,31 @@
 <form id="genbankForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data">
-    <div class="container-body" style="padding: 10px">
-        <div style="width: 100%; padding: 0 2.5% 10px 2.5%;">
-            {% include 'inclusions/email_input.html' %}
+    <div class="container-body" style="padding: 10px; display: flex; gap: 10px; align-items: flex-start;">
+        <div class="input-elements" id="input-elements-gb" style="flex: 1 1 67%; max-width: 67%; min-width: 0;">
+            <div style="width: 100%; padding: 0 2.5% 10px 2.5%;">
+                {% include 'inclusions/email_input.html' %}
+            </div>
+            <div id="file-drop-area">
+                <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
+                <input type="file" id="genbank-file-input" name="files[]" multiple>
+            </div>
+            <div style="width: 100%; padding: 0 2.5%; margin: 8px 0;">
+                <p>Select Provided Label Database (Optional): 
+                    <select name="index-file" id="index-file">
+                        <option value="none">None</option>>
+                        <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
+                        <option value="anti_crispr">Anti-CRISPR Proteins (not exhaustive)</option>
+                        <option value="combined">All</option>
+                    </select>
+                </p>
+            </div>
+            <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%; margin: 8px 0;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
+            <ul id="uploaded-file-list" class="uploaded-file-list" style="margin: 8px 0;">
+                <p id="uploaded-files-message">Uploaded files (0):</p>
+            </ul>
         </div>
-        <div id="file-drop-area">
-            <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
-            <input type="file" id="genbank-file-input" name="files[]" multiple>
+        <div class="flowchart-container" id="flowchart-container-gb" style="flex: 0 0 33%; max-height: 100%; overflow: hidden;">
+            <img id="flowchart-gb" src="{{ url_for('static', filename='svg/genbank_input.drawio.svg') }}" alt="Flowchart for GenBank Input" style="width: 100%; height: auto; max-height: 300px;">
         </div>
-        <div style="width: 100%; padding: 0 2.5%; margin: 8px 0;">
-            <p>Select Provided Label Database (Optional): 
-                <select name="index-file" id="index-file">
-                    <option value="none">None</option>>
-                    <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
-                    <option value="anti_crispr">Anti-CRISPR Proteins (not exhaustive)</option>
-                    <option value="combined">All</option>
-                </select>
-            </p>
-        </div>
-        <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%; margin: 8px 0;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
-        <ul id="uploaded-file-list" class="uploaded-file-list" style="margin: 8px 0;">
-            <p id="uploaded-files-message">Uploaded files (0):</p>
-        </ul>
     </div>
 
     <!-- Footer elements, including submit button -->
