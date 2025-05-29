@@ -131,7 +131,7 @@ def verify_label(lines):
         result['valid'].append(header)
 
 
-    elif lines[0].lower().startswith('accession'):
+    elif lines[0].lower().startswith('accession') or lines[0].lower().startswith('all_accessions'):
         header = lines.pop(0)
         result['valid'].append("#" + ','.join(header.split()))
 
@@ -151,6 +151,10 @@ def verify_label(lines):
                 result['invalid'].append({'line': ','.join(line), 'error':f"Line has too few items: {len(line)}. Expected >= 3."})
 
             else:
+                if line[1].strip() == "" and line[2].strip() == "":
+                    result['valid'].append(','.join(line)) # Added flag for new LF format having blanks for colour-only lines
+                    continue
+                
                 try:
                     Decimal(line[2])
                 except decimal.InvalidOperation:
@@ -209,7 +213,7 @@ def parse_file(file, format, text=False):
 
         elif format == 'label':
             if not allowed_file_extension(file.filename, ['label', 'csv', 'tsv']):
-                return {'invalid': [{'error': 'Invalid file extension. Please upload a .label/.csv/.tsv file.', 'line': ''}]} 
+                return {'invalid': [{'error': 'Invalid file extension. Please upload a .label/.csv file.', 'line': ''}]} 
             lines = file.read().decode('utf-8').splitlines()
             lines = [line for line in lines if line.strip() != '']
             return verify_label(lines)
