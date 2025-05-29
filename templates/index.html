@@ -88,6 +88,9 @@
     var genbankInputContainer = document.getElementById('genbank-input-container');
     var utilContainer = document.getElementById('util-input-container');
 
+    var fastaFlowchart = document.getElementById('flowchart-fasta');
+    var psiblastFlowchart = document.getElementById('flowchart-psiblast');
+
     tabs.forEach(tab => {
         tab.addEventListener('click', function() {
             tabs.forEach(tab => {
@@ -105,8 +108,12 @@
             // Show the selected container body
             if (inputType === 'FASTA') {
                 pipelineInputContainer.style.display = 'block';
+                fastaFlowchart.style.display = 'block';
+                psiblastFlowchart.style.display = 'none';
             } else if (inputType === 'PSI-BLAST') {
                 pipelineInputContainer.style.display = 'block';
+                fastaFlowchart.style.display = 'none';
+                psiblastFlowchart.style.display = 'block';
             } else if (inputType === 'GenBank') {
                 genbankInputContainer.style.display = 'block';
             } else if (inputType === 'Utils') {

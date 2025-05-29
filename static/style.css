@@ -3,6 +3,10 @@
     word-wrap: break-word;
 }
 
+html {
+    overflow-y: scroll;
+}
+
 body {
     background-color: #FFFFFF;
     font-family: 'Open Sans', sans-serif;
@@ -425,7 +429,7 @@ header nav a:hover {
 
     .button-container {
         display: flex;
-        justify-content: flex-end;
+        /* justify-content: flex-end; */
         align-items: center;
         width: 100%;
         padding: 10px;
