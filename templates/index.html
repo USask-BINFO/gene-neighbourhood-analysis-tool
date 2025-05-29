@@ -9,48 +9,69 @@
     <!-- Error elements -->
     {% include 'inclusions/error_container.html' %}
 
-    <!-- Input elements -->
-    <div class="container">
-        <div class="container-header">
-            <div class="tab-container">
-                <div class="input-header">
-                    <h3>Input Type:</h3>
-                </div> 
-                <div class="tab selected full" id="querytab" data-tab-short="Query" data-tab-long="Query Sequence">
-                    <!-- <h3>from</h3><h2>Query Sequence</h2> -->
-                    <h2>Query Sequence</h2>
-                </div>
-                <div class="tab unselected full" id="psiblastouttab" data-tab-short="PSI-BLAST" data-tab-long="PSI-BLAST Output">
-                    <h2>PSI-BLAST Output</h2>
-                </div>
-                <div class="tab unselected full" id="genbankfilestab" data-tab-short="GenBank" data-tab-long="GenBank Files">
-                    <h2>GenBank Files</h2>
-                </div>
-                <div class="tab unselected full" id="labeltab" data-tab-short="Label/Acc" data-tab-long="Label File/Accessions">
-                    <h2>Label File/Accessions</h2>
+    <!-- <div id="side-by-side" style="display: flex; gap: 10px; width: 100%; height: 100%;"> -->
+        <!-- Input elements -->
+        <div class="container"> <!-- style="margin-right: 0; flex: 1 1 67%;"> -->
+            <div class="container-header">
+                <div class="tab-container">
+                    <div class="input-header">
+                        <h3>Input Type:</h3>
+                    </div> 
+                    <div class="tab selected full" id="querytab" data-tab-short="FASTA" data-tab-long="FASTA Sequence">
+                        <!-- <h3>from</h3><h2>Query Sequence</h2> -->
+                        <h2>FASTA Sequence</h2>
+                    </div>
+                    <div class="tab unselected full" id="psiblastouttab" data-tab-short="PSI-BLAST" data-tab-long="PSI-BLAST Output">
+                        <h2>PSI-BLAST Output</h2>
+                    </div>
+                    <div class="tab unselected full" id="genbankfilestab" data-tab-short="GenBank" data-tab-long="GenBank Files">
+                        <h2>GenBank Files</h2>
+                    </div>
+                    <div class="tab unselected full" id="utiltab" data-tab-short="Utils" data-tab-long="Utilities">
+                        <h2>Utilities</h2>
+                    </div>
                 </div>
             </div>
+
+            <!-- <div id="email-input-container">
+            </div> -->
+
+            <!-- Query and PSI-BLAST out as input tab forms (container body and footer) -->
+            <div id="pipeline-input-container">
+                {% include 'inclusions/pipeline_input_container_body.html' %}
+            </div>
+
+            <!-- GenBank Files as input tab form (container body and footer) -->
+            <div id="genbank-input-container" style="display:none;">
+                {% include 'inclusions/genbank_input_container_body.html' %}
+            </div>
+
+            <!-- Label Files/Accessions as input tab form (container body and footer) -->
+            <div id="util-input-container" style="display:none;">
+                {% include 'inclusions/utilities_container_body.html' %}
+            </div>
+
+            <div class="container-footer">
+
+            </div>
+
         </div>
 
-        <!-- <div id="email-input-container">
+        <!-- <div class="container" style="margin-left: 0;">
+            <div class="container-header">
+                <p style="margin-left: 12px;"><b>Flowchart</b></p>
+            </div>
+
+            <div class="container-body">
+                <img src="{{ url_for('static', filename='svg/genbank_input.drawio.svg') }}" alt="Flowchart" style="width: 100%; height: auto; max-width: 300px;">
+            </div>
+
+            <div class="container-footer" style="height: 0;">
+
+            </div>
         </div> -->
 
-        <!-- Query and PSI-BLAST out as input tab forms (container body and footer) -->
-        <div id="pipeline-input-container">
-            {% include 'inclusions/pipeline_input_container_body_footer.html' %}
-        </div>
-
-        <!-- GenBank Files as input tab form (container body and footer) -->
-        <div id="genbank-input-container" style="display:none;">
-            {% include 'inclusions/genbank_input_container_body_footer.html' %}
-        </div>
-
-        <!-- Label Files/Accessions as input tab form (container body and footer) -->
-         <div id="label-input-container" style="display:none;">
-            {% include 'inclusions/label_input_container_body_footer.html' %}
-         </div>
-
-    </div>
+    <!-- </div> -->
 </body>
 
 <script>
@@ -58,14 +79,14 @@
     var queryTab = document.getElementById('querytab');
     var psiblastOutTab = document.getElementById('psiblastouttab');
     var genbankFilesTab = document.getElementById('genbankfilestab');
-    var labelTab = document.getElementById('labeltab');
+    var utilTab = document.getElementById('utiltab');
 
-    let tabs = [queryTab, psiblastOutTab, genbankFilesTab, labelTab];
-    let inputType = 'Query';
+    let tabs = [queryTab, psiblastOutTab, genbankFilesTab, utilTab];
+    let inputType = 'FASTA';
 
     var pipelineInputContainer = document.getElementById('pipeline-input-container');
     var genbankInputContainer = document.getElementById('genbank-input-container');
-    var labelInputContainer = document.getElementById('label-input-container');
+    var utilContainer = document.getElementById('util-input-container');
 
     tabs.forEach(tab => {
         tab.addEventListener('click', function() {
@@ -79,17 +100,17 @@
             // Hide all container bodies
             pipelineInputContainer.style.display = 'none';
             genbankInputContainer.style.display = 'none';
-            labelInputContainer.style.display = 'none';
+            utilContainer.style.display = 'none';
 
             // Show the selected container body
-            if (inputType === 'Query') {
+            if (inputType === 'FASTA') {
                 pipelineInputContainer.style.display = 'block';
             } else if (inputType === 'PSI-BLAST') {
                 pipelineInputContainer.style.display = 'block';
             } else if (inputType === 'GenBank') {
                 genbankInputContainer.style.display = 'block';
-            } else if (inputType === 'Label/Acc') {
-                labelInputContainer.style.display = 'block';
+            } else if (inputType === 'Utils') {
+                utilContainer.style.display = 'block';
             }
             updateInputArea();
         });
@@ -98,7 +119,7 @@
     function updateInputArea() {
         var input = document.getElementById('input');
 
-        if (inputType === 'Query') {
+        if (inputType === 'FASTA') {
             input.placeholder = "Enter FASTA query protein sequence(s) here. E.g.,\n\
 >AcrIF7\n\
 MSHASHNGEAPKRIEAMTTFTSIVTTNPDFGGFEFYVEAGQQFDDSAYEEAYGVSVPSAVVEEMNAKAAQLKDGEWLNVSHEA\n\
@@ -118,14 +139,14 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
         // Update some of the words in the options
         var search_source = document.getElementById('search-source');
-        if (inputType === 'Query') {
+        if (inputType === 'FASTA') {
             search_source.innerHTML = 'Search:';
         } else if (inputType === 'PSI-BLAST') {
             search_source.innerHTML = 'Source:';
         }
 
         var psiBlastOpts = document.getElementById('psiblast-opts');
-        if (inputType === 'Query') {
+        if (inputType === 'FASTA') {
             psiBlastOpts.style.display = 'block';
         } else if (inputType === 'PSI-BLAST') {
             psiBlastOpts.style.display = 'none';
@@ -133,8 +154,8 @@ AcrIF24	./GCA_001450015.1_WH-SGI-V-07238_genomic.gbff.gz|LLNJ01000034|KSF80705.1
 
         // Update the "input-type" value for the gnat flask processing
         var inputTypeInput = document.getElementById('input-type');
-        if (inputType === 'Query') {
-            inputTypeInput.value = 'query';
+        if (inputType === 'FASTA') {
+            inputTypeInput.value = 'FASTA';
         } else if (inputType === 'PSI-BLAST') {
             inputTypeInput.value = 'psiblast';
         }
