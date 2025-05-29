@@ -291,6 +291,7 @@ header nav a:hover {
         padding: 70px;
         text-align: center;
         margin: auto;
+        margin-left: 0;
     }
 
     #file-drop-area.highlight {
@@ -309,6 +310,8 @@ header nav a:hover {
     .uploaded-file-list {
         width: 100%;
         padding: 0 2.5%;
+        margin-top: 0;
+        margin-bottom: 0;
     }
 
         .uploaded-file-list p {
@@ -426,7 +429,7 @@ header nav a:hover {
         align-items: center;
         width: 100%;
         padding: 10px;
-        margin-bottom: 10px;
+        padding-bottom: 20px;
     }
 
     .submit-button {
