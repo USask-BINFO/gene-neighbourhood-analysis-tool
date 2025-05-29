@@ -521,8 +521,8 @@ def plot():
 
                 cds_count = count_cds_features(file_contents)
 
-                if cds_count > 51:
-                    return render_template('index.html', title="GNAT Home", error=f'File "{filename}" has too many CDS features ({cds_count}). Please only upload files with 51 or fewer CDS features (GNs with no more than 25 flanking genes on either side).')
+                if cds_count > 81:
+                    return render_template('index.html', title="GNAT Home", error=f'File "{filename}" has too many CDS features ({cds_count}). Please only upload files with 76 or fewer CDS features (GNs with no more than 40 flanking genes on either side).')
 
             else:
                 return render_template('index.html', title="GNAT Home", error=f'Invalid file type: {filename}. Please only upload GenBank files')
