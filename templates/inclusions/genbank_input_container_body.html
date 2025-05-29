@@ -1,7 +1,7 @@
 <form id="genbankForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data">
     <div class="container-body" style="padding: 10px; display: flex; gap: 10px; align-items: flex-start;">
-        <div class="input-elements" id="input-elements-gb" style="flex: 1 1 auto; min-width: 0; margin-left: 8px;">
-            <div style="width: 100%; padding: 0 0 10px 0;">
+        <div class="input-elements" id="input-elements-gb" style="flex: 1 1 auto; min-width: 0; margin-left: 18px;">
+            <div style="width: 100%; padding: 10px 0;">
                 {% include 'inclusions/email_input.html' %}
             </div>
             <div id="file-drop-area">
@@ -45,7 +45,7 @@
             
         </div>
 
-        <img id="flowchart-gb" src="{{ url_for('static', filename='svg/genbank_flowchart.drawio.svg') }}" alt="Flowchart for GenBank input" style="width: 250px; height: 316px; overflow: hidden; min-width: 250px; max-width: 250px;">
+        <img id="flowchart-gb" src="{{ url_for('static', filename='svg/genbank_flowchart.drawio.svg') }}" alt="Flowchart for GenBank input" style="width: 250px; height: 316px; overflow: hidden; min-width: 250px; max-width: 250px; padding-right: 18px; padding-top: 10px;">
     </div>
 
     <div class="container-body">
