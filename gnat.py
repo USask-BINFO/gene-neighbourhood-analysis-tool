@@ -689,6 +689,21 @@ def results(jobID):
     job_dir = os.path.join(output_directory, jobID)
     return render_template('output.html', title="Output", tree=make_tree(job_dir))
 
+@app.route('/merge', methods=["POST"])
+def merge():
+    """
+    Merge label files with modify_label_file.py -l
+    """
+    return "Merging..."
+
+@app.route('/plot_gn', methods=["POST"])
+def plot_gn():
+    """
+    Plot a single GN to adjust the borders.
+    """
+    return "Plotting..."
+
+
 # @app.route('/old-demo')
 # def old_demo():
 #     return render_template('output_old_copy.html', title="Old Output", tree=make_tree_deprecated(os.path.join(output_directory, 'acrvis_out_112391651')))

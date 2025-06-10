@@ -288,7 +288,7 @@ header nav a:hover {
             }
 
     /* GenBank File Upload Area */
-    #file-drop-area {
+    .file-drop-area {
         border: 2px dashed #D0D0CE;
         border-radius: 10px;
         width: 95%;
@@ -298,16 +298,16 @@ header nav a:hover {
         margin-left: 0;
     }
 
-    #file-drop-area.highlight {
+    .file-drop-area.highlight {
         border-color: #197650;
     }
 
-        #file-drop-area:hover {
+        .file-drop-area:hover {
             cursor: pointer;
             border-color: #197650;
         }
 
-    #genbank-file-input {
+    #genbank-file-input, #label-files-input, #gb-single-input {
         display: none;
     }
 

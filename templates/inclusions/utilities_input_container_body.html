@@ -1,152 +1,299 @@
 <div id="formstack" style="display:flex; flex-direction: column;">
-    <form id="labelForm" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+    <form id="mergeLabels" action="{{ url_for('merge') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
         <div class="container-body" style="padding: 10px;">
-            <p style="color: red;">Non-functional, under construction</p>
-            <div style="padding: 0 2.5%;">
-                <p style="margin-bottom: 2px;"><b>Generate GNAT Plot Accession List</b></p>
-                <p>Enter job identification number: <input type="text" id="input-job-id" name="input-job-id" placeholder="Enter job ID"></p>
-                <p style="padding-left: 2%;">OR</p>
-            </div>
-            <!-- <p>Upload GenBank files:</p> -->
-            <div id="file-drop-area">
-                <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
-                <input type="file" id="genbank-file-input" name="files[]" multiple>
-            </div>
-            <p id="gb-upload-warning" style="color: red; display: none; width: 100%; padding: 0 2.5%;">Warning: Plotting more than 30 files is not recommended. For every file uploaded, both the time to generate the plot, and the size of the visualization file will increase exponentially. As the file size increases, ability to open and interact with the visualization will be impaired.</p>
-            <ul id="uploaded-file-list" class="uploaded-file-list">
-                <p id="uploaded-files-message">Uploaded files (0):</p>
-            </ul>
-        </div>
-
-        <!-- Submit button & Output -->
-        <div class="container-body">
-            <p id="gb-submit-prohibit" style="color: red; display:none; margin-right:2.5%;">Cannot submit more than 100 GenBank files. Submit the job identification number to extract all non-redundant accessions from a given job.</p>
-            <div style="display: flex;">
-                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
-                    <div id="extract-placeholder">
-                        <p id="extract-output-message">Output files will be available for download here.</p>
-                        <ul id="extract-output-file" class="file-download"></ul>
-                    </div>
-                    <div id="extract-result" style="display: none;">
-                        <span id="extract-result-file">
-
-                        </span>
-                    </div>
+            <div style="padding: 0 18px; gap: 10px;">
+                <p style="color: red;">Non-functional, under construction</p>
+                <p style="margin-bottom: 2px;"><b>Merge Label Files</b></p>
+                <div class="file-drop-area" id="lf-drop-area" style="margin: 0;">
+                    <p style="color: grey">Drag and drop label files (.csv, .label) here, or click to select files.</p>
+                    <input type="file" id="label-files-input" name="labelFiles[]" multiple>
                 </div>
+                <p id="lf-upload-warning" style="color: red; display: none; width: 100%;">Warning: Plotting more than 5 files is not recommended due to memory constraints.</p>
+                <ul id="lf-uploaded-file-list" class="uploaded-file-list" style="padding: 0;">
+                    <p id="lf-uploaded-files-message">Uploaded files (0):</p>
+                </ul>
 
-
-                <div class="button-container">
-                    <!-- Extract button -->
-                    <button id="extract" type="submit" class="submit-button disabled-button" disabled>
-                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
-                    </button>
-                </div>
-                
-            </div>
-        </div>
-    </form>
-
-    <!-- Next form (re-generating plots) -->
-    <form id="temp_id_TODO_DEBUG" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
-        <div class="container-body" style="padding-top: 10px;">
-            <div style="padding: 0 2.5%;">
-                <p><b>Create a Label File for your GNAT Plot Accessions</b></p>
-                <p>Select a label file to generate a user-defined dynamic label file that corresponds to a previous job or representative plot:</p>
-                <div style="padding: 0 2%;">
-                    <p>Provided label file: 
-                        <select id="lf-db-select" name="lf-db-select">
-                            <option value="none">None</option>
-                            <option value="defense">Bacterial Defense Systems (not exhaustive)</option>
-                            <option value="anti_defense">Anti-CRISPR Proteins (not exhaustive)</option>
-                        </select>
-                    <p style="padding-left: 2%;">OR</p>
-                    <p>Upload a label file: 
-                        <input type="file" id="label-file"></p>
-                    </p>
-                </div>
-                <!-- <br> -->
-                <p>Upload an accessions file containing the accessions you want to extract from the database. Leave blank to use the file generated above.</p>
-                <p style="padding: 0 2%;">Accessions file: <input type="file" id="accessions-file"></input></p>
-                <br>
-            </div>
-        </div>
-
-        <!-- Submit button & Output --> <!-- TODO DEBUG FIX THE IDs HERE -->
-        <div class="container-body">
-            <div style="display: flex;">
-                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
-                    <div id="extract-placeholder">
-                        <p id="extract-output-message">Output files will be available for download here.</p>
-                        <ul id="extract-output-file" class="file-download"></ul>
-                    </div>
-                    <div id="extract-result" style="display: none;">
-                        <span id="extract-result-file">
-
-                        </span>
-                    </div>
-                </div>
-
-
-                <div class="button-container">
-                    <!-- Extract button -->
-                    <button id="TODO-DEBUG" type="submit" class="submit-button disabled-button" disabled>
-                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
-                    </button>
-                </div>
-                
-            </div>
-        </div>
-    </form>
-
-    <!-- Next form -->
-    <form id="TODO-DEBUG" action="{{ url_for('plot') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
-        <div class="container-body">
-            <div style="padding: 0 2.5%;">
-                <p><b>Regenerate GNAT Plots</b></p>
-                <div style="padding-bottom: 5px;">
-                    {% include 'inclusions/email_input.html' %}
-                </div>
-                <p>Enter job identification number: <input type="text" id="input-job-id" name="input-job-id" placeholder="Enter job ID"></p>
-                <p style="padding-left: 2%;">OR</p>
-            </div>
-            <div id="file-drop-area">
-                <p style="color: grey">Drag and drop GenBank files here, or click to select files.</p>
-                <input type="file" id="genbank-file-input" name="files[]" multiple>
-            </div>
-            <ul id="uploaded-file-list" class="uploaded-file-list">
-                <p id="uploaded-files-message">Uploaded files (0):</p>
-            </ul>
-            <p style="padding: 0 2.5%;">Upload user-defined dynamic label file here: 
-                <input type="file" id="label-file"></input>
-            </p>
-        </div>
-
-        <!-- Submit button & Output -->
-        <div class="container-body">
-            <div style="display: flex; padding: 5px 0;">
-                <div id="extract-output" class="file-output" style="margin-left: 2.5%;">
-                    <div id="extract-placeholder">
-                        <p id="extract-output-message">On submission you will be redirected to the loading page.</p>
-                        <ul id="extract-output-file" class="file-download"></ul>
-                    </div>
-                    <div id="extract-result" style="display: none;">
-                        <span id="extract-result-file">
-
-                        </span>
-                    </div>
-                </div>
-                <div class="button-container">
-                    <!-- Extract button -->
-                    <button id="TODO-DEBUG" type="submit" class="submit-button disabled-button" disabled>
-                        <strong style="line-height: 1.5; font-size: 16.5px;">Submit</strong>
+                <p id="lf-submit-prohibit" style="color: red; display: none; margin-right: 2.5%;">Cannot submit more than 10 label files.</p>
+                <div class="button-container" style="padding-left: 0;">
+                    <!-- Merge button -->
+                    <button id="merge" type="submit" class="submit-button disabled-button" disabled>
+                        <strong style="line-height: 1.5; font-size: 16.5px;">Merge</strong>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
                     </button>
                 </div>
             </div>
         </div>
     </form>
+
+    <!-- Next form (adjusting GB borders) -->
+    <form id="adjust-gb" action="{{ url_for('plot_gn') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+        <div class="container-body" style="padding: 10px;">
+            <div style="padding: 0 18px;">
+                <p><b>Adjust Genomic Neighbourhood Width</b></p>
+                <div class="file-drop-area" id="gb-single-drop-area" style="margin: 0;">
+                    <p style="color: grey" id="gb-single-text">Drag and drop a GenBank file, or click to select a file.</p>
+                    <input type="file" id="gb-single-input" name="gbfile">
+                </div>
+
+                <div class="button-container" style="padding-left: 0;">
+                    <!-- Plot button -->
+                    <button id="plot-singleton" type="submit" class="submit-button disabled-button" disabled>
+                        <strong style="line-height: 1.5; font-size: 16.5px;">Plot</strong>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="container-body" style="padding: 10px;">
+        <div id="plot-area">
+            
+        </div>
+    </div>
 </div>
 
 <script>
     // Scripts to handle file upload and display
+    const labelDropArea = document.getElementById('lf-drop-area');
+    const labelUploadedFileList = document.getElementById('lf-uploaded-file-list');
+    const labelSavedFiles = new DataTransfer();
+    const lfInput = document.getElementById('label-files-input');
+    const mergeButton = document.getElementById('merge');
 
+    const gbDropArea = document.getElementById('gb-single-drop-area');
+    const gbUploadedFile = new DataTransfer();
+    const gbInput = document.getElementById('gb-single-input');
+    const plotButton = document.getElementById('plot-singleton');
+    const gbText = document.getElementById('gb-single-text');
+
+    let dropAreas = [labelDropArea, gbDropArea];
+
+    dropAreas.forEach(da => {
+        // Prevent default drag behaviour (opening file)
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            da.addEventListener(eventName, e => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        // Add listeners to change outline colour on drag enter and over
+        ['dragenter', 'dragover'].forEach(eventName => {
+            da.addEventListener(eventName, () => da.classList.add('highlight'));
+        });
+
+        da.addEventListener('dragleave', () => da.classList.remove('highlight'));
+    });
+
+
+    function isValidFile(file, extensions, maxMB) {
+        let maxSize = 1024 * 1024 * maxMB;
+
+        if (file) {
+            if (file.size <= maxSize) {
+                if (extensions.some(ext => file.name.toLowerCase().endsWith(ext))) {
+                    return true;
+                } else {
+                    alert("File extension must be one of " + extensions + ".");
+                    return false;
+                }
+            } else {
+                alert("File must be smaller than " + maxSize + ".")
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    function setGbUploadText(text) {
+        if (text) {
+            gbText.innerHTML = text;
+        } else {
+            gbText.innerHTML = 'Drag and drop your GenBank file, or click to select a file.';
+        }
+    }
+
+    // Drop listener to upload a single GB file
+    gbDropArea.addEventListener('drop', e => {
+        gbDropArea.classList.remove('highlight');
+
+        const files = e.dataTransfer.files;
+
+        const clearData = new DataTransfer();
+        gbInput.files = clearData.files;
+
+        if (files.length > 1) {
+            alert("Only one GenBank file is accepted.");
+        } else {
+
+            const file = files[0];
+
+            // Clear any previously stored file
+            gbUploadedFile.items.clear(); // Clear any previously stored file
+
+
+            gbUploadedFile.items.add(files[0]);
+            gbInput.files = gbUploadedFile.files;
+        }
+
+        gbInput.dispatchEvent(new Event('change'));
+    });
+
+    gbDropArea.addEventListener('click', () => {
+        gbInput.click();
+    });
+
+    // Add change listener to gbInput to check if button should be enabled or not
+    gbInput.addEventListener('change', () => {
+        const file = gbInput.files[0];
+
+        if (!isValidFile(file, ['.gbk', '.gbff', '.gb'], 10)) {
+            if (file) {
+                alert("File must have a .gb, .gbk, or .gbff extension and be smaller than 10 MB.");
+            }
+            const clearData = new DataTransfer();
+            gbInput.files = clearData.files;
+        }
+
+        if (file && isValidFile(file, ['.gbk', '.gbff', '.gb'], 10)) {
+            plotButton.disabled = false;
+            plotButton.classList.remove('disabled-button');
+            plotButton.classList.add('enabled-button');
+            setGbUploadText(file.name);
+        } else {
+            plotButton.disabled = true;
+            plotButton.classList.remove('enabled-button');
+            plotButton.classList.add('disabled-button');
+            setGbUploadText();
+        }
+    });
+
+    labelDropArea.addEventListener('drop', function(e) {
+        labelDropArea.classList.remove('highlight');
+
+        const files = e.dataTransfer.files;
+
+        if (files.length > 0) {
+            // Validate file type
+            const validFiles = Array.from(files).filter(file => isValidFile(file, ['.csv', '.label'], 500));
+
+            if (validFiles.length < files.length || validFiles.length < 1) {
+                alert("Please upload only valid label files (.csv or .label) less than 500 MB.");
+            }
+
+            if (validFiles.length > 0) {
+                // Add new valid uploaded files
+                validFiles.forEach(file => savedFiles.items.add(file));
+
+                lfInput.files = savedFiles.files;
+
+                // Update the uploaded file list display
+                updateUploadedFileList(savedFiles.files);
+            }
+        }
+    });
+
+    labelDropArea.addEventListener('click', () => {
+        const existingFiles = lfInput.files;
+
+        const dataTransfer = new DataTransfer();
+
+        for (let i = 0; i < existingFiles.length; i++) {
+            dataTransfer.items.add(lfInput.files[i]);
+        }
+
+        // Trigger the input element to get user to upload files
+        lfInput.click();
+    });
+
+    // Change event listener to update the display list of uploaded files
+    lfInput.addEventListener('change', function() {
+        const newFiles = lfInput.files;
+
+        let validFiles = [];
+
+        // Check if the files are valid
+        for (let i = 0; i < newFiles.length; i++) {
+            if (isValidFile(newFiles[i], ['.label', '.csv'], 500)) {
+                validFiles.push(newFiles[i]);
+            }
+        }
+
+        validFiles.forEach(file => {
+            savedFiles.items.add(file);
+        });
+
+        lfInput.files = savedFiles.files;
+
+        lfUpdateUploadedFileList(savedFiles.files);
+    });
+
+    // Update the uploaded files display
+    function lfUpdateUploadedFileList(files) {
+        labelUploadedFileList.innerHTML = '<p id="lf-uploaded-files-message">Uploaded&nbsp;files&nbsp;(' + files.length + '):</p>';
+
+        if (files.length > 5) {
+            document.getElementById('lf-upload-warning').style.display = 'block';
+        } else {
+            document.getElementById('lf-upload-warning').style.display = 'none';
+        }
+
+        if (files.length > 10 || files.length < 1) {
+            if (files.length > 10) {
+                document.getElementById('lf-submit-prohibit').style.display = 'block';
+            }
+            mergeButton.classList.remove('enabled-button');
+            mergeButton.classList.add('disabled-button');
+            mergeButton.disabled = true;
+        } else {
+            document.getElementById('lf-submit-prohibit').style.display = 'none';
+            mergeButton.classList.remove('disabled-button');
+            mergeButton.classList.add('enabled-button');
+            mergeButton.disabled = false;
+        }
+
+        Array.from(files).forEach((file, index) => {
+            const fileItem = document.createElement('div');
+
+            // Add a <p> element to display the file name
+            fileItem.appendChild(document.createElement('p'));
+            fileItem.children[0].textContent = file.name;
+
+            fileItem.classList.add('uploaded-file-item');
+
+            // Add a click event listener to allow the user to remove the file
+            fileItem.addEventListener('click', () => lfRemoveFile(index));
+
+            labelUploadedFileList.appendChild(fileItem);
+        });
+    }
+
+    function lfRemoveFile(indexToRemove) {
+        const newDataTransfer = new DataTransfer();
+
+        Array.from(savedFiles.files).forEach((file, index) => {
+            if (index !== indexToRemove) {
+                newDataTransfer.items.add(file);
+            }
+        });
+
+        savedFiles = newDataTransfer;
+        lfInput.files = savedFiles.files;
+
+        lfUpdateUploadedFileList(savedFiles.files);
+    }
+
+    // Ensure there are no files kept when the page is reloaded
+    window.onload = function() {
+        lfInput.value = '';
+        gbInput.value = '';
+    }
 </script>
