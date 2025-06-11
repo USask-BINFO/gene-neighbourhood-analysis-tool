@@ -241,16 +241,18 @@ def parse_file(file, format, text=False):
         else:
             return {'error': f'Invalid format: {format}. Accepted formats: query, psiblast, label.'}
 
-def generate_file(valid, format, job_dir):
+def generate_file(valid, format, job_dir, filename=None):
     """
     Generates a file in the job directory from the validated entries, based on the format. 
     :param valid: The validated entries from input, returned by parse_file().
     :param format: Either query or psiblast or label
     :param job_dir: The location of the output job directory.
+    :param filename: The desired filename. If not provided uses Job ID
     :return: A string filename of the generated file
     """
     if format == 'query':
-        filename = os.path.basename(job_dir) + '.fasta'
+        if not filename:
+            filename = os.path.basename(job_dir) + '.fasta'
         #os.mkdir(os.path.join(job_dir, 'input'))
         output_file_location = os.path.join(job_dir, filename)
         with open(output_file_location, 'w') as output_file:
@@ -260,7 +262,8 @@ def generate_file(valid, format, job_dir):
         return filename
     
     elif format == 'psiblast':
-        filename = os.path.basename(job_dir) + '.out'
+        if not filename:
+            filename = os.path.basename(job_dir) + '.out'
         output_file_location = os.path.join(job_dir, filename)
         with open(output_file_location, "w") as output_file:
             for line in valid:
@@ -268,7 +271,8 @@ def generate_file(valid, format, job_dir):
         return filename
     
     elif format == 'label':
-        filename = os.path.basename(job_dir) + '.label'
+        if not filename:
+            filename = os.path.basename(job_dir) + '.label'
         output_file_location = os.path.join(job_dir, filename)
         with open(output_file_location, "w") as output_file:
             for line in valid:

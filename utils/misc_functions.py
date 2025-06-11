@@ -84,7 +84,16 @@ def get_loading_info(job_dir):
             #         lines = [line.strip() for line in f.readlines()]
             #         return lines, True
         else:
-            return None, None
+            merge_loading_info_path = os.path.join(job_dir, '.loading_merge.txt')
+            if os.path.exists(merge_loading_info_path):
+                with open(merge_loading_info_path, 'r') as f:
+                    lines = [line.strip() for line in f.readlines()]
+                    if lines[-1] == "Job finished":
+                        return lines, True
+                    else:
+                        return lines, False
+            else:
+                return None, None
 
 def get_job_parameters(job_dir):
     """

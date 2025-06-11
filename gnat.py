@@ -229,6 +229,46 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
     except subprocess.CalledProcessError as e:
         return render_template('index.html', title="GNAT Home", error=f'Error running clinker: {e}')
     
+@celery.task(queue='clinker')
+def run_merge(job_dir):
+    """
+    Merges provided label files with modify_label_file.py
+    :merge_files: The label files (.csv/.label) to merge.
+    """
+    # job_dir is the output directory (contains the label files now). Dirname should be the jobID
+    jobID = os.path.basename(job_dir)
+
+    files = glob.glob(os.path.join(job_dir, "label_files", '*'))
+
+    start_time = datetime.datetime.now()
+
+    try:
+        subprocess.run(['touch', os.path.join(job_dir, 'merged.label')])
+        counter = 0
+
+        for i, file in enumerate(files):
+            if not os.path.getsize(file) == 0:
+                subprocess.run([
+                    os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'modify_label_file.py'),
+                    os.path.join(job_dir, 'merged.label'),
+                    '-l', file
+                ])
+
+            counter += 1
+
+        finish_time = datetime.datetime.now()
+
+        with open(os.path.join(job_dir, '.loading_merge.txt'), 'a') as f:
+            f.write(f"Processed {counter} files in {finish_time - start_time} ms\n")
+            f.write("Job finished")
+
+        insert_time_elapsed(str(finish_time - start_time), job_dir)
+
+        notify_user(job_dir, os.path.basename(job_dir))
+
+    except subprocess.CalledProcessError as e:
+        return render_template('index.html', title="GNAT Home", error=f'Error merging files: {e}')
+
 
 # -------------------------------------------------------------------------------
 # Email setup and functions
@@ -694,7 +734,100 @@ def merge():
     """
     Merge label files with modify_label_file.py -l
     """
-    return "Merging..."
+    # Function to create a clinker plot given the uploaded files
+    fileList = request.files.getlist('labelFiles[]')
+
+    errors = None
+
+    if not fileList:
+        return render_template('index.html', title="GNAT Home", error='No input provided.')
+
+    if fileList is not None and len(fileList) > 0:
+        if len(fileList) == 1:
+            # Sometimes the filelist will have an item when nothing is uploaded, make sure the item is actually a file and not nothing
+            for file in fileList:
+                if file.filename == "":
+                    return render_template('index.html', title="GNAT Home", error='No input provided.')
+                
+        elif len(fileList) > 10:
+            return render_template('index.html', title="GNAT Home", error='Too many files uploaded. Please upload fewer than 10 label files.')
+        
+        # Verify that each file has the right extension (and isn't called merged.label)
+        counter = 0
+        filenames = []
+        for file in fileList:
+            filename = file.filename
+            if filename.endswith('.label') or filename.endswith('.csv'):
+                if filename == 'merged.label':
+                    filenames.append(f'merged_{counter}.label')
+                    counter += 1
+                else:
+                    filenames.append(filename)
+
+            else:
+                return render_template('index.html', title="GNAT Home", error=f'Invalid file type: {filename}. Please only upload label files')
+
+        # Generate a job ID (consisting of MMDD + three random alphanumeric characters) that hasn't already been taken
+        jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+
+        while os.path.exists(os.path.join(output_directory, jobID)):
+            jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
+        
+        # Create a directory for the job
+        out_job_dir = os.path.join(output_directory, jobID)
+        os.mkdir(out_job_dir)
+        os.mkdir(os.path.join(out_job_dir, 'label_files'))
+
+        # Save the files to the job directory
+        for i, file in enumerate(fileList):
+            # Verify the file contents
+
+            parsed_label = parse_file(file, 'label')
+
+            label_valid = parsed_label.get('valid', None)
+
+            if label_valid is not None:
+                label_filename = generate_file(parsed_label['valid'], 'label', out_job_dir, os.path.join('label_files', filenames[i]))
+
+            else:
+                # Generate a blank 'invalid' file
+                with open(os.path.join(os.path.basename(out_job_dir), 'label_files', f'invalid_{filenames[i]}')) as f:
+                    f.write("")
+            
+            label_invalid = parsed_label.get('invalid', None)
+
+            if label_invalid is not None:
+                if not errors:
+                    errors = []
+
+                for error in parsed_label['invalid']:
+                    errors.append({'message': error['error'], 'line': error['line']})
+
+        # Make a .loading file in the output directory
+        with open(os.path.join(out_job_dir, '.loading_merge.txt'), 'w') as f:
+            f.write('Job retrieved. Merging files...')
+
+        run_merge.delay(out_job_dir)
+
+
+        # Make a job parameters file in the output directory
+        with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
+            f.write(f"Number of files: {len(fileList)}")
+
+            # If email was provided, add it to the job parameters
+            email = request.form.get('email')
+            valid_email = check_email(email)
+            if valid_email:
+                f.write(f"\nEmail: {email}")
+            else:
+                f.write("\nEmail: None")
+
+        # Return a loading page with the job ID
+        flash('Reset', 'load') # Reset the loading page refresh timer
+        return redirect(url_for('loading', jobID=jobID))
+
+    else:
+        return render_template('index.html', title="GNAT Home", error='No input provided.')
 
 @app.route('/plot_gn', methods=["POST"])
 def plot_gn():
