@@ -834,7 +834,43 @@ def plot_gn():
     """
     Plot a single GN to adjust the borders.
     """
-    return "Plotting..."
+    gbfile = request.files.get('gbfile')
+
+    if not gbfile or gbfile.filename == '':
+        return "<p style='color: red;'>No GenBank file provided.</p>"
+    
+    # Verify file extension
+    filename = gbfile.filename
+    if filename.endswith('.gb') or filename.endswith('.gbff') or filename.endswith('.gbk'):
+        tmp_tag = generate_random_string(10)
+        tmp_filename = os.path.join(os.sep, 'u1', 'output', f'clinker_{tmp_tag}.html')
+        tmp_gb = os.path.join(os.sep, 'u1','output', f'gb_{tmp_tag}.gb')
+
+        while os.path.exists(tmp_filename) or os.path.exists(tmp_gb):
+            tmp_tag = generate_random_string(10)
+            tmp_filename = os.path.join(os.sep, 'u1', 'output', f'clinker_{tmp_tag}.html')
+            tmp_gb = os.path.join(os.sep, 'u1','output',f'gb_{tmp_tag}.gb')
+
+        gbfile.save(tmp_gb)
+
+        # Generate the clinker plot
+        subprocess.run([
+            os.path.join(script_directory, 'clinker', 'main.py'),
+            tmp_gb,
+            '-p', tmp_filename
+        ])
+
+        with open(tmp_filename, 'r') as f:
+            html = f.read()
+
+        os.remove(tmp_filename)
+        os.remove(tmp_gb)
+
+        return html
+    else:
+        return "<p style='color: red;'>Please ensure a valid GenBank file is provided (.gb, .gbff, or .gbk).</p>"
+
+
 
 
 # @app.route('/old-demo')

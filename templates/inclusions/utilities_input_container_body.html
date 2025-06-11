@@ -21,10 +21,6 @@
                     <!-- Merge button -->
                     <button id="merge" type="submit" class="submit-button disabled-button" disabled>
                         <strong style="line-height: 1.5; font-size: 16.5px;">Merge</strong>
-                        <!-- <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
-                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-                        </svg> -->
                     </button>
                 </div>
             </div>
@@ -32,7 +28,7 @@
     </form>
 
     <!-- Next form (adjusting GB borders) -->
-    <form id="adjust-gb" action="{{ url_for('plot_gn') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
+    <form id="adjust-gb" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
         <div class="container-body" style="padding: 10px;">
             <div style="padding: 0 18px;">
                 <p><b>Adjust Genomic Neighbourhood Width</b></p>
@@ -56,9 +52,17 @@
     </form>
 
     <div class="container-body" style="padding: 10px;">
-        <div id="plot-area">
+        <p style="margin: 0 18px;">Once a GN is plotted, you may drag and adjust the width of the GN below. When satisfied, click the "Save" button to download an updated trimmed GenBank file.</p>
+        <iframe id="plot-area" style="width: calc(100% - 36px); margin: 0 18px;">
             
-        </div>
+        </iframe>
+        <button id="save-gb" type="submit" class="submit-button disabled-button" style="margin-left: 18px;" disabled>
+            <strong style="line-height: 1.5; font-size: 16.5px;">Save</strong>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+            </svg>
+        </button>
     </div>
 </div>
 
@@ -299,4 +303,35 @@
         lfInput.value = '';
         gbInput.value = '';
     }
+
+
+    // -----------------------------------------------------------------------------------------------------
+    // JS for the GB adjustment submission
+    // -----------------------------------------------------------------------------------------------------
+    // Add submit listener to GB form
+    document.getElementById('adjust-gb').addEventListener('submit', function(e) {
+        e.preventDefault(); // Prevent page reload
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        fetch('/plot_gn', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("Network response was not OK");
+            return response.text();
+        })
+        .then(html => {
+            const iframe = document.getElementById('plot-area');
+            iframe.contentWindow.document.open();
+            iframe.contentWindow.document.write(html);
+            iframe.contentWindow.document.close();
+        })
+        .catch(error => {
+            console.error('Plotting failed:', error);
+            document.getElementById('plot-area').srcdoc = "<p style='color: red;'>Plotting failed.</p>";
+        });
+    });
 </script>
