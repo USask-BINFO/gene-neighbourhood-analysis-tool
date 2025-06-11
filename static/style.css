@@ -94,6 +94,10 @@ header nav a:hover {
     background-color: #FFFFFF;
 }
 
+    .container[id] {
+        scroll-margin-top: calc(var(--header-height, 100px) + 10px);
+    }
+
     .container-header {
         width: 100%;
         border-top-right-radius: 10px;
