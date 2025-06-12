@@ -16,6 +16,8 @@ from time import sleep
 import secrets
 import glob
 from flask_mail import Mail, Message
+from tempfile import TemporaryDirectory
+from io import BytesIO
 
 # Configuration things
 app = Flask(__name__, template_folder='templates')
@@ -870,7 +872,34 @@ def plot_gn():
     else:
         return "<p style='color: red;'>Please ensure a valid GenBank file is provided (.gb, .gbff, or .gbk).</p>"
 
+@app.route('/update_gb', methods=['POST'])
+def update_gb():
+    gbfile = request.files['gbfile']
+    plot_data_json = request.form.get('plotData')
 
+    if not gbfile or not plot_data_json:
+        return "Missing input", 400
+    
+    plot_data = json.loads(plot_data_json)
+
+    with TemporaryDirectory(dir=output_directory) as tmpdir:
+        gb_path = os.path.join(tmpdir, 'original_gb')
+        out_path = os.path.join(tmpdir, 'trimmed.gb')
+
+        gbfile.save(gb_path)
+
+        update_genbank_file(gb_path, out_path, plot_data)
+
+        # Read outfile into memory so it doesn't get cleaned up before it's downloaded
+        with open(out_path, 'rb') as f:
+            file_data = BytesIO(f.read())
+
+        return send_file(
+            file_data,
+            as_attachment=True, 
+            download_name='updated.gb',
+            mimetype='application/octet-stream'
+            )
 
 
 # @app.route('/old-demo')

@@ -2,7 +2,7 @@
     <form id="mergeLabels" action="{{ url_for('merge') }}" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
         <div class="container-body" style="padding: 10px;">
             <div style="padding: 0 18px; gap: 10px;">
-                <p style="color: red;">Non-functional, under construction</p>
+                <!-- <p style="color: red;">Non-functional, under construction</p> -->
                 <div style="width: 100%; padding: 10px 0;">
                     {% include 'inclusions/email_input.html' %}
                 </div>
@@ -29,7 +29,7 @@
 
     <!-- Next form (adjusting GB borders) -->
     <form id="adjust-gb" method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column;">
-        <div class="container-body" style="padding: 10px;">
+        <div class="container-body" style="padding: 10px; display: none;">
             <div style="padding: 0 18px;">
                 <p><b>Adjust Genomic Neighbourhood Width</b></p>
                 <div class="file-drop-area" id="gb-single-drop-area" style="margin: 0;">
@@ -51,7 +51,7 @@
         </div>
     </form>
 
-    <div class="container-body" style="padding: 10px;">
+    <div class="container-body" style="padding: 10px; display: none;">
         <p style="margin: 0 18px;">Once a GN is plotted, you may drag and adjust the width of the GN below. When satisfied, click the "Save" button to download an updated trimmed GenBank file.</p>
         <iframe id="plot-area" style="width: calc(100% - 36px); margin: 0 18px;">
             
@@ -308,9 +308,17 @@
     // -----------------------------------------------------------------------------------------------------
     // JS for the GB adjustment submission
     // -----------------------------------------------------------------------------------------------------
+
+    let gbUploaded = false;
+    let plotReady = false;
+
     // Add submit listener to GB form
     document.getElementById('adjust-gb').addEventListener('submit', function(e) {
         e.preventDefault(); // Prevent page reload
+
+        // Wipe iframe data just in case
+        const iframe = document.getElementById('plot-area');
+        iframe.src = 'about:blank';
 
         const form = e.target;
         const formData = new FormData(form);
@@ -324,7 +332,6 @@
             return response.text();
         })
         .then(html => {
-            const iframe = document.getElementById('plot-area');
             iframe.contentWindow.document.open();
             iframe.contentWindow.document.write(html);
             iframe.contentWindow.document.close();
@@ -333,5 +340,107 @@
             console.error('Plotting failed:', error);
             document.getElementById('plot-area').srcdoc = "<p style='color: red;'>Plotting failed.</p>";
         });
+    });
+
+    // Function to enable/disable save button
+    function checkReadyToSave() {
+        console.log("Checking")
+        console.log("gbUploaded: ",gbUploaded)
+        console.log("plotReady: ", plotReady)
+        const saveButton = document.getElementById('save-gb');
+        if (gbUploaded && plotReady) {
+            saveButton.disabled = false;
+            saveButton.classList.remove('disabled-button');
+            saveButton.classList.add('enabled-button');
+        } else {
+            saveButton.disabled = true;
+            saveButton.classList.remove('enabled-button');
+            saveButton.classList.add('disabled-button');
+        }
+    }
+
+    function readScriptDataFromIframe(iframe) {
+        try {
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            const scripts = iframeDoc.querySelectorAll('script');
+            if (scripts.length === 0) return null;
+
+            // Get last script element's text content
+            const lastScriptContent = scripts[scripts.length - 1].textContent;
+
+            // Match data = {...}
+            const dataMatch = lastScriptContent.match(/\bdata\s*=\s*({[\s\S]*?});/);
+
+            if (dataMatch) {
+                const jsonText = dataMatch[1];
+                const data = JSON.parse(jsonText);
+                return data;
+            } else {
+                console.warn("No 'data = {...}' match found in the last <script>.")
+                return null;
+            }
+        } catch (err) {
+            console.error("Error reading or parsing script data:", err);
+            return null;
+        }
+    }
+
+    // Listeners to detect if needed files are present
+    document.getElementById('gb-single-input').addEventListener('change', function () {
+        gbUploaded = this.files.length > 0;
+        checkReadyToSave();
+    });
+
+    document.getElementById('plot-area').addEventListener('load', function () {
+        try {
+            const iframe = document.getElementById('plot-area');
+
+            const data = readScriptDataFromIframe(iframe);
+
+
+            if (data) {
+                plotReady = (typeof data === 'object' && Array.isArray(data.clusters) && data.clusters.length === 1);
+            } else {
+                plotReady = false;
+            }
+
+            checkReadyToSave();
+        } catch (err) {
+            console.error("Error accessing iframe content or data.clusters:", err);
+            plotReady = false;
+            checkReadyToSave();
+        }
+    });
+
+    // Add listeners to Save button
+    document.getElementById('save-gb').addEventListener("click", async function () {
+        const iframe = document.getElementById('plot-area');
+
+        if (!gbInput.files.length) {
+            alert("No GenBank file selected.");
+        }
+
+        const data = readScriptDataFromIframe(iframe);
+
+        const formData = new FormData();
+        formData.append('gbfile', gbInput.files[0]);
+        formData.append('plotData', JSON.stringify(data));
+
+        const response = await fetch('/update_gb', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'updated.gb';
+            a.click();
+            URL.revokeObjectURL(url);
+        } else {
+            alert("Error generating updated GB file.");
+        }
     });
 </script>

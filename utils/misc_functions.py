@@ -2,6 +2,7 @@ import os
 import string
 import random
 import re
+from Bio import SeqIO
 
 def make_tree(path):
     tree = dict(name=os.path.basename(path), children=[], is_directory=True)
@@ -154,3 +155,31 @@ def insert_time_elapsed(time_elapsed, job_dir):
     
     with open(loading_info_path, 'w') as f:
         f.write('\n'.join(lines))
+
+def update_genbank_file(gb_path, out_path, plot_data):
+    """
+    Function for Tab 4 trimming GB files based on trimmed clinker plot.
+    """
+    # # Parse out the start and end from plot_data
+    # cluster = plot_data['clusters'][0]
+    # print(cluster.keys())
+
+    # for locus in cluster['loci']:
+
+    #     for key in locus:
+    #         if type(locus[key]) == dict:
+    #             print(locus[key].keys())
+    #         elif type(locus[key]) == list:
+    #             print(f"locus[{key}][0]: {locus[key][0]}")
+    #         else:
+    #             print(f"locus[{key}]: {locus[key]}")
+
+    #     trim_left_gene = locus.get('_trimLeft')
+    #     trim_right_gene = locus.get('_trimRight')
+
+    #     print(trim_left_gene, trim_right_gene)
+
+    # records = list(SeqIO.parse(gb_path, "genbank"))
+
+
+    return
