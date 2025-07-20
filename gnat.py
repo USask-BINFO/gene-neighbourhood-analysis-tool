@@ -451,7 +451,7 @@ def out():
 
         # Make the loading info file
         with open(os.path.join(out_job_dir, '.loading_info.txt'), 'w') as f:
-            f.write('Job received!')
+            f.write('Job received!\n')
 
         # Make the job parameters file
         with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
