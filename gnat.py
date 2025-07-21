@@ -729,7 +729,7 @@ def loading(jobID, errors=None):
 @app.route('/results/<jobID>')
 def results(jobID):
     job_dir = os.path.join(output_directory, jobID)
-    return render_template('output.html', title="Output", tree=make_tree(job_dir))
+    return render_template('output.html', title=f"{jobID} Output", tree=make_tree(job_dir))
 
 @app.route('/merge', methods=["POST"])
 def merge():
