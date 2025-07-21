@@ -901,6 +901,9 @@ def update_gb():
             mimetype='application/octet-stream'
             )
 
+@app.route('/report_help')
+def report_help():
+    return render_template('summary_readme.html', title="Report Help")
 
 # @app.route('/old-demo')
 # def old_demo():

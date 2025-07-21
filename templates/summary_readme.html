@@ -1,0 +1,123 @@
+<html>
+    <head>
+        <title>GNAT Summary README</title>
+        <link rel="stylesheet" href="../static/style.css">
+        <style>
+            body {
+                padding: 40px;
+            }
+
+            b {
+                color: #105938;
+            }
+        </style>
+    </head>
+    <body style="font-family: 'Open Sans', sans-serif;">
+        <h1>File Organization</h1>
+        <p>The GNAT Output Summary is organized into three main sections.</p>
+        <h2>Section 1: "Snapshot: Key Metrics"</h2>
+        <p>The first section includes metrics and plots for the entire query, including both annotation types and all plots.</p>
+        <p>The <b>totals</b> subsection contains some of the raw data used to generate the figures which follow along with other general information for the query. Specifically, the total numbers of plots, genomic neighbourhoods, genes, genes with each annotation type, are included in this subsection.</p>
+        <p>Two <b>box-and-whisker plots </b> and a <b>pie chart</b> are used to summarize this data.</p>
+        <p>Also included in this section are <b>links</b> to plots which have a higher label density than the query average.</p>
+
+        <h2>Section 2: "PSI-BLAST Annotations Summary"</h2>
+        <p>This section includes several figures to summarize the genes with PSI-BLAST annotations. If the job was run with no label file provided, the figures in this section will only have data for one PSI-BLAST annotation (the PSI-BLAST results for the job). However, if a label file was provided on job submission that contains PSI-BLAST match data for other queries, this section may contain more interesting data.</p>
+        <p>Included in this section are <b>bar charts</b> showing the number of genomic neighbourhoods with each annotation and the total number of genes with each annotation. Next is a <b>sunburst plot</b> that displays what each PSI-BLAST annotation is annotated as on NCBI. Lastly, two <b>heatmaps</b> display the top 5 NCBI product annotations of genes co-localized with each PSI-BLAST annotated gene (the genes found within the same genomic neighbourhood as a PSI-BLAST match). One heatmap shows data for the raw co-localization counts and the other shows data for Log10 co-localization counts, to allow users to see even very small relationships.</p>
+
+        <h2>Section 3: "User-Defined Annotations Summary by Tier"</h2>
+        <p>This section includes much the same data as the previous section, but for each tier of user-defined annotations. For example, if "All" under the "Select provided label database" option was chosen on job submission, and there were matches from each tier, then three tier summaries would be present in this section: Tier 1 for the defense system annotations, Tier 2 for the defense subsystem annotations, and Tier 3 for anti-CRISPR protein annotations. Each of these tiers will have the <b>same figure types</b> as those in the <b>PSI-BLAST Annotations section</b>. One additional pair of <b>heatmaps</b> is included for the tier summaries. These heatmaps display the co-occurrence data between genes with user-defined annotations (i.e., for Tier 1: Defense Systems, these heatmaps may show that BREX and RM systems sometimes occur within the same genomic neighbourhood).</p>
+
+        <br>
+        <h1>Box-and-Whisker Plots</h1>
+        <h2>Distribution of the Genomic Neighbourhoods per Plot</h2>
+        <p><b>Summary: </b> This box-and-whisker plot represents the distribution of the genomic neighbourhoods per plot from your submission. The number of genomic neighbourhoods per plot is constrained by GNAT with a range of 5-15.</p>
+        <p><b>How to interpret: </b> An ideal distribution would have a median near 10 and interquartile intervals that are symmetric.</p>
+        <p>A <b>lower median</b> indicates <b>tight clustering</b> or high resolution of the genomic neighbourhoods</p>
+        <p>A <b>higher median</b> suggests <b>coarser granularity</b> or broad similarity among genomic neighbourhoods.</p>
+        <p>A <b>low interquartile range</b> (i.e., a small spread between the 25th and 75th percentiles) suggests that the <b>genomic neighbourhoods are evenly distributed</b> across plots, reflecting balanced clustering.</p>
+        <p>A <b>high interquartile range</b> may indicate <b>uneven clustering or natural variability</b> in the genomic neighbourhoods.</p>
+        <p>A <b>negatively skewed plot</b> (i.e., most of the data is concentrated on the higher end with a long tail on the lower end) indicates that <b>most plots contain more genomic neighbourhoods than average.</b> Outlier plots may contain low-quality data or rare or unique neighbourhoods that do not cluster well with others.</p>
+        <p>A <b>positively skewed plot</b> (i.e., most of the data is concentrated on the lower end with a long tail on the higher end) indicates that <b>most plots contain only a few genomic neighbourhoods,</b> suggesting that most clusters are finely resolved. Outlier plots may represent broad or heterogenous clusters that lump many neighbourhoods together, indicating poor separation of these larger clusters.</p>
+
+        <h2>Distribution of the Number of Genes per Genomic Neighbourhood</h2>
+        <p><b>Summary:</b> This box-and-whisker plot represents the distribution of the number of genes per genomic neighbourhood based on your submission. The number of genes per genomic neighbourhood is constrained by both GNAT and the user, ranging from 1-61.</p>
+        <p><b>How to interpret:</b> An ideal distribution would have a median approximately 2X the number of user-defined flanking genes. For example, if the default 15 flanking genes are selected, the expected median would be around 31 (or approximately 2 X 15 = 30). Interquartile intervals should be approximately symmetric.</p>
+        <p>A <b>lower median</b> indicates <b>shorter neighbourhoods,</b> likely reflecting your query's presence in incomplete genome assemblies, draft contigs, truncated neighbourhoods, or near the start/end positions in the GenBank file. Alternatively, it could indicate that your query is primarily present in select phages, as some phage genomes are small.</p>
+        <p>A <b>higher median</b> suggests <b>longer neighbourhoods,</b> possibly reflecting genomic regions with high similarity.</p>
+        <p>A <b>low interquartile range</b> (i.e., a small spread between the 25th and 75th percentiles) suggests that the <b>genomic neighbourhoods are uniform in length,</b> reflecting consistent neighbourhood structure.</p>
+        <p>A <b>high interquartile range</b> may indicate <b>uneven genomic neighbourhood lengths</b> arising from biological variability or genome data of varying quality (e.g., a mixture of complete and incomplete genome assemblies).</p>
+        <p>A <b>negatively skewed distribution</b> (i.e., most neighbourhoods have more genes, with a long tail of smaller neighbourhoods) indicates that <b>most genomic neighbourhoods are longer than average.</b> Shorter, outlier neighbourhoods may reflect incomplete regions, truncated loci, or rare/unique cases (e.g., small phages) with limited surrounding gene context.</p>
+        <p>A <b>positively skewed distribution</b> (i.e., most neighbourhoods have fewer genes, with a long tail of longer neighbourhoods) indicates that <b>most neighbourhoods are compact.</b> Larger outlier neighbourhoods may represent expanded or loosly defined loci that may benefit from further refinement (e.g., prophage regions with flanking bacterial genes).</p>
+
+
+        <br>
+        <h1>Pie Chart</h1>
+        <h2>Percentage of Genes Annotated</h2>
+        <p><b>Summary: </b>This pie chart displays the number of genes with annotations versus the total number of genes across all plots. The annotated genes are split into three categories: User-Defined, PSI-BLAST, and Both.</p>
+
+
+        <br>
+        <h1>Plots with Above-Average Numbers of Labelled Genes per Maximal Genomic Neighbourhood</h1>
+        <p><b>Summary: </b>This section includes links to the plots which have the highest label densities, from most to least. Label density is calculated for each plot by taking the number of PSI-BLAST or User-Annotated genes and dividing it by the theoretical total number of genes in the plot. This theoretical total is obtained by multiplying the number of genomic neighbourhoods in the plot by the maximum number of genes allowed in each genomic neighbourhood. The maximum number of genes is determined by the user-defined flanking regions. For example, if the default 15 genes are selected, the maximum possible number of genes per neighbourhood is 31 (2(15) + 1). Only plots with a higher label density than the query average are included here.</p>
+
+
+        <br>
+        <h1>Bar Charts</h1>
+        <h2>Total Genomic Neighbourhoods with PSI-BLAST Annotations</h2>
+        <p><b>Summary: </b>This bar chart displays the <b>number of genomic neighbourhoods</b> that contain each PSI-BLAST annotation. If the job used a <b>single query</b> and <b>no label file</b> then in this bar chart only <b>one bar</b> will be present, and the count should be the number of genomic neighbourhoods in the job. This is because each genomic neighbourhood is built around a PSI-BLAST match to the query, so every genomic neighbourhood should contain at least one PSI-BLAST annotated gene (the gene the genomic neighbourhood was built around). If a label file with PSI-BLAST matches to other queries was provided, you will see multiple bars in this chart.</p>
+        <p><b>How to interpret: </b>With a <b>single query</b> then the bar will simply represent the number of genomic neighbourhoods generated by the job. However, for <b>multi-query jobs</b> or a job with a <b>label file</b> containing PSI-BLAST matches to multiple queries, a bar will be present for each PSI-BLAST annotation found within the job. The longest bar will always be the one responsible for building the genomic neighbourhoods (i.e., the query). Meanwhile, the other bars can be compared to the query bar to see the fraction of genomic neighbourhoods containing each other PSI-BLAST annotation. Comparing the lengths of the other bars to the query bar will also show the fraction of genomic neighbourhoods in which the PSI-BLAST annotation in question co-occurs with the PSI-BLAST annotation of the query (since every genomic neighbourhood contains the query's PSI-BLAST annotation).</p>
+
+        <h2>Total Genes with PSI-BLAST Annotations</h2>
+        <p><b>Summary: </b>This bar chart displays the <b>total number of genes</b> with each PSI-BLAST annotation. For jobs generated using a <b>single query</b> and <b>no label file</b>, there will be only <b>one bar</b>. However, if <b>multiple queries</b> were used, or <b>a label file</b> with annotations from different queries was provided, then <b>multiple bars</b> may be present, if matches to genes with those annotations are present.</p>
+        <p><b>How to interpret: </b>The true value of this figure is in comparison to the "Total Genomic Neighbourhoods with PSI-BLAST Annotations" bar chart. Since this bar chart contains data for the total number of genes with each PSI-BLAST annotation, it can be compared to the number of genomic neighbourhoods with each annotation. For a given annotation, if the <b>number of genes</b> is <b>higher</b> than the <b>number of genomic neighbourhoods</b>, then that annotation exhibits some degree of <b>self-co-localization</b> (i.e., multiple genes with the same annotation in the same genomic neighbourhood). One potential reason for this occurring is tandem duplication. The number of genes with a given annotation can never be less than the number of genomic neighbourhoods containing that annotation, since for a genomic neighbourhood to have an annotation, a gene within that genomic neighbourhood must have it.</p>
+
+        <h2>Total Genomic Neighbourhoods with User-Defined Annotations: Tier <em>N</em></h2>
+        <p><b>Summary: </b>This plot contains the same data as <b>Total Genomic Neighbourhoods with PSI-BLAST Annotations</b>, but for the user-defined annotation data rather than the PSI-BLAST annotation data. The number of user-defined annotation "tiers" is determined by the number of additional columns in the label file. A label file with no user-defined annotations has 3 columns. If the "all" <b>label database</b> option is selected on job submission, then up to three tiers of labels may be added ("Defense System", "Defense Subsystem", and "Anti-CRISPR Proteins"). <b>One bar chart will be generated for each tier.</b></p>
+        <p><b>How to interpret: </b> Unlike the PSI-BLAST annotation version of this bar chart, not every genomic neighbourhood must have one of the annotations. The numbers displayed here can be compared to the total number of genomic neighbourhoods to obtain an understanding of the fraction of genomic neighbourhoods containing genes with each user-defined annotation.</p>
+
+        <h2>Total Genes with User-Defined Annotations: Tier <em>N</em></h2>
+        <p><b>Summary: </b>This plot contains the same data as <b>Total Genes with PSI-BLAST Annotations</b>, but for the user-defined annotation data rather than the PSI-BLAST annotation data. The number of user-defined annotation "tiers" is determined by the number of additional columns in the label file. A label file with no user-defined annotations has 3 columns. If the "all" <b>label database</b> option is selected on job submission, then up to three tiers of labels may be added ("Defense System", "Defense Subsystem", and "Anti-CRISPR Proteins"). <b>One bar chart will be generated for each tier.</b></p>
+        <p><b>How to interpret: </b>This chart may be interpreted similarly to its PSI-BLAST counterpart.</p>
+
+
+        <br>
+        <h1>Sunburst Plots</h1>
+        <h2>Summary of NCBI Product Annotations Linked to PSI-BLAST Labels</h2>
+        <p><b>Summary: </b>The sunburst plots are essentially pie charts with two layers. The <b>inner layer</b> contains the <b>PSI-BLAST annotations</b>, proportional to their distribution across the query. The <b>outer layer</b> contains <b>NCBI product annotations</b> (i.e., the available annotations for what the genes code for). Thus, each 'wedge' is divided in two, with an inner part containing a given PSI-BLAST annotation, and an outer part, often further subdivided, containing the NCBI product annotations for the genes annotated by PSI-BLAST. The width of each wedge (and sub-wedge) represents the number of genes with each annotation. Users can hover over the different sections of the figure to see exact numbers, and may click on any inner wedges to expand it.</p>
+        <p><b>Note: </b>the "unannotated" product label represents genes with no product annotation, or those annotated as "hypothetical protein".</p>
+        <p><b>How to interpret: </b>These plots can give users an overview of what the genes they are investigating are often annotated as on NCBI. For example, if the protein of interest is very frequently labelled as "unannotated" on NCBI, it is very likely poorly characterized in the published data. Or, if the protein of interest is consistently associated with the same annotation, for example "DNA helicase", it may be worth investigating other DNA helicases to see if they share characteristics of your gene or its genomic neighbourhood. On the other hand, if the protein of interest is overwhelmingly associated with one annotation, but a small subset contains another consistent annotation, then perhaps that subset is misannotated on NCBI, incorrectly identified as your protein by PSI-BLAST, or perhaps the protein has a second, poorly characterized function.</p>
+
+        <h2>Summary of NCBI Product Annotations Linked to User-Defined Labels: Tier <em>N</em></h2>
+        <p><b>Summary: </b>This plot shows the same data as the <b>Summary of NCBI Product Annotations Linked to PSI-BLAST Labels</b>, but for user-defined labels rather than PSI-BLAST labels. The number of user-defined annotation "tiers" is determined by the number of additional columns in the label file. A label file with no user-defined annotations has 3 columns. If the "all" <b>label database</b> option is selected on job submission, then up to three tiers of labels may be added ("Defense System", "Defense Subsystem", and "Anti-CRISPR Proteins").</p>
+        <p><b>How to interpret: </b>These plots may be interpreted in the same fashion as the <b>Summary of NCBI Product Annotations Linked to PSI-BLAST Labels</b> plots.</p>
+
+
+        <br>
+        <h1>Heatmaps</h1>
+        <h2>NCBI Product Annotations Linked to PSI-BLAST Labels</h2>
+        <p><b>Summary: </b>For each PSI-BLAST annotation found in the genomic neighbourhoods of the query used to generate the job output, this heatmap shows the raw counts of the NCBI product annotations of co-occurring genes. The co-occurring genes are those which occur in the same genomic neighbourhood as the PSI-BLAST annotated gene. On the x-axis, the top five NCBI product annotations for each "PSI-BLAST Gene Annotation" (y-axis) are displayed. This does not necessarily mean that the "NCBI Gene Annotation" (x-axis) will contain 5 X NUMBER_OF_LABELS product annotations, as some of these annotations (such as 'unannotated') will overlap.</p>
+        <p><b>How to interpret: </b>The intention of this plot is to highlight any conserved gene co-occurrence patterns and facilitate the <b>guilt-by-association</b> approach of gene identification. For example, if many 'BREX' genes co-occur with genes annotated as 'HNH endonuclease', then exploring the genomic neighbourhoods of an HNH endonuclease may lead to the identification of additional BREX proteins. These relationships could also reveal potential interaction or functional similarity of genes which frequently co-occur.</p>
+
+        <h2>Log10 NCBI Product Annotations Linked to PSI-BLAST Labels</h2>
+        <p><b>Summary: </b>This heatmap contains the same data as <b>NCBI Product Annotations Linked to PSI-BLAST Labels</b>, but instead of using the raw counts it displays the log10 values. Using log10 values allows users to see smaller co-occurrence relationships that could be drowned out by stronger relationships. For example, many genes in a genomic neighbourhood are often unannotated, so the raw 'unannotated' co-occurence numbers could be in the thousands, while the next strongest relationship is in the hundreds. The log10 of raw counts of 0 are set to 0.0.</p>
+        <p><b>How to interpret: </b>This plot may be interpreted in much the same fashion as <b>NCBI Product Annotations Linked to PSI-BLAST Labels</b>.</p>
+
+        <h2>Co-Occurrence Patterns Among Tier <em>N</em> User-Annotated Genes</h2>
+        <p><b>Summary: </b>This heatmap displays similar data to the product annotation heatmaps, but rather than recording counts of NCBI product annotations in all other genes in a genomic neighbourhood, displayed here are the co-occurrence counts of genes with user-defined annotations with each other. For example, if genes with the user-annotation 'BREX' and 'Mokosh' occur within 10 of the same genomic neighbourhoods, then the heatmap square where the 'BREX' row and 'Mokosh' column intersect (and vice-versa) will be coloured to the darkness of 10, shown in the colour bar on the right. </p>
+        <p><b>How to interpret: </b>The intention of this plot is to highlight any relationships between proteins or systems within the user-defined annotations. These plots could highlight relationships between, for example, two defense systems, which could indicate a functional relationship, an evolutionary relationship, interaction between the systems, etc.</p>
+
+        <h2>Log10 Co-Occurrence Patterns Among Tier <em>N</em> User-Annotated Genes</h2>
+        <p><b>Summary: </b>This heatmap contains the same data as <b>Co-Occurrence Patterns Among Tier <em>N</em> User-Annotated Genes</b>, but instead of using raw counts it displays the log10 values. This allows users to view the co-occurrence relationships with more granularity, which may be washed out by one pair of strongly co-occurring genes. The log10 of raw counts of 0 are set to 0.0.</p>
+        <p><b>How to interpret: </b>This plot may be interpreted in much the same fashion as <b>Co-Occurrence Patterns Among Tier <em>N</em> User-Annotated Genes</b>.</p>
+
+        <h2>NCBI Product Annotations Linked to Tier <em>N</em> User-Defined Labels</h2>
+        <p><b>Summary: </b>This heatmap displays the same relationships as those in <b>NCBI Product Annotations Linked to PSI-BLAST Labels</b>, but for the user-defined annotation rather than the PSI-BLAST annotated genes. The number of user-defined annotation "tiers" is determined by the number of additional columns in the label file. A label file with no user-defined annotations has 3 columns. If the "all" <b>label database</b> option is selected on job submission, then up to three tiers of labels may be added ("Defense System", "Defense Subsystem", and "Anti-CRISPR Proteins"). These heatmaps will often contain more than one row, unlike the corresponding PSI-BLAST heatmap.</p>
+        <p><b>How to interpret: </b>This plot may be interpreted in much the same fashion as <b>NCBI Product Annotations Linked to PSI-BLAST Labels</b>.</p>
+
+        <h2>Log10 NCBI Product Annotations Linked to Tier <em>N</em> User-Defined Labels</h2>
+        <p><b>Summary: </b>This heatmap contains the same data as <b>NCBI Product Annotations Linked to Tier <em>N</em> User-Defined Labels</b>, but instead of using the raw counts it displays the log10 values. Using log10 values allows users to see smaller co-occurrence relationships that could be drowned out by stronger relationships. For example, many genes in a genomic neighbourhood are often unannotated, so the raw 'unannotated' co-occurrence numbers could be in the thousands, while the next strongest relationship is in the hundreds. The log10 of raw counts of 0 are set to 0.0.</p>
+        <p><b>How to interpret: </b>This plot may be interpreted in much the same fashion as <b>NCBI Product Annotations Linked to Tier <em>N</em> User-Defined Labels</b>.</p>
+
+    </body>
+</html>
