@@ -3,16 +3,24 @@
     word-wrap: break-word;
 }
 
+/* Variable declarations */
+:root {
+    --dark-green: #105938;
+    --light-green: #197650;
+    --grey: #D0D0CE;
+    --num-card-columns: 3;
+}
+
 html {
     overflow-y: scroll;
 }
 
 body {
-    background-color: #FFFFFF;
+    background-color: white;
     font-family: 'Open Sans', sans-serif;
     font-size: 16px;
     line-height: 1.5;
-    color: #000000;
+    color: black;
     margin: 0;
     padding: 0;
 }
@@ -26,7 +34,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Header formatting */
 header {
-    background-color: #FFFFFF;
+    background-color: white;
     position: fixed;
     top: 0;
     width: 100%;
@@ -46,7 +54,7 @@ img {
 
 .logo-container {
     float: left;
-    border-right: 1px solid #d0d0d0;
+    border-right: 1px solid var(--grey);
     padding: 10px 10px 0 10px;
     margin-right: 10px;
 }
@@ -56,7 +64,7 @@ nav {
     text-align: right;
     padding-top: 5.25px;
     padding-bottom: 5.25px;
-    background-color: #D0D0CE;
+    background-color: var(--grey);
 }
 
 header ul {
@@ -80,8 +88,8 @@ header nav a {
 }
 
 header nav a:hover {
-    color: #FFFFFF;
-    background-color: #105938;
+    color: white;
+    background-color: var(--dark-green);
 }
 
 .header-block {
@@ -91,7 +99,7 @@ header nav a:hover {
 /* Basic container formatting */
 .container {
     margin: 20px 4.5%;
-    background-color: #FFFFFF;
+    background-color: white;
 }
 
     .container[id] {
@@ -103,7 +111,7 @@ header nav a:hover {
         border-top-right-radius: 10px;
         border-top-left-radius: 10px;
         border: 1px solid #000000;
-        background-color: #D0D0CE;
+        background-color: var(--grey);
         /*padding-bottom: 5px;*/
         height: 63px;
         display: flex;
@@ -144,11 +152,11 @@ header nav a:hover {
         }
 
     a {
-    color: #197650;
+    color: var(--light-green);
     }
 
     a:hover {
-        color: #105938;
+        color: var(--dark-green);
     }
         
 
@@ -196,8 +204,8 @@ header nav a:hover {
 
             .selected {
                 display: flex;
-                background-color: #197650;
-                color: #FFFFFF;
+                background-color: var(--light-green);
+                color: white;
                 border-bottom: none;
                 border-top: #000000 1px solid;
                 border-left: #000000 1px solid;
@@ -208,11 +216,11 @@ header nav a:hover {
                 height: 90%;
                 margin-top: auto;
                 display: flex;
-                background-color: #D0D0CE;
+                background-color: var(--grey);
                 color: #000000;
-                border-top: #D0D0CE 1px solid;
-                border-left: #D0D0CE 1px solid;
-                border-right: #D0D0CE 1px solid;
+                border-top: var(--grey) 1px solid;
+                border-left: var(--grey) 1px solid;
+                border-right: var(--grey) 1px solid;
             }
 
                 .unselected:hover {
@@ -235,8 +243,8 @@ header nav a:hover {
     }
 
         .container-body textarea:focus {
-            outline: 2px solid #197650;
-            border-color: #197650;
+            outline: 2px solid var(--light-green);
+            border-color: var(--light-green);
         }
 
     /* Query/PSI-BLAST File upload */
@@ -264,7 +272,7 @@ header nav a:hover {
                 font-size: 1em;
                 font-weight: 700;
                 color: white;
-                background-color: #197650;
+                background-color: var(--light-green);
                 display: inline-block;
                 padding: 10px;
                 border-radius: 10px;
@@ -276,7 +284,7 @@ header nav a:hover {
                 }
 
                 .input-file + label:hover {
-                    background-color: #105938;
+                    background-color: var(--dark-green);
                     cursor: pointer;
                 }
 
@@ -288,12 +296,12 @@ header nav a:hover {
 
             #file-trash:hover {
                 cursor: pointer;
-                color: #105938;
+                color: var(--dark-green);
             }
 
     /* GenBank File Upload Area */
     .file-drop-area {
-        border: 2px dashed #D0D0CE;
+        border: 2px dashed var(--grey);
         border-radius: 10px;
         width: 95%;
         padding: 70px;
@@ -303,12 +311,12 @@ header nav a:hover {
     }
 
     .file-drop-area.highlight {
-        border-color: #197650;
+        border-color: var(--light-green);
     }
 
         .file-drop-area:hover {
             cursor: pointer;
-            border-color: #197650;
+            border-color: var(--light-green);
         }
 
     #genbank-file-input, #label-files-input, #gb-single-input {
@@ -377,7 +385,7 @@ header nav a:hover {
                     font-size: 1em;
                     /* font-weight: 700; */
                     color: white;
-                    background-color: #197650;
+                    background-color: var(--light-green);
                     display: inline-block;
                     padding: 10px;
                     border-radius: 10px;
@@ -391,7 +399,7 @@ header nav a:hover {
                     }
     
                     .gb-label-file + label:hover {
-                        background-color: #105938;
+                        background-color: var(--dark-green);
                         cursor: pointer;
                     }
     
@@ -403,7 +411,7 @@ header nav a:hover {
     
                 #gb-file-trash:hover {
                     cursor: pointer;
-                    color: #105938;
+                    color: var(--dark-green);
                 }
 
     /* Submit/Plot button */
@@ -416,8 +424,8 @@ header nav a:hover {
     
     /*.button-container button {
         font-size: 1em;
-        background-color: #197650;
-        color: #FFFFFF;
+        background-color: var(--light-green);
+        color: white;
         border: none;
         border-radius: 10px;
         padding: 10px;
@@ -427,7 +435,7 @@ header nav a:hover {
     }
 
     .button-container button:hover {
-        background-color: #105938;
+        background-color: var(--dark-green);
         cursor: pointer;
     }*/
 
@@ -443,7 +451,7 @@ header nav a:hover {
     .submit-button {
         font-size: 16.5px; /* Changed font size here because for some reason font size inside and outside of
                               a button is 0.5 different, so 1em strong outside = 16.5px inside */
-        color: #FFFFFF;
+        color: white;
         border: none;
         border-radius: 10px;
         padding: 10px;
@@ -453,21 +461,21 @@ header nav a:hover {
     }
 
         .enabled-button {
-            background-color: #197650;
+            background-color: var(--light-green);
         }
 
             .enabled-button:hover {
                 cursor: pointer;
-                background-color: #105938;
+                background-color: var(--dark-green);
             }
 
         .disabled-button {
-            background-color: #D0D0CE;
+            background-color: var(--grey);
         }
 
             .disabled-button:hover {
                 cursor: not-allowed;
-                background-color: #D0D0CE;
+                background-color: var(--grey);
             }
 
 
@@ -487,23 +495,23 @@ header nav a:hover {
 .job-button {
     font-size: 1em;
     font-weight: bold;
-    color: #FFFFFF;
+    color: white;
     border: none;
     border-radius: 10px;
     padding: 10px;
     margin-bottom: 10px;
     margin-top: 10px;
-    background-color: #197650
+    background-color: var(--light-green)
 }
 
     .job-button:hover {
-        background-color: #105938;
+        background-color: var(--dark-green);
         cursor: pointer;
     }
 
 .job-input {
     border-radius: 10px;
-    border: 1px solid #197650;
+    border: 1px solid var(--light-green);
     transition: border-color 0.3s ease;
     padding: 7px;
     margin-left: 5px;
@@ -511,8 +519,8 @@ header nav a:hover {
 }
 
     .job-input:focus {
-        border-color: #105938;
-        box-shadow: 0 0 5px #105938;
+        border-color: var(--dark-green);
+        box-shadow: 0 0 5px var(--dark-green);
         outline: none;
     }
 
@@ -554,7 +562,7 @@ header nav a:hover {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            /* background-color: #D0D0CE; */
+            /* background-color: var(--grey); */
         }
 
             .directory-container button {
@@ -563,11 +571,11 @@ header nav a:hover {
                 margin-left: 5px;
                 border: none;
                 background-color: transparent;
-                color: #105938
+                color: var(--dark-green)
             }
 
                 .directory-container button:hover {
-                    color: #197650;
+                    color: var(--light-green);
                     cursor: pointer;
                 }
 
@@ -577,11 +585,11 @@ header nav a:hover {
                 margin-left: 5px;
                 border: none;
                 background-color: transparent;
-                color: #105938
+                color: var(--dark-green)
             }
 
                 .dashboard-button:hover {
-                    color: #197650;
+                    color: var(--light-green);
                     cursor: pointer;
                 }
 
@@ -592,7 +600,7 @@ header nav a:hover {
         .grey-divider {
             width: 100%;
             height: 7px;
-            background-color: #D0D0CE;
+            background-color: var(--grey);
         }
             
             .directory-list {
@@ -641,7 +649,7 @@ header nav a:hover {
     .splitter {
         width: 10px;
         cursor: col-resize;
-        background-color: #D0D0CE;
+        background-color: var(--grey);
         user-select: none;
         z-index: 3;
     }
@@ -667,7 +675,7 @@ header nav a:hover {
     }
 
         .output-area .file-container .file-header {
-            background-color: #D0D0CE;
+            background-color: var(--grey);
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -690,11 +698,11 @@ header nav a:hover {
                 margin-left: 5px;
                 border: none;
                 background-color: transparent;
-                color: #105938
+                color: var(--dark-green)
             }
 
                 .output-area .file-container .file-header button:hover {
-                    color: #197650;
+                    color: var(--light-green);
                     cursor: pointer;
                 }
 
@@ -715,20 +723,20 @@ header nav a:hover {
 .dashboard {
     z-index: 500;
     position: fixed;
-    top: var(--header-height, 60px);
+    top: var(--header-height, 100px);
     left: 0;
     right: 0;
     bottom: 0;
-    height: calc(100vh - var(--header-height, 60px));
-    background: #FFFFFF;
+    height: calc(100vh - var(--header-height, 100px));
+    background: white;
     overflow: auto;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--min-card-width, 250px), 1fr));
     gap: 20px;
-    padding: 15px 20px;
+    margin: 15px 20px;
 }
 
 .card {
@@ -736,13 +744,21 @@ header nav a:hover {
     border: 1px solid #ccc;
     border-radius: 8px;
     padding: 10px;
+    aspect-ratio: 1.5 / 1;
     box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
     transition: transform 0.2s ease;
+    max-height: 77vh;
+    max-width: var(--min-card-width);
+
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+
     text-decoration: none;
     color: inherit;
+
+    contain: layout paint;
 }
 
 .card:hover {
@@ -751,10 +767,25 @@ header nav a:hover {
     cursor: pointer;
 }
 
-.card svg {
+.card .card-svg {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.card svg {
+    max-width: 90%;
+    max-height: 90%;
+
+    /* width: 100%; */
     height: auto;
     display: block;
+    /* flex-direction: column;
+    justify-content: center; */
     cursor: pointer;
 }
 
@@ -762,11 +793,28 @@ header nav a:hover {
     margin-top: 8px;
     font-size: 0.9em;
     text-align: center;
-    word-wrap: break-word;
+    word-break: break-all;
+
+    /* Truncate label text after 3 lines */
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+            line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 
+.zoom-button {
+    padding: 6px;
+    color: var(--dark-green);
+}
+
+    .zoom-button:hover {
+        color: var(--light-green);
+        cursor: pointer;
+    }
+
 /* Spinner style */
-#loading {
+.loading {
 	position: absolute;
 	top: 50%;
 	left: 50%;
@@ -804,7 +852,7 @@ header nav a:hover {
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
-	background-color: #105938;
+	background-color: var(--dark-green);
 	animation: pulse 1.5s infinite;
 	animation-delay: calc((7 - var(--i)) * -0.1875s); /* clockwise delay cycle */
   }
