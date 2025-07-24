@@ -2,6 +2,9 @@
 
 # Script to call AcrVis and verify out_location and out_tag before passing to pipeline
 
+# Error catcher
+source "$(dirname "$0")/AcrVis/scripts/utils.sh"
+
 # Assign default values to arguments in case they aren't provided
 evalue=0.01
 num_iter=4
@@ -142,10 +145,10 @@ if [[ ! "$out_location" == '/u1/output/' ]]; then
 fi
 
 if [[ ! -z ${query_file+x} ]]; then
-  "${script_dir}"main.sh -q "$query_file" -s "$script_dir"/ -d "$database" -ot "$out_tag" -ol "$out_location" -e "$evalue" -i "$num_iter" -l "$length_threshold" -n "$num_flanking_genes" -pid "$pid_threshold" -lf "$label_file_location" -if "$index_file" -gf
+  run_catch "${script_dir}"main.sh -q "$query_file" -s "$script_dir"/ -d "$database" -ot "$out_tag" -ol "$out_location" -e "$evalue" -i "$num_iter" -l "$length_threshold" -n "$num_flanking_genes" -pid "$pid_threshold" -lf "$label_file_location" -if "$index_file" -gf
 else
   if [[ ! -z ${psiblast_out_file+x} ]]; then
-    "${script_dir}"main.sh -p "$psiblast_out_file" -s "$script_dir"/ -d "$database" -ot "$out_tag" -ol "$out_location" -e "$evalue" -i "$num_iter" -l "$length_threshold" -n "$num_flanking_genes" -pid "$pid_threshold" -lf "$label_file_location" -if "$index_file" -gf
+    run_catch "${script_dir}"main.sh -p "$psiblast_out_file" -s "$script_dir"/ -d "$database" -ot "$out_tag" -ol "$out_location" -e "$evalue" -i "$num_iter" -l "$length_threshold" -n "$num_flanking_genes" -pid "$pid_threshold" -lf "$label_file_location" -if "$index_file" -gf
   else
     echo "Error: neither query file nor PSI-BLAST output file provided. Exiting..."
     exit 1
