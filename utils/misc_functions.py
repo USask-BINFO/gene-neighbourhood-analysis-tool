@@ -63,7 +63,7 @@ def get_loading_info(job_dir):
     if os.path.exists(loading_info_path):
         with open(loading_info_path, 'r') as f:
             lines = [line.strip() for line in f.readlines()]
-            return lines, lines[-1] == "Job finished"
+            return lines, "Job finished" in lines[-1]
     else:
         clinker_loading_info_path = os.path.join(job_dir, '.loading_clinker.txt')
         if os.path.exists(clinker_loading_info_path):
