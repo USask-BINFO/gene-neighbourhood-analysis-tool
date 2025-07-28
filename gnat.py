@@ -9,6 +9,7 @@ import os
 import datetime
 import subprocess
 from celery import Celery
+from celery.exceptions import Reject, WorkerLostError
 import tempfile
 import shutil
 import json
@@ -43,6 +44,65 @@ demo_job = '0729_i65'
 # -------------------------------------------------------------------------------
 # Celery setup and asynchronous tasks
 # -------------------------------------------------------------------------------
+
+# Utility function to deal with celery exceptions
+def handle_exception(job_id, out_dir, exception):
+    """
+    Compartementalized code block to try write exception message to a job log file,
+    if it exists. Also prints the message.
+    :param job_id: JobID for the failed job
+    :param out_dir: Job output directory
+    :param exception: Exception object
+    return: None
+    """
+    # print(f"[ DEBUG ] Running handle_exception with the following args: {locals()}")
+
+    if exception.stderr:
+        exception_message = exception.stderr.strip()
+    else:
+        exception_message = str(exception)
+
+    job_dir = os.path.join(out_dir, job_id)
+
+    # User-viewable error file existence check (changed from hidden, hidden is for me)
+    # User doesn't need to know what line the scripts failed on
+    err_file = os.path.join(job_dir, 'error.txt')
+    # print(f"[ DEBUG ] Error file at {err_file}")
+    if os.path.exists(err_file):
+        # print(f"[ DEBUG ] Error file exists.")
+        with open(err_file, 'r') as f:
+            err_lines = f.readlines()
+        err_lines = [line.strip() for line in err_lines]
+    else:
+        err_lines = [exception_message]
+    # print(f"[ DEBUG ] Error lines: {err_lines}")
+
+    fail_msg = "Job failed\n"
+    for line in err_lines:
+        if len(err_lines) > 1:
+            if "Job failed running main.sh" not in line:
+                if "Job failed" in line:
+                    fail_msg += f"Error {line.split('Job failed ')[1]}\n"
+                else:
+                    fail_msg += f"Error: {line}\n"
+            
+        else:
+            if "Job failed" in line:
+                fail_msg += f"Error {line.split('Job failed ')[1]}\n"
+            else:
+                fail_msg += f"Error: {line}\n"
+
+    # print(f"[ DEBUG ] Fail message: '{fail_msg}'")
+
+    log_file = os.path.join(job_dir, '.loading_info.txt')
+    # print(f"[ DEBUG ] Log file: {log_file}")
+    if os.path.exists(log_file):
+        # print(f"[ DEBUG ] Log file exists")
+        with open(log_file, 'a') as f:
+            f.write(fail_msg)
+
+    for line in fail_msg.split('\n'):
+        print(f"[ {job_id} ] {line}")
 
 # Make sure redis-server is installed (sudo apt install redis-server)
 # Check if it's installed with redis-server --version
@@ -86,9 +146,14 @@ def run_pipe_query(input_file, database, jobID, out_job_dir, datatype, evalue, n
         return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running Query pipeline: "{datatype}". This error should never occur, please submit a bug report.')
 
     try:
+        # Make sure job hasn't already run (check out for SVG map)
+        if os.path.exists(os.path.join(out_job_dir, f"{jobID}_svg_map.txt")):
+            print(f"[ {jobID} ] Error: Trying to run a job that has already been run.")
+            raise Exception("Error: Trying to run a job that has already been run.")
+        
         start_time = datetime.datetime.now()
 
-        subprocess.run(args)
+        subprocess.run(args, check=True)
 
         time_elapsed = datetime.datetime.now() - start_time
 
@@ -96,10 +161,20 @@ def run_pipe_query(input_file, database, jobID, out_job_dir, datatype, evalue, n
 
         insert_time_elapsed(str(time_elapsed), gb_dir)
 
-        notify_user(gb_dir, jobID)
-
     except subprocess.CalledProcessError as e:
-        return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
+        handle_exception(jobID, out_job_dir, e)
+        raise Reject("Job failed due to subprocess error", requeue=False)
+    
+    except Exception as e:
+        # The above except should handle it but in case it doesn't. Also for retry problem
+        handle_exception(jobID, out_job_dir, e)
+        raise Reject("Job failed unexpectedly", requeue=False)
+
+    finally:
+        try:
+            notify_user(os.path.join(out_job_dir, jobID), jobID)
+        except Exception as e:
+            print(f"[ {jobID} ] Failed to notify user: {e}")
 
 @celery.task(queue='psiblast')
 def run_pipe_psiblast(input_file, database, jobID, out_job_dir, datatype, evalue, num_iterations, length_threshold, num_flanking_genes, pid_threshold, label_file, index_file):
@@ -126,9 +201,14 @@ def run_pipe_psiblast(input_file, database, jobID, out_job_dir, datatype, evalue
         return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running PSI-BLAST pipeline: "{datatype}". This error should never occur, please submit a bug report.')
 
     try:
+        # Make sure job hasn't already run (check out for SVG map)
+        if os.path.exists(os.path.join(out_job_dir, f"{jobID}_svg_map.txt")):
+            print(f"[ {jobID} ] Error: Trying to run a job that has already been run.")
+            raise Exception("Error: Trying to run a job that has already been run.")
+        
         start_time = datetime.datetime.now()
 
-        subprocess.run(args)
+        subprocess.run(args, check=True)
 
         time_elapsed = datetime.datetime.now() - start_time
 
@@ -136,10 +216,17 @@ def run_pipe_psiblast(input_file, database, jobID, out_job_dir, datatype, evalue
 
         insert_time_elapsed(str(time_elapsed), gb_dir)
 
-        notify_user(gb_dir, jobID)
-
     except subprocess.CalledProcessError as e:
-        return render_template('index.html', title="GNAT Home", error=f'Error running pipeline: {e}')
+        print("[ DEBUG ] Handling exception...")
+        print(f"[ DEBUG ] Job ID: '{jobID}', Job Dir: '{out_job_dir}', Exception: '{e}', E StdErr: '{e.stderr}'")
+        handle_exception(jobID, out_job_dir, e)
+        raise Reject("Job failed due to subprocess error", requeue=False)
+
+    finally:
+        try:
+            notify_user(os.path.join(out_job_dir, jobID), jobID)
+        except Exception as e:
+            print(f"[ {jobID} ] Failed to notify user: {e}")
 
 @celery.task(queue='clinker')
 def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
@@ -147,6 +234,11 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
     jobID = os.path.basename(gb_dir)
 
     files = glob.glob(os.path.join(gb_dir, '*.gb'))
+
+    # Make sure job hasn't already run (check out for SVG map)
+    if os.path.exists(os.path.join(gb_dir, f'.{jobID}_svg_map.txt')):
+        print(f"[ {jobID} ] Error: Trying to run a job that has already been run.")
+        raise Exception("Error: Trying to run a job that has already been run.")
 
     start_time = datetime.datetime.now()
 
@@ -164,7 +256,7 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
         # Make sure all accessions are unique
         subprocess.run([
             'sort', '-u', output_file, '-o', output_file
-        ])
+        ], check=True)
 
         # If an index file was provided, extract the accessions from it
         if index_file_name != '':
@@ -225,11 +317,16 @@ def run_clinker(gb_dir, plot_out_name, label_file_name, index_file_name):
         time_elapsed = datetime.datetime.now() - start_time
 
         insert_time_elapsed(str(time_elapsed), gb_dir)
-
-        notify_user(gb_dir, os.path.basename(gb_dir))
-
+        
     except subprocess.CalledProcessError as e:
+        handle_exception(jobID, output_directory, e)
         return render_template('index.html', title="GNAT Home", error=f'Error running clinker: {e}')
+    
+    finally:
+        try:
+            notify_user(gb_dir, os.path.basename(gb_dir))
+        except Exception as e:
+            print(f"[ {jobID} ] Failed to notify user: {e}")
     
 @celery.task(queue='clinker')
 def run_merge(job_dir):
@@ -241,6 +338,18 @@ def run_merge(job_dir):
     jobID = os.path.basename(job_dir)
 
     files = glob.glob(os.path.join(job_dir, "label_files", '*'))
+
+    # Make sure job hasn't already run (check out for SVG map)
+    if os.path.exists(os.path.join(job_dir, '.loading_merge.txt')):
+        with open(os.path.join(job_dir, '.loading_merge.txt'), 'r') as f:
+            lines = f.readlines()
+        last_line = lines[-1].strip() if lines else ""
+        if last_line == "Job finished":
+            print(f"[ {jobID} ] Error: Trying to run a job that has already been run.")
+            raise Exception("Error: Trying to run a job that has already been run.")
+        elif any("Job failed" in line for line in lines):
+            print(f"[ {jobID} ] Error: Trying to run a job that has already been run.")
+            raise Exception("Error: Trying to run a job that has already been run.")
 
     start_time = datetime.datetime.now()
 
@@ -254,7 +363,7 @@ def run_merge(job_dir):
                     os.path.join(gnat_script_directory, 'AcrVis', 'scripts', 'modify_label_file.py'),
                     os.path.join(job_dir, 'merged.label'),
                     '-l', file
-                ])
+                ], check=True)
 
             counter += 1
 
@@ -266,10 +375,15 @@ def run_merge(job_dir):
 
         insert_time_elapsed(str(finish_time - start_time), job_dir)
 
-        notify_user(job_dir, os.path.basename(job_dir))
-
     except subprocess.CalledProcessError as e:
+        handle_exception(jobID, output_directory, e)
         return render_template('index.html', title="GNAT Home", error=f'Error merging files: {e}')
+    
+    finally:
+        try:
+            notify_user(job_dir, os.path.basename(job_dir))
+        except Exception as e:
+            print(f"[ {jobID} ] Failed to notify user: {e}")
 
 
 # -------------------------------------------------------------------------------
@@ -293,12 +407,32 @@ def notify_user(out_job_dir, jobID):
 
     job_params = get_job_parameters(out_job_dir)
 
+    # Check if the 'emailed' file has been created
+    emailed = os.path.exists(os.path.join(out_job_dir, '.emailed'))
+
+    if emailed:
+        # Don't send two emails
+        raise Exception("Email appears to have already been sent.")
+    
+    else:
+        # Make the emailed file
+        with open(os.path.join(out_job_dir, '.emailed'), 'w') as f:
+            f.write('')
+
+    # Check if the user-viewable error file exists
+    err_lines = []
+    err_file = os.path.join(out_job_dir, 'error.txt')
+    if os.path.exists(err_file):
+        with open(err_file, "r") as f:
+            err_lines = f.readlines()
+        err_lines = [line.strip() for line in err_lines]
+
     email = None
 
     if job_params:
         for line in job_params:
             if line.startswith('Email:'):
-                email = line.split(': ')[1]
+                email = line.split(': ')[1].strip()
                 break
 
     if email:
@@ -307,7 +441,12 @@ def notify_user(out_job_dir, jobID):
             body = f"Your GNAT job with ID {jobID} has finished successfully. You can view the results at: http://gnat.usask.ca/results/{jobID}\nJob parameters:\n" + '\n'.join(job_params)
         else:
             subject = f"GNAT Job {jobID} Failed"
-            body = f"Your GNAT job with ID {jobID} has failed. You can check the job at: http://gnat.usask.ca/job?job-id={jobID}\nPlease try again. If the problem persists, email gnat@usask.ca.\n\nJob parameters:\n" + '\n'.join(job_params)
+            body = f"Your GNAT job with ID {jobID} has failed. You can check the job at: http://gnat.usask.ca/job?job-id={jobID}\nPlease try again. If the problem persists, email gnat@usask.ca."
+
+            if len(err_lines) > 0:
+                body += "\n\nJob failed with the following error(s):\n" + '\n'.join(err_lines)
+            
+            body += "\n\nJob parameters:\n" + '\n'.join(job_params)
 
         with app.app_context():
             send_email(email, subject, body)
@@ -451,7 +590,7 @@ def out():
 
         # Make the loading info file
         with open(os.path.join(out_job_dir, '.loading_info.txt'), 'w') as f:
-            f.write('Job received!\n')
+            f.write(f'[ {datetime.datetime.now().strftime("%H:%M:%S")} ] Job received!\n')
 
         # Make the job parameters file
         with open(os.path.join(out_job_dir, 'job_parameters.txt'), 'w') as f:
@@ -485,34 +624,40 @@ def out():
 
         # Run pipeline with celery
         if input_type == 'query':
-            run_pipe_query.delay(
-                filename, 
-                database,
-                jobID, 
-                output_directory, 
-                input_type,
-                request.form.get('evalue'),
-                request.form.get('numiter'),
-                request.form.get('length'),
-                request.form.get('numflanking'),
-                request.form.get('pid'),
-                os.path.join(out_job_dir, label_filename),
-                index_file
+            run_pipe_query.apply_async(
+                args=[
+                    filename, 
+                    database,
+                    jobID, 
+                    output_directory, 
+                    input_type,
+                    request.form.get('evalue'),
+                    request.form.get('numiter'),
+                    request.form.get('length'),
+                    request.form.get('numflanking'),
+                    request.form.get('pid'),
+                    os.path.join(out_job_dir, label_filename),
+                    index_file
+                ],
+                task_id=jobID
             )
         elif input_type == 'psiblast':
-            run_pipe_psiblast.delay(
-                filename, 
-                database,
-                jobID, 
-                output_directory, 
-                input_type,
-                request.form.get('evalue'),
-                request.form.get('numiter'),
-                request.form.get('length'),
-                request.form.get('numflanking'),
-                request.form.get('pid'),
-                os.path.join(out_job_dir, label_filename),
-                index_file
+            run_pipe_psiblast.apply_async(
+                args=[
+                    filename, 
+                    database,
+                    jobID, 
+                    output_directory, 
+                    input_type,
+                    request.form.get('evalue'),
+                    request.form.get('numiter'),
+                    request.form.get('length'),
+                    request.form.get('numflanking'),
+                    request.form.get('pid'),
+                    os.path.join(out_job_dir, label_filename),
+                    index_file
+                ],
+                task_id=jobID
             )
         else:
             return render_template('index.html', title="GNAT Home", error=f'Invalid input type when running pipeline: "{input_type}". This error should never occur, please submit a bug report.')
@@ -640,11 +785,14 @@ def plot():
                 f.write("")
 
         # Run plotting with celery
-        run_clinker.delay(
-            out_job_dir,
-            os.path.join(out_job_dir, f"{jobID}_manual.html"),
-            os.path.join(out_job_dir, label_filename),
-            index_file,
+        run_clinker.apply_async(
+            args=[
+                out_job_dir,
+                os.path.join(out_job_dir, f"{jobID}_manual.html"),
+                os.path.join(out_job_dir, label_filename),
+                index_file,
+            ],
+            task_id=jobID
         )
 
         # Make a .loading file in the output directory
@@ -715,21 +863,29 @@ def loading(jobID, errors=None):
     lines, done = get_loading_info(job_dir)
     param_lines = get_job_parameters(job_dir)
 
+    failed = any(["Job failed" == line for line in lines])
+
     if done:
         return redirect(url_for('results', jobID=jobID))
     elif lines:
         if param_lines:
-            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, job_parameters=param_lines, errors=errors)
+            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines[::-1], job_parameters=param_lines, errors=errors, job_failed=failed)
         else:
-            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors)
+            return render_template('loading.html', title="Loading...", jobID=jobID, loading_info=lines, errors=errors, job_failed=failed)
     else:
         errors.append({"message": "Job ID not found or loading information unavailable. If you recently submitted the job, try refreshing the page shortly.", "line": ""})
-        return render_template('loading.html', jobID=jobID, loading_info=lines, title="Error", errors=errors)
+        return render_template('loading.html', jobID=jobID, loading_info=lines, title="Error", errors=errors, job_failed=failed)
 
 @app.route('/results/<jobID>')
 def results(jobID):
     job_dir = os.path.join(output_directory, jobID)
-    return render_template('output.html', title=f"{jobID} Output", tree=make_tree(job_dir))
+
+    has_dashboard = False
+    svg_map_path = os.path.join(job_dir, f'.{jobID}_svg_map.txt')
+    if os.path.exists(svg_map_path) and os.path.getsize(svg_map_path) > 0:
+        has_dashboard = True
+
+    return render_template('output.html', title=f"{jobID} Output", tree=make_tree(job_dir), dashboard=has_dashboard)
 
 @app.route('/merge', methods=["POST"])
 def merge():
@@ -809,7 +965,12 @@ def merge():
         with open(os.path.join(out_job_dir, '.loading_merge.txt'), 'w') as f:
             f.write('Job retrieved. Merging files...')
 
-        run_merge.delay(out_job_dir)
+        run_merge.apply_async(
+                args=[
+                    out_job_dir
+                    ],
+                task_id=jobID
+            )
 
 
         # Make a job parameters file in the output directory
