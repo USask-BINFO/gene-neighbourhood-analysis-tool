@@ -4,6 +4,22 @@ import random
 import re
 from Bio import SeqIO
 
+def alpha_numeric_sort_key(s):
+    """
+    Splits a file/dir string name into a lexigraphical and a numeric part, to do a human-style sort.
+    For sorting the GNAT output directory e.g., cluster_1, cluster_2, ..., cluster_10
+    :param s: Str file/dir name
+    return: (str prefix, int num)
+    """
+    split_str = s.rsplit("_", 1)
+    if len(split_str) > 1:
+        prefix, num = split_str
+        num = re.match(r"\d+", num.split('.')[0])
+
+        return (prefix, int(num.group())) if num else (s, float('inf'))
+    else:
+        return (s, float('inf'))
+
 def make_tree(path):
     tree = dict(name=os.path.basename(path), children=[], is_directory=True)
     try: lst = os.listdir(path)
@@ -24,7 +40,7 @@ def make_tree(path):
                     else:
                         files.append({"name": name, "is_directory": False, "path": '/'.join(fn.split('/')[3:])})
 
-        tree['children'] = sorted(html_files, key=lambda k: k['name']) + sorted(directories, key=lambda k: k['name']) + sorted(files, key=lambda k: k['name'])  # Sort directories above files (both alphabetically)
+        tree['children'] = sorted(html_files, key=lambda k: alpha_numeric_sort_key(k['name'])) + sorted(directories, key=lambda k: alpha_numeric_sort_key(k['name'])) + sorted(files, key=lambda k: alpha_numeric_sort_key(k['name']))  # Sort directories above files (both alphabetically)
 
     return tree
 
