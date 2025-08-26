@@ -269,65 +269,88 @@
                         return;
                     }
                 
-                    let [svgPath, htmlPath] = line.split(':');
-                    svgPath = jobID + '/' + svgPath;
+                    let [imgPath, htmlPath] = line.split(':');
+                    imgPath = jobID + '/' + imgPath;
                     htmlPath = jobID + '/' + htmlPath;
 
-                    // Create a placeholder card
+                    // Create placeholder card
                     const link = document.createElement('a');
                     link.className = 'card';
                     grid.appendChild(link);
                     cardElements.push(link);
 
-                    // link.path = encodeURIComponent(htmlPath);
                     link.addEventListener('click', function() {
                         loadFile(htmlPath);
                         toggleDashboard();
                     })
 
-                    // Get the SVG content and inline it
-                    fetch('/read_file?path=' + encodeURIComponent(svgPath))
-                        .then(res => res.text())
-                        .then(svgContent => {
-                            const temp = document.createElement('div');
-                            temp.innerHTML = svgContent;
-                            const svg = temp.querySelector('svg');
+                    let img = null;
+                    let svg = null;
+                    if (imgPath.endsWith('.png')) {
+                        // PNG IMG
+                        img = document.createElement('img')
+                        img.src = '/read_file?path=' + encodeURIComponent(imgPath);
+                        img.className = 'card-svg';
+                        img.style.width = 'auto';
+                        img.style.height = 'auto';
+                        img.style.objectFit = 'contain';
 
-                            const svgContainer = document.createElement('div');
-                            svgContainer.className = 'card-svg';
-
-                            if (svg) {
-                                svg.removeAttribute('height');
-                                svg.removeAttribute('width');
-
-                                requestAnimationFrame(() => {
-                                    if (!svg.hasAttribute('viewBox')) {
-                                        const bbox = svg.getBBox();
-                                        svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
-                                    }
-                                })
-
-                                svg.setAttribute('width', '100%');
-                                svg.setAttribute('height', '100%');
-                                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-
-                                svgContainer.appendChild(svg)
-                                cardElements[index].appendChild(svgContainer);
-
-                            } else {
-                                const errorText = document.createElement('div');
-                                errorText.textContent = 'SVG not found or invalid';
-                                cardElements[index].appendChild(errorText);
-                            }
-
-                            const label = document.createElement('div');
-                            label.className = 'label';
-                            label.textContent = htmlPath.split('/').pop().replace(/\.html$/, '');
-                            cardElements[index].appendChild(label);
+                    } else if (imgPath.endswith('.svg')) {
+                        // SVG IMG
+                        fetch('/read_file?path=' + encodeURIComponent(imgPath))
+                            .then(res => res.text())
+                            .then(svgContent => {
+                                const temp = document.createElement('div');
+                                temp.innerHTML = svgContent;
+                                svg = temp.querySelector('svg');
                         })
-                    .catch(err => {
-                        console.error("Failed to load SVG:", svgPath, err);
-                    });
+                        .catch(err => {
+                            console.error("Failed to load SVG:", imgPath, err);
+                        });
+                    } else {
+                        // Invalid
+                        img = null;
+                        svg = null;
+                    }
+                    
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'card-svg';
+
+                    if (img || svg) {
+                        if (img) {
+                            imgContainer.appendChild(img);
+                        } else {
+                            svg.removeAttribute('height');
+                            svg.removeAttribute('width');
+
+                            requestAnimationFrame(() => {
+                                if (!svg.hasAttribute('viewBox')) {
+                                    const bbox = svg.getBBox();
+                                    svg.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
+                                }
+                            })
+
+                            svg.setAttribute('width', '100%');
+                            svg.setAttribute('height', '100%');
+                            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                            
+                            imgContainer.appendChild(svg);
+                        }
+
+                        cardElements[index].appendChild(imgContainer);
+                    } else {
+                        const errorText = document.createElement('div');
+                        errorText.textContent = 'PNG/SVG not found or invalid';
+                        cardElements[index].appendChild(errorText);
+                    }
+
+                    
+
+                    const label = document.createElement('div');
+                    label.className = 'label';
+                    label.textContent = htmlPath.split('/').pop().replace(/\.html$/, '');
+                    cardElements[index].appendChild(label);
+
                 });
             })
             .catch(err => {
@@ -383,7 +406,7 @@
             minCardWidth = parseInt(minCardWidth.slice(0, minCardWidth.length - 2))
         }
 
-        if (minCardWidth > 500) {
+        if (minCardWidth > 750) {
             // Disable zoom in button
             return;
         } else {
@@ -410,7 +433,7 @@
             // Disable zoom out button
             return;
         } else {
-            if (minCardWidth <= 500) {
+            if (minCardWidth <= 750) {
                 // Enable zoom in button
             }
 
