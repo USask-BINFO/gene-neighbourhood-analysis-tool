@@ -77,6 +77,18 @@ def handle_exception(job_id, out_dir, exception):
         err_lines = [exception_message]
     # print(f"[ DEBUG ] Error lines: {err_lines}")
 
+    if err_lines == ["Job failed running main.sh"]:
+        hidden_err_file = os.path.join(job_dir, '.error.txt')
+        if os.path.exists(hidden_err_file):
+            with open(hidden_err_file, 'r') as f:
+                h_err_lines = f.readlines()
+            h_err_lines = [line.strip() for line in h_err_lines]
+        else:
+            h_err_lines = []
+
+        if "No PSI-BLAST matches were found." in h_err_lines:
+            err_lines = ["No PSI-BLAST matches were found."]
+
     fail_msg = "Job failed\n"
     for line in err_lines:
         if len(err_lines) > 1:
@@ -426,6 +438,18 @@ def notify_user(out_job_dir, jobID):
         with open(err_file, "r") as f:
             err_lines = f.readlines()
         err_lines = [line.strip() for line in err_lines]
+
+    if err_lines == ["Job failed running main.sh"]:
+        hidden_err_file = os.path.join(out_job_dir, '.error.txt')
+        if os.path.exists(hidden_err_file):
+            with open(hidden_err_file, 'r') as f:
+                h_err_lines = f.readlines()
+            h_err_lines = [line.strip() for line in h_err_lines]
+        else:
+            h_err_lines = []
+
+        if "No PSI-BLAST matches were found." in h_err_lines:
+            err_lines = ["No PSI-BLAST matches were found."]
 
     email = None
 
@@ -1165,6 +1189,10 @@ def read_file():
 
             if file_size > 250 * 1024 * 1024:
                 return '<p>This file is too large to display in the browser (>250 MB). Please download it instead.</p>'
+
+            # Check for dashboard loading (<img> element needs binary)
+            if file_path.endswith('.png'):
+                return send_file(path, mimetype='image/png')
 
             with open(path, 'r') as f:
                 contents = f.read()
