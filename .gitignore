@@ -1,2 +1,4 @@
 **/__pycache__/
 /utils/node_tools/node_modules/
+.snakemake/
+.benchmarking/
