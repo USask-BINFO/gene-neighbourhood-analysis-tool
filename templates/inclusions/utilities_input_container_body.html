@@ -11,12 +11,12 @@
                     <p style="color: grey">Drag and drop label files (.csv, .label) here, or click to select files.</p>
                     <input type="file" id="label-files-input" name="labelFiles[]" multiple>
                 </div>
-                <p id="lf-upload-warning" style="color: red; display: none; width: 100%;">Warning: Plotting more than 5 files is not recommended due to memory constraints.</p>
+                <p id="lf-upload-warning" style="color: red; display: none; width: 100%;">Warning: Plotting more than 10 files is not recommended due to memory constraints. GNAT will only process uploads of less than 5 GiB.</p>
                 <ul id="lf-uploaded-file-list" class="uploaded-file-list" style="padding: 0;">
                     <p id="lf-uploaded-files-message">Uploaded files (0):</p>
                 </ul>
 
-                <p id="lf-submit-prohibit" style="color: red; display: none; margin-right: 2.5%;">Cannot submit more than 10 label files.</p>
+                <!-- <p id="lf-submit-prohibit" style="color: red; display: none; margin-right: 2.5%;">Cannot submit more than 10 label files.</p> -->
                 <div class="button-container" style="padding-left: 0;">
                     <!-- Merge button -->
                     <button id="merge" type="submit" class="submit-button disabled-button" disabled>
@@ -247,21 +247,22 @@
     function lfUpdateUploadedFileList(files) {
         labelUploadedFileList.innerHTML = '<p id="lf-uploaded-files-message">Uploaded&nbsp;files&nbsp;(' + files.length + '):</p>';
 
-        if (files.length > 5) {
+        if (files.length >= 10) {
             document.getElementById('lf-upload-warning').style.display = 'block';
         } else {
             document.getElementById('lf-upload-warning').style.display = 'none';
         }
 
-        if (files.length > 10 || files.length < 1) {
-            if (files.length > 10) {
-                document.getElementById('lf-submit-prohibit').style.display = 'block';
-            }
+        // if (files.length > 10 || files.length < 1) {
+        if (files.length < 1) {
+            // if (files.length > 10) {
+            //     document.getElementById('lf-submit-prohibit').style.display = 'block';
+            // }
             mergeButton.classList.remove('enabled-button');
             mergeButton.classList.add('disabled-button');
             mergeButton.disabled = true;
         } else {
-            document.getElementById('lf-submit-prohibit').style.display = 'none';
+            // document.getElementById('lf-submit-prohibit').style.display = 'none';
             mergeButton.classList.remove('disabled-button');
             mergeButton.classList.add('enabled-button');
             mergeButton.disabled = false;
