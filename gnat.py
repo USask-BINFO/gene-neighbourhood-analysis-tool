@@ -605,6 +605,8 @@ def out():
             database = '/binfo-nas1/data/Acr/databases/bacterial_db'
         elif db_selection == "virbac":
             database = '/binfo-nas1/data/Acr/databases/viral_bacterial_db'
+        elif db_selection == "fungal":
+            database = '/binfo-nas1/data/Acr/databases/fungal_db'
         elif db_selection in ["Salmonella", "Escherichia", "Staphylococcus", "Campylobacter", "Listeria", "Klebsiella", "Streptococcus", "Shigella", "Enterococcus", "Pseudomonas", "Vibrio", "Candidatus", "Acinetobacter", "Clostridioides", "Clostridia", "Bacillus", "Mycobacterium", "Enterobacter", "Lachnospiraceae", "Bacteriodales"]:
             # A genus db
             genus_db_root = '/binfo-nas1/data/Acr/databases/genera'
@@ -916,6 +918,8 @@ def merge():
     """
     Merge label files with modify_label_file.py -l
     """
+    MAX_SIZE = 5 * 1024 ** 3
+
     # Function to create a clinker plot given the uploaded files
     fileList = request.files.getlist('labelFiles[]')
 
@@ -931,11 +935,12 @@ def merge():
                 if file.filename == "":
                     return render_template('index.html', title="GNAT Home", error='No input provided.')
                 
-        elif len(fileList) > 10:
-            return render_template('index.html', title="GNAT Home", error='Too many files uploaded. Please upload fewer than 10 label files.')
+        # elif len(fileList) > 10:
+        #     return render_template('index.html', title="GNAT Home", error='Too many files uploaded. Please upload fewer than 10 label files.')
         
         # Verify that each file has the right extension (and isn't called merged.label)
         counter = 0
+        total_size = 0
         filenames = []
         for file in fileList:
             filename = file.filename
@@ -948,6 +953,14 @@ def merge():
 
             else:
                 return render_template('index.html', title="GNAT Home", error=f'Invalid file type: {filename}. Please only upload label files')
+
+            file.seek(0,2)
+            total_size += file.tell()
+            file.seek(0)
+
+            if total_size > MAX_SIZE:
+                return render_template('index.html', title="GNAT Home", error=f"Cannot merge more than 5 GiB of label files. Please upload less than 5 GiB.")
+
 
         # Generate a job ID (consisting of MMDD + three random alphanumeric characters) that hasn't already been taken
         jobID = datetime.datetime.now().strftime("%m%d") + '_' + generate_random_string(3)
