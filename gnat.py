@@ -517,7 +517,7 @@ def out():
                 elif input_type == "psiblast":
                     parsed_input = parse_file(input_text, "psiblast", True)
                 else:
-                    return render_template('index.html', title="GNAT Home", error='Invalid input type. This error should never occur, please submit a bug report.')
+                    return render_template('index.html', title="GNAT Home", error=f'Invalid input type ({input_type}). This error should never occur, please try reloading the webpage. If the error persists, please submit a bug report.')
                 
         else:
             if input_file:
@@ -607,6 +607,16 @@ def out():
             database = '/binfo-nas1/data/Acr/databases/viral_bacterial_db'
         elif db_selection == "fungal":
             database = '/binfo-nas1/data/Acr/databases/fungal_db'
+        elif db_selection.startswith("gtdb"):
+            prefix = '/binfo-nas1/data/Acr/databases/gtdb'
+            if db_selection.endswith('bac'):
+                database = prefix + '/gtdb_bacterial'
+            elif db_selection.endswith('arc'):
+                database = prefix + '/gtdb_archaeal'
+            elif db_selection.endswith('full'):
+                database = prefix + '/gtdb_combined'
+            else:
+                return render_template('index.html', title="GNAT Home", error=f'Invalid database selection when selecting a GTDB database. This error should never occur, please submit a bug report. Selection: {db_selection}')
         elif db_selection in ["Salmonella", "Escherichia", "Staphylococcus", "Campylobacter", "Listeria", "Klebsiella", "Streptococcus", "Shigella", "Enterococcus", "Pseudomonas", "Vibrio", "Candidatus", "Acinetobacter", "Clostridioides", "Clostridia", "Bacillus", "Mycobacterium", "Enterobacter", "Lachnospiraceae", "Bacteriodales"]:
             # A genus db
             genus_db_root = '/binfo-nas1/data/Acr/databases/genera'
