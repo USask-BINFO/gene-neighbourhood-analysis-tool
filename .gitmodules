@@ -1,3 +1,3 @@
 [submodule "utils/AcrVis"]
 	path = utils/AcrVis
-	url = https://git.cs.usask.ca/njt694/acrvis.git
+	url = https://github.com/USask-BINFO/AcrVis.git
